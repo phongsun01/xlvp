@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "../_schema.json",
   "format": "xlsx",
   "element": "pagebreak",
@@ -11,24 +11,37 @@
     "remove": true
   },
   "paths": {
-    "positional": ["/SheetName/rowbreak[N]", "/SheetName/colbreak[N]"]
+    "positional": [
+      "/SheetName/rowbreak[N]",
+      "/SheetName/colbreak[N]"
+    ]
   },
-  "note": "Dispatcher: routes to rowbreak or colbreak based on which of 'col'/'column' or 'row' is supplied. See xlsx/rowbreak.json and xlsx/colbreak.json for the resolved surfaces.",
+  "note": "Dispatcher: routes to rowbreak or colbreak based on which of \u0027col\u0027/\u0027column\u0027 or \u0027row\u0027 is supplied. See xlsx/rowbreak.json and xlsx/colbreak.json for the resolved surfaces.",
   "properties": {
     "row": {
       "type": "int",
-      "description": "row index — routes to rowbreak. Add-time only — Set is not supported (re-add to relocate). Get does not surface this back today; use sheet.rowBreaks for the indexed list.",
-      "add": true, "set": false, "get": false,
-      "examples": ["--prop row=20"],
+      "description": "row index \u2014 routes to rowbreak. Add-time only \u2014 Set is not supported (re-add to relocate). Get does not surface this back today; use sheet.rowBreaks for the indexed list.",
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop row=20"
+      ],
       "readback": "n/a (see sheet.rowBreaks)",
       "enforcement": "report"
     },
     "col": {
       "type": "string",
-      "description": "column index/letter — routes to colbreak. Alias: column. Add-time only — Set is not supported (re-add to relocate). Get does not surface this back today; use sheet.colBreaks for the indexed list.",
-      "aliases": ["column"],
-      "add": true, "set": false, "get": false,
-      "examples": ["--prop col=F"],
+      "description": "column index/letter \u2014 routes to colbreak. Alias: column. Add-time only \u2014 Set is not supported (re-add to relocate). Get does not surface this back today; use sheet.colBreaks for the indexed list.",
+      "aliases": [
+        "column"
+      ],
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop col=F"
+      ],
       "readback": "n/a (see sheet.colBreaks)",
       "enforcement": "report"
     }

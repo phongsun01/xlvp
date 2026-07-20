@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "../_schema.json",
   "format": "xlsx",
   "element": "sort",
@@ -11,23 +11,35 @@
     "remove": false
   },
   "paths": {
-    "positional": ["/SheetName", "/SheetName/A1:D50"]
+    "positional": [
+      "/SheetName",
+      "/SheetName/A1:D50"
+    ]
   },
-  "note": "Sort is Set-only — it mutates row order in a sheet or range. Sheet-level Set auto-detects the used range. Range-level Set operates only on the supplied range. SortState persists across save.",
+  "note": "Sort is Set-only \u2014 it mutates row order in a sheet or range. Sheet-level Set auto-detects the used range. Range-level Set operates only on the supplied range. SortState persists across save.",
   "properties": {
     "sort": {
       "type": "string",
-      "description": "sort spec: 'COL [DIR][, COL [DIR] ...]'. COL is a column letter (A, B, AA..XFD). DIR is asc (default) or desc. Comma-separated for multi-key sort.",
-      "add": false, "set": true, "get": true,
-      "examples": ["--prop sort=B", "--prop sort=\"B desc, C asc\""],
+      "description": "sort spec: \u0027COL [DIR][, COL [DIR] ...]\u0027. COL is a column letter (A, B, AA..XFD). DIR is asc (default) or desc. Comma-separated for multi-key sort.",
+      "add": false,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop sort=B",
+        "--prop sort=\u0022B desc, C asc\u0022"
+      ],
       "readback": "SortState description string",
       "enforcement": "report"
     },
     "sortHeader": {
       "type": "bool",
       "description": "treat first row as header (excluded from reorder).",
-      "add": false, "set": true, "get": false,
-      "examples": ["--prop sortHeader=true"],
+      "add": false,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop sortHeader=true"
+      ],
       "readback": "n/a",
       "enforcement": "report"
     }

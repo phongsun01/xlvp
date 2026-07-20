@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "../_schema.json",
   "format": "docx",
   "element": "endnote",
@@ -23,7 +23,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop text=\"End-of-doc reference\""
+        "--prop text=\u0022End-of-doc reference\u0022"
       ],
       "readback": "concatenated text",
       "enforcement": "report"
@@ -38,7 +38,7 @@
         "dir",
         "bidi"
       ],
-      "description": "Reading direction. 'rtl' writes <w:bidi/> on the endnote content paragraph and cascades <w:rtl/> to the paragraph mark.",
+      "description": "Reading direction. \u0027rtl\u0027 writes \u003Cw:bidi/\u003E on the endnote content paragraph and cascades \u003Cw:rtl/\u003E to the paragraph mark.",
       "add": true,
       "set": true,
       "get": false,
@@ -57,7 +57,7 @@
         "both",
         "distribute"
       ],
-      "description": "Horizontal alignment applied to the endnote content paragraph (<w:jc/>).",
+      "description": "Horizontal alignment applied to the endnote content paragraph (\u003Cw:jc/\u003E).",
       "aliases": [
         "alignment"
       ],
@@ -80,13 +80,13 @@
       "set": true,
       "get": false,
       "examples": [
-        "--prop font.cs=\"Arabic Typesetting\""
+        "--prop font.cs=\u0022Arabic Typesetting\u0022"
       ],
       "enforcement": "report"
     },
     "font.ea": {
       "type": "string",
-      "description": "East-Asian font slot (rFonts/eastAsia) — Chinese / Japanese / Korean typefaces.",
+      "description": "East-Asian font slot (rFonts/eastAsia) \u2014 Chinese / Japanese / Korean typefaces.",
       "aliases": [
         "font.eastasia",
         "font.eastasian"
@@ -95,13 +95,13 @@
       "set": true,
       "get": false,
       "examples": [
-        "--prop font.ea=\"メイリオ\""
+        "--prop font.ea=\u0022\u30E1\u30A4\u30EA\u30AA\u0022"
       ],
       "enforcement": "report"
     },
     "font.latin": {
       "type": "string",
-      "description": "Latin font slots (rFonts/ascii + hAnsi) — ASCII / Western text.",
+      "description": "Latin font slots (rFonts/ascii \u002B hAnsi) \u2014 ASCII / Western text.",
       "add": true,
       "set": true,
       "get": false,
@@ -112,7 +112,7 @@
     },
     "bold.cs": {
       "type": "bool",
-      "description": "complex-script bold for the endnote's runs (<w:bCs/>). Required for Arabic / Hebrew bold rendering.",
+      "description": "complex-script bold for the endnote\u0027s runs (\u003Cw:bCs/\u003E). Required for Arabic / Hebrew bold rendering.",
       "aliases": [
         "font.bold.cs",
         "boldcs"
@@ -127,7 +127,7 @@
     },
     "italic.cs": {
       "type": "bool",
-      "description": "complex-script italic (<w:iCs/>) for the endnote's runs.",
+      "description": "complex-script italic (\u003Cw:iCs/\u003E) for the endnote\u0027s runs.",
       "aliases": [
         "font.italic.cs",
         "italiccs"
@@ -142,7 +142,7 @@
     },
     "size.cs": {
       "type": "font-size",
-      "description": "complex-script font size (<w:szCs/>) for the endnote's runs.",
+      "description": "complex-script font size (\u003Cw:szCs/\u003E) for the endnote\u0027s runs.",
       "aliases": [
         "font.size.cs",
         "sizecs"

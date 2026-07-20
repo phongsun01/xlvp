@@ -1,38 +1,10 @@
-{
+﻿{
   "$schema": "../_schema.json",
-  "format": "docx",
   "element": "paragraph",
-  "elementAliases": [
-    "p"
-  ],
-  "operations": {
-    "add": true,
-    "set": true,
-    "get": true,
-    "query": true,
-    "remove": true
-  },
-  "paths": {
-    "stable": [
-      "/body/p[@paraId=ID]"
-    ],
-    "positional": [
-      "/body/p[N]"
-    ]
-  },
-  "note": "Get returns canonical keys: spaceBefore/spaceAfter/lineSpacing/align (legacy aliases spacebefore/linespacing/halign still accepted on Add/Set). effective.* keys are read-only values resolved through paragraph style → docDefaults from the first run; each carries an effective.X.src pointer to the writing layer (e.g. /styles/Heading1). Suppressed when the paragraph (or first run) sets the direct value.",
-  "children": [
-    {
-      "element": "run",
-      "pathSegment": "r",
-      "cardinality": "0..n"
-    }
-  ],
-  "extends": "_shared/paragraph",
   "properties": {
     "lineRule": {
       "type": "enum",
-      "description": "line spacing rule paired with lineSpacing (Word-only: w:spacing@w:lineRule). 'auto' = multiplier (default for 1.5x/150%), 'exact' = exact fixed height (default for Npt), 'atLeast' = minimum height (Npt floor; lines may grow to fit tall content).",
+      "description": "line spacing rule paired with lineSpacing (Word-only: w:spacing@w:lineRule). \u0027auto\u0027 = multiplier (default for 1.5x/150%), \u0027exact\u0027 = exact fixed height (default for Npt), \u0027atLeast\u0027 = minimum height (Npt floor; lines may grow to fit tall content).",
       "values": [
         "auto",
         "exact",
@@ -88,7 +60,7 @@
       "examples": [
         "--prop style=Heading1",
         "--prop styleId=Heading1",
-        "--prop styleName=\"Heading 1\""
+        "--prop styleName=\u0022Heading 1\u0022"
       ],
       "readback": "styleId as stored on the paragraph",
       "enforcement": "strict"
@@ -104,7 +76,7 @@
       "examples": [
         "--prop spaceBefore=12pt"
       ],
-      "readback": "unit-qualified, e.g. \"12pt\"",
+      "readback": "unit-qualified, e.g. \u002212pt\u0022",
       "enforcement": "strict"
     },
     "spaceAfter": {
@@ -118,7 +90,7 @@
       "examples": [
         "--prop spaceAfter=6pt"
       ],
-      "readback": "unit-qualified, e.g. \"6pt\"",
+      "readback": "unit-qualified, e.g. \u00226pt\u0022",
       "enforcement": "strict"
     },
     "spaceBeforeAuto": {
@@ -129,7 +101,7 @@
       "add": true,
       "set": true,
       "get": true,
-      "description": "w:spacing @beforeAutospacing — Word's 'automatic spacing between paragraphs of the same style' toggle for the space BEFORE the paragraph. Surfaced on get only when present.",
+      "description": "w:spacing @beforeAutospacing \u2014 Word\u0027s \u0027automatic spacing between paragraphs of the same style\u0027 toggle for the space BEFORE the paragraph. Surfaced on get only when present.",
       "examples": [
         "--prop spaceBeforeAuto=true"
       ],
@@ -144,7 +116,7 @@
       "add": true,
       "set": true,
       "get": true,
-      "description": "w:spacing @afterAutospacing — automatic spacing toggle for the space AFTER the paragraph. See spaceBeforeAuto.",
+      "description": "w:spacing @afterAutospacing \u2014 automatic spacing toggle for the space AFTER the paragraph. See spaceBeforeAuto.",
       "examples": [
         "--prop spaceAfterAuto=true"
       ],
@@ -158,7 +130,7 @@
         "ordered",
         "none"
       ],
-      "description": "high-level list type. 'bullet' (aliases: unordered, ul) creates a bulleted list; 'ordered' (or any other non-bullet value, e.g. 'decimal') creates a numbered list; 'none'/'remove'/'clear' strips list formatting. Preferred over raw numId. Continues the IMMEDIATELY preceding list of the same type automatically; an intervening non-list paragraph (or a list of the other type) starts a fresh list at 1. To continue numbering across such an interruption, pass an explicit 'numId' referencing the earlier list's instance; pass 'start' to force a restart.",
+      "description": "high-level list type. \u0027bullet\u0027 (aliases: unordered, ul) creates a bulleted list; \u0027ordered\u0027 (or any other non-bullet value, e.g. \u0027decimal\u0027) creates a numbered list; \u0027none\u0027/\u0027remove\u0027/\u0027clear\u0027 strips list formatting. Preferred over raw numId. Continues the IMMEDIATELY preceding list of the same type automatically; an intervening non-list paragraph (or a list of the other type) starts a fresh list at 1. To continue numbering across such an interruption, pass an explicit \u0027numId\u0027 referencing the earlier list\u0027s instance; pass \u0027start\u0027 to force a restart.",
       "aliases": [
         "liststyle"
       ],
@@ -166,15 +138,15 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop listStyle=bullet --prop text=\"item\"",
-        "--prop listStyle=ordered --prop text=\"step 1\""
+        "--prop listStyle=bullet --prop text=\u0022item\u0022",
+        "--prop listStyle=ordered --prop text=\u0022step 1\u0022"
       ],
-      "readback": "'bullet' or 'ordered' (normalized from the numbering format)",
+      "readback": "\u0027bullet\u0027 or \u0027ordered\u0027 (normalized from the numbering format)",
       "enforcement": "strict"
     },
     "numId": {
       "type": "int",
-      "description": "numbering definition id (w:numId). Low-level entry point — prefer 'listStyle' unless you specifically need to reference an existing numbering instance. Requires the numId to already exist in /numbering (create via `add /numbering --type num` first).",
+      "description": "numbering definition id (w:numId). Low-level entry point \u2014 prefer \u0027listStyle\u0027 unless you specifically need to reference an existing numbering instance. Requires the numId to already exist in /numbering (create via \u0060add /numbering --type num\u0060 first).",
       "aliases": [
         "numid"
       ],
@@ -212,52 +184,52 @@
     },
     "start": {
       "type": "int",
-      "description": "starting number for an ordered list (w:start / w:startOverride on level 0 of the numbering definition). Only meaningful together with liststyle=ordered or an existing numid. NOTE: this applies to the whole numbering instance shared by the paragraph, so setting it on one item of a multi-item list renumbers the entire list (every paragraph that shares the numId), not just that item onward. To restart numbering for a sub-range mid-list, give those paragraphs a fresh numId instead. Readback not implemented — w:start lives in the separate numbering part and cross-part traversal is fragile; query the numbering directly if you need it.",
+      "description": "starting number for an ordered list (w:start / w:startOverride on level 0 of the numbering definition). Only meaningful together with liststyle=ordered or an existing numid. NOTE: this applies to the whole numbering instance shared by the paragraph, so setting it on one item of a multi-item list renumbers the entire list (every paragraph that shares the numId), not just that item onward. To restart numbering for a sub-range mid-list, give those paragraphs a fresh numId instead. Readback not implemented \u2014 w:start lives in the separate numbering part and cross-part traversal is fragile; query the numbering directly if you need it.",
       "add": true,
       "set": true,
       "get": false,
       "examples": [
-        "--prop liststyle=ordered --prop start=5 --prop text=\"item\""
+        "--prop liststyle=ordered --prop start=5 --prop text=\u0022item\u0022"
       ],
       "readback": "n/a (write-only via paragraph; query numbering part)",
       "enforcement": "report"
     },
     "bold": {
       "type": "bool",
-      "description": "run-level bold. On Add, applied to the implicit run created by 'text'. On Set, applied to all runs in the paragraph and to the paragraph-mark run properties so subsequent runs inherit.",
+      "description": "run-level bold. On Add, applied to the implicit run created by \u0027text\u0027. On Set, applied to all runs in the paragraph and to the paragraph-mark run properties so subsequent runs inherit.",
       "add": true,
       "set": true,
       "get": true,
       "examples": [
-        "--prop bold=true --prop text=\"Hi\""
+        "--prop bold=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
     "italic": {
       "type": "bool",
-      "description": "run-level italic. Same scope as 'bold'.",
+      "description": "run-level italic. Same scope as \u0027bold\u0027.",
       "add": true,
       "set": true,
       "get": true,
       "examples": [
-        "--prop italic=true --prop text=\"Hi\""
+        "--prop italic=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
     "font": {
       "type": "string",
-      "description": "run-level font family (applied to Ascii/HighAnsi/EastAsia). On Add, applied to the implicit run created by 'text'. On Set, applied to all runs in the paragraph.",
+      "description": "run-level font family (applied to Ascii/HighAnsi/EastAsia). On Add, applied to the implicit run created by \u0027text\u0027. On Set, applied to all runs in the paragraph.",
       "add": true,
       "set": true,
       "get": false,
       "examples": [
-        "--prop font=\"Times New Roman\" --prop text=\"Hi\""
+        "--prop font=\u0022Times New Roman\u0022 --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
     "size": {
       "type": "font-size",
-      "description": "run-level font size. Accepts bare number (pt), '14pt', '10.5pt'.",
+      "description": "run-level font size. Accepts bare number (pt), \u002714pt\u0027, \u002710.5pt\u0027.",
       "aliases": [
         "fontsize"
       ],
@@ -265,8 +237,8 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop size=14 --prop text=\"Hi\"",
-        "--prop size=10.5pt --prop text=\"Hi\""
+        "--prop size=14 --prop text=\u0022Hi\u0022",
+        "--prop size=10.5pt --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -277,26 +249,26 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop color=red --prop text=\"Hi\"",
-        "--prop color=#FF0000 --prop text=\"Hi\""
+        "--prop color=red --prop text=\u0022Hi\u0022",
+        "--prop color=#FF0000 --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
     "underline": {
       "type": "string",
-      "description": "run-level underline. Accepts 'true'/'false' or an underline style (single, double, thick, dotted, dash, wavy, etc.).",
+      "description": "run-level underline. Accepts \u0027true\u0027/\u0027false\u0027 or an underline style (single, double, thick, dotted, dash, wavy, etc.).",
       "add": true,
       "set": true,
       "get": true,
       "examples": [
-        "--prop underline=true --prop text=\"Hi\"",
-        "--prop underline=double --prop text=\"Hi\""
+        "--prop underline=true --prop text=\u0022Hi\u0022",
+        "--prop underline=double --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
     "underline.color": {
       "type": "color",
-      "description": "underline stroke color, written to w:u/@w:color. Preserved when 'underline' style is toggled.",
+      "description": "underline stroke color, written to w:u/@w:color. Preserved when \u0027underline\u0027 style is toggled.",
       "aliases": [
         "underlineColor",
         "underlinecolor",
@@ -320,7 +292,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop strike=true --prop text=\"Hi\""
+        "--prop strike=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -331,7 +303,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop highlight=yellow --prop text=\"Hi\""
+        "--prop highlight=yellow --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -345,7 +317,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop caps=true --prop text=\"Hi\""
+        "--prop caps=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -359,7 +331,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop smallcaps=true --prop text=\"Hi\""
+        "--prop smallcaps=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -370,7 +342,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop dstrike=true --prop text=\"Hi\""
+        "--prop dstrike=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -381,7 +353,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop vanish=true --prop text=\"Hi\""
+        "--prop vanish=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -392,7 +364,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop outline=true --prop text=\"Hi\""
+        "--prop outline=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -403,7 +375,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop shadow=true --prop text=\"Hi\""
+        "--prop shadow=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -414,7 +386,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop emboss=true --prop text=\"Hi\""
+        "--prop emboss=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -425,7 +397,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop imprint=true --prop text=\"Hi\""
+        "--prop imprint=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -436,7 +408,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop noproof=true --prop text=\"Hi\""
+        "--prop noproof=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -447,7 +419,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop superscript=true --prop text=\"x^2\""
+        "--prop superscript=true --prop text=\u0022x^2\u0022"
       ],
       "enforcement": "strict"
     },
@@ -458,7 +430,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop subscript=true --prop text=\"H2O\""
+        "--prop subscript=true --prop text=\u0022H2O\u0022"
       ],
       "enforcement": "strict"
     },
@@ -479,13 +451,13 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop vertAlign=superscript --prop text=\"x^2\""
+        "--prop vertAlign=superscript --prop text=\u0022x^2\u0022"
       ],
       "enforcement": "strict"
     },
     "charSpacing": {
       "type": "length",
-      "description": "run-level character spacing in points (bare number = pt, or 'Xpt'). Stored as twips. On Add only.",
+      "description": "run-level character spacing in points (bare number = pt, or \u0027Xpt\u0027). Stored as twips. On Add only.",
       "aliases": [
         "charspacing",
         "letterspacing",
@@ -495,7 +467,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop charSpacing=2 --prop text=\"Hi\""
+        "--prop charSpacing=2 --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -506,7 +478,7 @@
       "set": false,
       "get": false,
       "examples": [
-        "--prop rtl=true --prop text=\"Hi\""
+        "--prop rtl=true --prop text=\u0022Hi\u0022"
       ],
       "enforcement": "strict"
     },
@@ -516,7 +488,7 @@
         "ltr",
         "rtl"
       ],
-      "description": "paragraph reading direction. 'rtl' writes <w:bidi/> on pPr, <w:rtl/> on the paragraph mark, and <w:rtl/> on every run (so Arabic / Hebrew character order reverses inside runs, not just page-side layout). 'ltr' clears all three.",
+      "description": "paragraph reading direction. \u0027rtl\u0027 writes \u003Cw:bidi/\u003E on pPr, \u003Cw:rtl/\u003E on the paragraph mark, and \u003Cw:rtl/\u003E on every run (so Arabic / Hebrew character order reverses inside runs, not just page-side layout). \u0027ltr\u0027 clears all three.",
       "aliases": [
         "dir",
         "bidi"
@@ -532,7 +504,7 @@
     },
     "font.cs": {
       "type": "string",
-      "description": "Complex-script font slot (rFonts/cs) — Arabic / Hebrew / Thai typefaces.",
+      "description": "Complex-script font slot (rFonts/cs) \u2014 Arabic / Hebrew / Thai typefaces.",
       "aliases": [
         "font.complexscript",
         "font.complex"
@@ -541,13 +513,13 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop font.cs=\"Arabic Typesetting\""
+        "--prop font.cs=\u0022Arabic Typesetting\u0022"
       ],
       "enforcement": "report"
     },
     "font.ea": {
       "type": "string",
-      "description": "East-Asian font slot (rFonts/eastAsia) — Chinese / Japanese / Korean typefaces.",
+      "description": "East-Asian font slot (rFonts/eastAsia) \u2014 Chinese / Japanese / Korean typefaces.",
       "aliases": [
         "font.eastasia",
         "font.eastasian"
@@ -556,13 +528,13 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop font.ea=\"メイリオ\""
+        "--prop font.ea=\u0022\u30E1\u30A4\u30EA\u30AA\u0022"
       ],
       "enforcement": "report"
     },
     "font.latin": {
       "type": "string",
-      "description": "Latin font slots (rFonts/ascii + hAnsi) — ASCII / Western text.",
+      "description": "Latin font slots (rFonts/ascii \u002B hAnsi) \u2014 ASCII / Western text.",
       "add": true,
       "set": true,
       "get": true,
@@ -620,7 +592,7 @@
     },
     "bold.cs": {
       "type": "bool",
-      "description": "complex-script bold for the paragraph's runs (<w:bCs/>). Required for Arabic / Hebrew bold rendering.",
+      "description": "complex-script bold for the paragraph\u0027s runs (\u003Cw:bCs/\u003E). Required for Arabic / Hebrew bold rendering.",
       "aliases": [
         "font.bold.cs",
         "boldcs"
@@ -636,7 +608,7 @@
     },
     "italic.cs": {
       "type": "bool",
-      "description": "complex-script italic (<w:iCs/>) for the paragraph's runs.",
+      "description": "complex-script italic (\u003Cw:iCs/\u003E) for the paragraph\u0027s runs.",
       "aliases": [
         "font.italic.cs",
         "italiccs"
@@ -652,7 +624,7 @@
     },
     "size.cs": {
       "type": "font-size",
-      "description": "complex-script font size (<w:szCs/>) for the paragraph's runs.",
+      "description": "complex-script font size (\u003Cw:szCs/\u003E) for the paragraph\u0027s runs.",
       "aliases": [
         "font.size.cs",
         "sizecs"
@@ -663,12 +635,12 @@
       "examples": [
         "--prop size.cs=14pt"
       ],
-      "readback": "unit-qualified, e.g. \"14pt\"",
+      "readback": "unit-qualified, e.g. \u002214pt\u0022",
       "enforcement": "strict"
     },
     "shd": {
       "type": "string",
-      "description": "shading. Format: 'fill' or 'val;fill' or 'val;fill;color'. Applied at paragraph level on Add (pPr/shd).",
+      "description": "shading. Format: \u0027fill\u0027 or \u0027val;fill\u0027 or \u0027val;fill;color\u0027. Applied at paragraph level on Add (pPr/shd).",
       "aliases": [
         "shading"
       ],
@@ -723,7 +695,7 @@
       "examples": [
         "--prop hangingIndent=0.5cm"
       ],
-      "readback": "unit-qualified length (e.g. \"28.35pt\")",
+      "readback": "unit-qualified length (e.g. \u002228.35pt\u0022)",
       "enforcement": "report"
     },
     "keepNext": {
@@ -788,7 +760,7 @@
     },
     "wordWrap": {
       "type": "bool",
-      "description": "Latin-word break behaviour in CJK paragraphs. Set false to allow ASCII text/whitespace to participate in CJK character flow — required for right-aligned CJK lines that rely on trailing underlined whitespace to align with adjacent lines.",
+      "description": "Latin-word break behaviour in CJK paragraphs. Set false to allow ASCII text/whitespace to participate in CJK character flow \u2014 required for right-aligned CJK lines that rely on trailing underlined whitespace to align with adjacent lines.",
       "aliases": [
         "wordwrap"
       ],
@@ -816,11 +788,11 @@
     },
     "effective.size": {
       "type": "font-size",
-      "description": "inheritance-resolved font size (read-only) — derived from the first run's style chain → paragraph style → docDefaults.",
+      "description": "inheritance-resolved font size (read-only) \u2014 derived from the first run\u0027s style chain \u2192 paragraph style \u2192 docDefaults.",
       "add": false,
       "set": false,
       "get": true,
-      "readback": "unit-qualified, e.g. \"14pt\"",
+      "readback": "unit-qualified, e.g. \u002214pt\u0022",
       "enforcement": "report"
     },
     "effective.size.src": {
@@ -978,7 +950,7 @@
     },
     "effective.rtl": {
       "type": "bool",
-      "description": "inheritance-resolved right-to-left flag (read-only). Emitted even when 'rtl' is set directly so callers can compare direct vs cascade-resolved state.",
+      "description": "inheritance-resolved right-to-left flag (read-only). Emitted even when \u0027rtl\u0027 is set directly so callers can compare direct vs cascade-resolved state.",
       "add": false,
       "set": false,
       "get": true,
@@ -1005,18 +977,26 @@
     },
     "fill": {
       "type": "color",
-      "description": "paragraph background shading (w:shd @fill). A solid background reads back as this canonical key (matching table cells and runs). Accepts a solid color — hex ('FF0000'), '#'-prefixed hex ('#FF0000'), named color ('red'), or rgb(...) notation. For a true pattern shading (pct*/stripe/cross) or a foreground pattern color, pass the legacy `shd`/`shading` triplet form 'PATTERN;FILL[;COLOR]' instead; those read back via the shading.* detail keys.",
-      "aliases": ["shd", "shading"],
+      "description": "paragraph background shading (w:shd @fill). A solid background reads back as this canonical key (matching table cells and runs). Accepts a solid color \u2014 hex (\u0027FF0000\u0027), \u0027#\u0027-prefixed hex (\u0027#FF0000\u0027), named color (\u0027red\u0027), or rgb(...) notation. For a true pattern shading (pct*/stripe/cross) or a foreground pattern color, pass the legacy \u0060shd\u0060/\u0060shading\u0060 triplet form \u0027PATTERN;FILL[;COLOR]\u0027 instead; those read back via the shading.* detail keys.",
+      "aliases": [
+        "shd",
+        "shading"
+      ],
       "add": true,
       "set": true,
       "get": true,
-      "examples": ["--prop fill=FFFF00", "--prop fill=#FF0000", "--prop fill=red", "--prop shd=\"pct25;FF0000;0000FF\""],
+      "examples": [
+        "--prop fill=FFFF00",
+        "--prop fill=#FF0000",
+        "--prop fill=red",
+        "--prop shd=\u0022pct25;FF0000;0000FF\u0022"
+      ],
       "readback": "#RRGGBB uppercase",
       "enforcement": "report"
     },
     "shading.val": {
       "type": "string",
-      "description": "shading pattern value (decomposed from `shd`). Emitted on get only for a true pattern shading (pct*/stripe/cross); a solid background reads back as the canonical `fill` key. Add/Set use `fill`/`shd`/`shading`.",
+      "description": "shading pattern value (decomposed from \u0060shd\u0060). Emitted on get only for a true pattern shading (pct*/stripe/cross); a solid background reads back as the canonical \u0060fill\u0060 key. Add/Set use \u0060fill\u0060/\u0060shd\u0060/\u0060shading\u0060.",
       "add": false,
       "set": true,
       "get": true,
@@ -1025,7 +1005,7 @@
     },
     "shading.fill": {
       "type": "string",
-      "description": "shading fill color hex (decomposed from `shd`). Emitted on get only for a true pattern shading; a solid background reads back as the canonical `fill` key.",
+      "description": "shading fill color hex (decomposed from \u0060shd\u0060). Emitted on get only for a true pattern shading; a solid background reads back as the canonical \u0060fill\u0060 key.",
       "add": false,
       "set": true,
       "get": true,
@@ -1052,7 +1032,7 @@
     },
     "outlineLvl": {
       "type": "number",
-      "description": "outline level (0-9). Used by Word's TOC and document map.",
+      "description": "outline level (0-9). Used by Word\u0027s TOC and document map.",
       "add": true,
       "set": true,
       "get": true,
@@ -1142,7 +1122,7 @@
       "add": false,
       "set": true,
       "get": true,
-      "description": "first-line indent in 1/100 character units (CT_Ind @firstLineChars). Word's chars-relative variant of firstLineIndent.",
+      "description": "first-line indent in 1/100 character units (CT_Ind @firstLineChars). Word\u0027s chars-relative variant of firstLineIndent.",
       "readback": "integer 1/100-char units",
       "enforcement": "report"
     },
@@ -1151,13 +1131,13 @@
       "add": false,
       "set": true,
       "get": true,
-      "description": "hanging indent in 1/100 character units (CT_Ind @hangingChars). Word's chars-relative variant of hangingIndent.",
+      "description": "hanging indent in 1/100 character units (CT_Ind @hangingChars). Word\u0027s chars-relative variant of hangingIndent.",
       "readback": "integer 1/100-char units",
       "enforcement": "report"
     },
     "markRPr.bold": {
       "type": "bool",
-      "description": "paragraph-mark run property — bold flag on the ¶ glyph (w:pPr/w:rPr/w:b). Distinct from per-run bold; affects how the mark itself renders and is inherited by appended runs without their own bold setting.",
+      "description": "paragraph-mark run property \u2014 bold flag on the \u00B6 glyph (w:pPr/w:rPr/w:b). Distinct from per-run bold; affects how the mark itself renders and is inherited by appended runs without their own bold setting.",
       "add": false,
       "set": true,
       "get": true,
@@ -1193,7 +1173,7 @@
     },
     "markRPr.rStyle": {
       "type": "string",
-      "description": "paragraph-mark run character style (w:pPr/w:rPr/w:rStyle). Emitted on Get when the style binds the mark only; bare rStyle covers the mark+implicit-run shape.",
+      "description": "paragraph-mark run character style (w:pPr/w:rPr/w:rStyle). Emitted on Get when the style binds the mark only; bare rStyle covers the mark\u002Bimplicit-run shape.",
       "add": true,
       "set": true,
       "get": true,
@@ -1205,7 +1185,7 @@
       "add": false,
       "set": true,
       "get": true,
-      "readback": "underline style enum (single, double, dotted, …)",
+      "readback": "underline style enum (single, double, dotted, \u2026)",
       "enforcement": "report"
     },
     "markRPr.size": {
@@ -1264,7 +1244,7 @@
     },
     "markRPr.font.hint": {
       "type": "string",
-      "description": "paragraph-mark run font slot hint (w:pPr/w:rPr/w:rFonts @hint) — eastAsia / cs / default; selects the font slot for ambiguous characters on the paragraph mark.",
+      "description": "paragraph-mark run font slot hint (w:pPr/w:rPr/w:rFonts @hint) \u2014 eastAsia / cs / default; selects the font slot for ambiguous characters on the paragraph mark.",
       "add": false,
       "set": true,
       "get": true,
@@ -1314,7 +1294,7 @@
     },
     "markRPr.size.cs": {
       "type": "length",
-      "description": "paragraph-mark run complex-script font size (w:pPr/w:rPr/w:szCs, half-points internally). The CJK/RTL counterpart of markRPr.size; emitted separately so the ¶ glyph's complex-script metrics survive dump→batch.",
+      "description": "paragraph-mark run complex-script font size (w:pPr/w:rPr/w:szCs, half-points internally). The CJK/RTL counterpart of markRPr.size; emitted separately so the \u00B6 glyph\u0027s complex-script metrics survive dump\u2192batch.",
       "add": false,
       "set": true,
       "get": true,
@@ -1341,7 +1321,7 @@
     },
     "markRPr.kern": {
       "type": "integer",
-      "description": "paragraph-mark run kerning threshold (w:pPr/w:rPr/w:kern @val, half-points). Below this font size Word disables kerning on the ¶ glyph.",
+      "description": "paragraph-mark run kerning threshold (w:pPr/w:rPr/w:kern @val, half-points). Below this font size Word disables kerning on the \u00B6 glyph.",
       "add": false,
       "set": true,
       "get": true,
@@ -1368,7 +1348,7 @@
     },
     "markRPr.lang.latin": {
       "type": "string",
-      "description": "paragraph-mark run Latin language tag (w:pPr/w:rPr/w:lang @val, BCP-47 e.g. en-US). Tags the ¶ glyph's language for proofing; mirrors run-level lang.latin.",
+      "description": "paragraph-mark run Latin language tag (w:pPr/w:rPr/w:lang @val, BCP-47 e.g. en-US). Tags the \u00B6 glyph\u0027s language for proofing; mirrors run-level lang.latin.",
       "add": false,
       "set": true,
       "get": true,
@@ -1395,12 +1375,84 @@
     },
     "kern": {
       "type": "integer",
-      "description": "kerning threshold on an empty paragraph's ¶-mark run (w:pPr/w:rPr/w:kern @val, half-points). Below this font size Word disables kerning. Get-side readback only — the value is applied via the generic run-formatting path (ApplyRunFormatting), not a dedicated paragraph Set case; text-bearing paragraphs surface the ¶-mark kern under markRPr.kern instead.",
+      "description": "kerning threshold on an empty paragraph\u0027s \u00B6-mark run (w:pPr/w:rPr/w:kern @val, half-points). Below this font size Word disables kerning. Get-side readback only \u2014 the value is applied via the generic run-formatting path (ApplyRunFormatting), not a dedicated paragraph Set case; text-bearing paragraphs surface the \u00B6-mark kern under markRPr.kern instead.",
       "add": false,
       "set": false,
       "get": true,
       "readback": "integer half-points",
       "enforcement": "report"
+    },
+    "indent": {
+      "type": "length",
+      "description": "left indentation. Routed through SpacingConverter \u2014 accepts twips int or unit-qualified (2cm/0.5in/24pt). Aliases: leftindent/leftIndent/indentleft.",
+      "aliases": [
+        "leftindent",
+        "leftIndent"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop indent=2cm"
+      ],
+      "readback": "length string (cm or twips, format-dependent)",
+      "enforcement": "report"
+    },
+    "lineSpacing": {
+      "type": "string",
+      "description": "multiplier (e.g. 1.5x, 150%) or fixed length (e.g. 18pt)",
+      "aliases": [
+        "linespacing"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop lineSpacing=1.5x",
+        "--prop lineSpacing=18pt"
+      ],
+      "readback": "\u0022\u003CN\u003Ex\u0022 for multiplier or \u0022\u003CN\u003Ept\u0022 for fixed",
+      "enforcement": "strict"
+    },
+    "text": {
+      "type": "string",
+      "description": "Sets plain text on the paragraph by creating an implicit single run. Do not also add a \u0027run\u0027 child with text on the same paragraph \u2014 they will duplicate.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop text=\u0022Hello\u0022",
+        "--prop text=\u0022Hello world\u0022"
+      ],
+      "readback": "plain text content of paragraph",
+      "enforcement": "strict"
     }
-  }
+  },
+  "format": "docx",
+  "elementAliases": [
+    "p"
+  ],
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "stable": [
+      "/body/p[@paraId=ID]"
+    ],
+    "positional": [
+      "/body/p[N]"
+    ]
+  },
+  "note": "Get returns canonical keys: spaceBefore/spaceAfter/lineSpacing/align (legacy aliases spacebefore/linespacing/halign still accepted on Add/Set). effective.* keys are read-only values resolved through paragraph style \u2192 docDefaults from the first run; each carries an effective.X.src pointer to the writing layer (e.g. /styles/Heading1). Suppressed when the paragraph (or first run) sets the direct value.",
+  "children": [
+    {
+      "element": "run",
+      "pathSegment": "r",
+      "cardinality": "0..n"
+    }
+  ]
 }

@@ -1,8 +1,10 @@
-{
+﻿{
   "$schema": "../_schema.json",
   "format": "docx",
   "element": "level",
-  "elementAliases": ["lvl"],
+  "elementAliases": [
+    "lvl"
+  ],
   "parent": "abstractNum",
   "addParent": "/numbering/abstractNum[@id=N]",
   "operations": {
@@ -13,9 +15,11 @@
     "remove": true
   },
   "paths": {
-    "positional": ["/numbering/abstractNum[@id=N]/level[L]"]
+    "positional": [
+      "/numbering/abstractNum[@id=N]/level[L]"
+    ]
   },
-  "note": "Single <w:lvl> under an <w:abstractNum>. L is the level index (w:ilvl, 0..8). 'add abstractNum' pre-populates 9 default levels (lvl%3 cycle); adding another --type level with the same ilvl replaces it in place. Aliases lvl / level. Top-level abstractNum.* properties also accept level0.* dotted forms for level-0 customization at creation time — this element is for adjusting levels 1..8 or replacing levels post-Add.",
+  "note": "Single \u003Cw:lvl\u003E under an \u003Cw:abstractNum\u003E. L is the level index (w:ilvl, 0..8). \u0027add abstractNum\u0027 pre-populates 9 default levels (lvl%3 cycle); adding another --type level with the same ilvl replaces it in place. Aliases lvl / level. Top-level abstractNum.* properties also accept level0.* dotted forms for level-0 customization at creation time \u2014 this element is for adjusting levels 1..8 or replacing levels post-Add.",
   "properties": {
     "ilvl": {
       "type": "int",
@@ -23,14 +27,19 @@
       "add": true,
       "set": false,
       "get": true,
-      "examples": ["--prop ilvl=1"],
+      "examples": [
+        "--prop ilvl=1"
+      ],
       "readback": "integer 0..8",
       "enforcement": "strict"
     },
     "format": {
       "type": "string",
       "description": "numFmt for this level. Common values: decimal, decimalZero, upperRoman, lowerRoman, upperLetter, lowerLetter, ordinal, cardinalText, ordinalText, bullet, chineseCounting, chineseLegalSimplified, japaneseCounting, koreanCounting, hex. Default decimal.",
-      "aliases": ["fmt", "numFmt"],
+      "aliases": [
+        "fmt",
+        "numFmt"
+      ],
       "add": true,
       "set": true,
       "get": true,
@@ -43,14 +52,16 @@
     },
     "lvlText": {
       "type": "string",
-      "description": "lvlText template. Use %N to insert level N's running counter (e.g. '%1.', '%1.%2', '第%1章'). Default: %{ilvl+1}. for ordered, • for bullet.",
-      "aliases": ["text"],
+      "description": "lvlText template. Use %N to insert level N\u0027s running counter (e.g. \u0027%1.\u0027, \u0027%1.%2\u0027, \u0027\u7B2C%1\u7AE0\u0027). Default: %{ilvl\u002B1}. for ordered, \u2022 for bullet.",
+      "aliases": [
+        "text"
+      ],
       "add": true,
       "set": true,
       "get": true,
       "examples": [
-        "--prop lvlText=\"%1.\"",
-        "--prop lvlText=\"第%1章\""
+        "--prop lvlText=\u0022%1.\u0022",
+        "--prop lvlText=\u0022\u7B2C%1\u7AE0\u0022"
       ],
       "readback": "lvlText string (literal, including %N placeholders)",
       "enforcement": "report"
@@ -61,17 +72,21 @@
       "add": true,
       "set": true,
       "get": true,
-      "examples": ["--prop start=5"],
+      "examples": [
+        "--prop start=5"
+      ],
       "readback": "integer",
       "enforcement": "report"
     },
     "indent": {
       "type": "int",
-      "description": "left indent in twips (pPr/ind/left). On Add, default (ilvl+1)*720.",
+      "description": "left indent in twips (pPr/ind/left). On Add, default (ilvl\u002B1)*720.",
       "add": true,
       "set": true,
       "get": true,
-      "examples": ["--prop indent=720"],
+      "examples": [
+        "--prop indent=720"
+      ],
       "readback": "integer twips",
       "enforcement": "report"
     },
@@ -81,62 +96,90 @@
       "add": true,
       "set": true,
       "get": true,
-      "examples": ["--prop hanging=360"],
+      "examples": [
+        "--prop hanging=360"
+      ],
       "readback": "integer twips",
       "enforcement": "report"
     },
     "justification": {
       "type": "enum",
-      "values": ["left", "center", "right"],
-      "aliases": ["jc"],
-      "description": "lvlJc — marker alignment within the indent area. Default left.",
+      "values": [
+        "left",
+        "center",
+        "right"
+      ],
+      "aliases": [
+        "jc"
+      ],
+      "description": "lvlJc \u2014 marker alignment within the indent area. Default left.",
       "add": true,
       "set": true,
       "get": true,
-      "examples": ["--prop justification=left"],
+      "examples": [
+        "--prop justification=left"
+      ],
       "readback": "left | center | right",
       "enforcement": "report"
     },
     "suff": {
       "type": "enum",
-      "values": ["tab", "space", "nothing"],
+      "values": [
+        "tab",
+        "space",
+        "nothing"
+      ],
       "description": "separator between the marker and the text content. Default tab.",
       "add": true,
       "set": true,
       "get": false,
-      "examples": ["--prop suff=space"],
+      "examples": [
+        "--prop suff=space"
+      ],
       "readback": "n/a",
       "enforcement": "report"
     },
     "lvlRestart": {
       "type": "int",
-      "description": "w:lvlRestart — level at which to restart this counter (0 = never restart).",
+      "description": "w:lvlRestart \u2014 level at which to restart this counter (0 = never restart).",
       "add": true,
       "set": true,
       "get": false,
-      "examples": ["--prop lvlRestart=0"],
+      "examples": [
+        "--prop lvlRestart=0"
+      ],
       "readback": "n/a",
       "enforcement": "report"
     },
     "isLgl": {
       "type": "bool",
-      "description": "w:isLgl — render this level's counter as decimal regardless of numFmt (legal-style numbering).",
+      "description": "w:isLgl \u2014 render this level\u0027s counter as decimal regardless of numFmt (legal-style numbering).",
       "add": true,
       "set": true,
       "get": false,
-      "examples": ["--prop isLgl=true"],
+      "examples": [
+        "--prop isLgl=true"
+      ],
       "readback": "n/a",
       "enforcement": "report"
     },
     "direction": {
       "type": "enum",
-      "values": ["rtl", "ltr"],
-      "aliases": ["dir", "bidi"],
-      "description": "right-to-left direction on the level's pPr. Only 'rtl' writes <w:bidi/>; 'ltr' is the canonical clear.",
+      "values": [
+        "rtl",
+        "ltr"
+      ],
+      "aliases": [
+        "dir",
+        "bidi"
+      ],
+      "description": "right-to-left direction on the level\u0027s pPr. Only \u0027rtl\u0027 writes \u003Cw:bidi/\u003E; \u0027ltr\u0027 is the canonical clear.",
       "add": true,
       "set": false,
       "get": false,
-      "examples": ["--prop direction=rtl"],
+      "examples": [
+        "--prop direction=rtl"
+      ],
       "readback": "n/a",
       "enforcement": "report"
     },
@@ -146,7 +189,9 @@
       "add": true,
       "set": true,
       "get": false,
-      "examples": ["--prop font=Symbol"],
+      "examples": [
+        "--prop font=Symbol"
+      ],
       "readback": "n/a",
       "enforcement": "report"
     },
@@ -156,7 +201,9 @@
       "add": true,
       "set": true,
       "get": false,
-      "examples": ["--prop size=14"],
+      "examples": [
+        "--prop size=14"
+      ],
       "readback": "n/a",
       "enforcement": "report"
     },
@@ -166,7 +213,9 @@
       "add": true,
       "set": true,
       "get": false,
-      "examples": ["--prop color=#FF0000"],
+      "examples": [
+        "--prop color=#FF0000"
+      ],
       "readback": "n/a",
       "enforcement": "report"
     },
@@ -176,7 +225,9 @@
       "add": true,
       "set": true,
       "get": false,
-      "examples": ["--prop bold=true"],
+      "examples": [
+        "--prop bold=true"
+      ],
       "readback": "n/a",
       "enforcement": "report"
     },
@@ -186,7 +237,9 @@
       "add": true,
       "set": true,
       "get": false,
-      "examples": ["--prop italic=true"],
+      "examples": [
+        "--prop italic=true"
+      ],
       "readback": "n/a",
       "enforcement": "report"
     }

@@ -1,7 +1,57 @@
-{
+﻿{
   "$schema": "../_schema.json",
-  "format": "xlsx",
   "element": "hyperlink",
+  "properties": {
+    "url": {
+      "type": "string",
+      "description": "external URL readback (read-only at this element). For cell-level Set use cell \u0060link=URL\u0060.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "URL string",
+      "enforcement": "report"
+    },
+    "ref": {
+      "type": "string",
+      "description": "target cell range. Readback only (from \u003Chyperlink ref=.../\u003E).",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "cell reference",
+      "enforcement": "report"
+    },
+    "location": {
+      "type": "string",
+      "description": "internal sheet/cell target (Sheet1!A1). Readback only here; create via cell \u0060link=\u0060 property.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "internal target",
+      "enforcement": "report"
+    },
+    "display": {
+      "type": "string",
+      "description": "display text. Readback only here; set via cell \u0060display=\u0060 property.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "display string",
+      "enforcement": "report"
+    },
+    "tooltip": {
+      "type": "string",
+      "description": "hover tooltip. Readback only here; set via cell \u0060tooltip=\u0060 property.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "tooltip text",
+      "enforcement": "report",
+      "examples": [
+        "--prop tooltip=\u0022Next section\u0022"
+      ]
+    }
+  },
+  "format": "xlsx",
   "parent": "cell",
   "operations": {
     "add": false,
@@ -15,56 +65,5 @@
       "/SheetName/CellRef"
     ]
   },
-  "note": "In Excel, hyperlinks are a cell-level property, not a standalone addressable element. To create or modify one, use `officecli xlsx add cell` / `set` on the owning cell with `--prop link=URL` (optionally `tooltip=`, `display=`). Query returns discoverable hyperlink nodes whose `Path` points at the owning cell (e.g. `/Sheet1/A1`) so agents can Get/Set from there. Removal: Set the cell's `link=none`. Aliases on cell input: link, href.",
-  "extends": "_shared/hyperlink",
-  "properties": {
-    "url": {
-      "type": "string",
-      "description": "external URL readback (read-only at this element). For cell-level Set use cell `link=URL`.",
-      "add": false,
-      "set": false,
-      "get": true,
-      "readback": "URL string",
-      "enforcement": "report"
-    },
-    "ref": {
-      "type": "string",
-      "description": "target cell range. Readback only (from <hyperlink ref=.../>).",
-      "add": false,
-      "set": false,
-      "get": true,
-      "readback": "cell reference",
-      "enforcement": "report"
-    },
-    "location": {
-      "type": "string",
-      "description": "internal sheet/cell target (Sheet1!A1). Readback only here; create via cell `link=` property.",
-      "add": false,
-      "set": false,
-      "get": true,
-      "readback": "internal target",
-      "enforcement": "report"
-    },
-    "display": {
-      "type": "string",
-      "description": "display text. Readback only here; set via cell `display=` property.",
-      "add": false,
-      "set": false,
-      "get": true,
-      "readback": "display string",
-      "enforcement": "report"
-    },
-    "tooltip": {
-      "type": "string",
-      "description": "hover tooltip. Readback only here; set via cell `tooltip=` property.",
-      "add": false,
-      "set": false,
-      "get": true,
-      "readback": "tooltip text",
-      "enforcement": "report",
-      "examples": [
-        "--prop tooltip=\"Next section\""
-      ]
-    }
-  }
+  "note": "In Excel, hyperlinks are a cell-level property, not a standalone addressable element. To create or modify one, use \u0060officecli xlsx add cell\u0060 / \u0060set\u0060 on the owning cell with \u0060--prop link=URL\u0060 (optionally \u0060tooltip=\u0060, \u0060display=\u0060). Query returns discoverable hyperlink nodes whose \u0060Path\u0060 points at the owning cell (e.g. \u0060/Sheet1/A1\u0060) so agents can Get/Set from there. Removal: Set the cell\u0027s \u0060link=none\u0060. Aliases on cell input: link, href."
 }

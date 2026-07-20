@@ -1,24 +1,6 @@
-{
+﻿{
   "$schema": "../_schema.json",
-  "format": "docx",
   "element": "equation",
-  "elementAliases": ["formula", "math"],
-  "parent": "body|paragraph",
-  "operations": {
-    "add": true,
-    "set": true,
-    "get": true,
-    "query": true,
-    "remove": true
-  },
-  "paths": {
-    "positional": [
-      "/body/oMathPara[N]",
-      "/body/p[N]/oMath[M]"
-    ]
-  },
-  "note": "Aliases: formula, math. formula input is parsed by FormulaParser (LaTeX-ish). Display mode wraps in oMathPara; inline mode appends oMath to the parent paragraph. Get returns only `mode` (display|inline) in Format[]; the formula source itself is in DocumentNode.Text.",
-  "extends": "_shared/equation",
   "properties": {
     "mode": {
       "type": "enum",
@@ -35,6 +17,41 @@
       ],
       "readback": "display | inline",
       "enforcement": "report"
+    },
+    "formula": {
+      "type": "string",
+      "description": "math expression. Aliases: text.",
+      "aliases": [
+        "text"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop formula=\u0022x^2 \u002B y^2 = z^2\u0022"
+      ],
+      "readback": "n/a in the shared base. pptx overrides to get:true (LaTeX reconstructed from \u003Cm:oMath\u003E); docx does not surface a formula key on Get.",
+      "enforcement": "report"
     }
-  }
+  },
+  "format": "docx",
+  "elementAliases": [
+    "formula",
+    "math"
+  ],
+  "parent": "body|paragraph",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/body/oMathPara[N]",
+      "/body/p[N]/oMath[M]"
+    ]
+  },
+  "note": "Aliases: formula, math. formula input is parsed by FormulaParser (LaTeX-ish). Display mode wraps in oMathPara; inline mode appends oMath to the parent paragraph. Get returns only \u0060mode\u0060 (display|inline) in Format[]; the formula source itself is in DocumentNode.Text."
 }

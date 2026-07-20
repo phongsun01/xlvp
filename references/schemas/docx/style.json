@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "../_schema.json",
   "format": "docx",
   "element": "style",
@@ -16,11 +16,11 @@
       "/styles/StyleId"
     ]
   },
-  "note": "Style type defaults to paragraph. 'id' must be unique in styles.xml; duplicate id rejected if explicit, else auto-suffixed. Built-in ids (Normal, Heading1..9, Title, Subtitle, Quote, IntenseQuote, ListParagraph, NoSpacing, TOCHeading) bypass the customStyle=true flag. Path forms /style[@name=NAME] and /style[N] are NOT supported — only /styles/StyleId resolves; navigation does not handle a bare 'style' top-level segment.",
+  "note": "Style type defaults to paragraph. \u0027id\u0027 must be unique in styles.xml; duplicate id rejected if explicit, else auto-suffixed. Built-in ids (Normal, Heading1..9, Title, Subtitle, Quote, IntenseQuote, ListParagraph, NoSpacing, TOCHeading) bypass the customStyle=true flag. Path forms /style[@name=NAME] and /style[N] are NOT supported \u2014 only /styles/StyleId resolves; navigation does not handle a bare \u0027style\u0027 top-level segment.",
   "properties": {
     "id": {
       "type": "string",
-      "description": "w:styleId (unique, immutable identity). Aliases fall through to 'name' when 'id' is omitted. Renaming after Add would require rewriting every paragraph/run/basedOn reference in the document; not supported.",
+      "description": "w:styleId (unique, immutable identity). Aliases fall through to \u0027name\u0027 when \u0027id\u0027 is omitted. Renaming after Add would require rewriting every paragraph/run/basedOn reference in the document; not supported.",
       "aliases": [
         "styleId",
         "styleid"
@@ -37,7 +37,7 @@
     },
     "name": {
       "type": "string",
-      "description": "display name. Defaults to 'id' when omitted.",
+      "description": "display name. Defaults to \u0027id\u0027 when omitted.",
       "aliases": [
         "styleName",
         "stylename"
@@ -46,8 +46,8 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop name=\"My Accent\"",
-        "--prop styleName=\"My Accent\""
+        "--prop name=\u0022My Accent\u0022",
+        "--prop styleName=\u0022My Accent\u0022"
       ],
       "readback": "StyleName.Val",
       "enforcement": "report"
@@ -76,7 +76,7 @@
       ],
       "readback": "one of values (innerText of StyleValues)",
       "enforcement": "report",
-      "note": "Style type is fixed at creation — changing a style's type after Add would orphan every paragraph/run that already references it. Recreate the style if you need a different type."
+      "note": "Style type is fixed at creation \u2014 changing a style\u0027s type after Add would orphan every paragraph/run that already references it. Recreate the style if you need a different type."
     },
     "basedOn": {
       "type": "string",
@@ -119,7 +119,7 @@
       "aliases": [
         "link"
       ],
-      "description": "linked-style pair: a paragraph style references its companion character style (or vice versa). Word UI: 'Linked (paragraph and character)'. Value is the partner styleId; must exist in styles.xml.",
+      "description": "linked-style pair: a paragraph style references its companion character style (or vice versa). Word UI: \u0027Linked (paragraph and character)\u0027. Value is the partner styleId; must exist in styles.xml.",
       "add": true,
       "set": true,
       "get": true,
@@ -134,14 +134,14 @@
       "aliases": [
         "qformat"
       ],
-      "description": "mark as a 'primary' (quick) style shown in Word's Styles gallery (<w:qFormat/>). The default Normal style carries this; without round-tripping it the gallery designation is lost.",
+      "description": "mark as a \u0027primary\u0027 (quick) style shown in Word\u0027s Styles gallery (\u003Cw:qFormat/\u003E). The default Normal style carries this; without round-tripping it the gallery designation is lost.",
       "add": true,
       "set": true,
       "get": true,
       "examples": [
         "--prop qFormat=true"
       ],
-      "readback": "presence of <w:qFormat/>",
+      "readback": "presence of \u003Cw:qFormat/\u003E",
       "enforcement": "report"
     },
     "uiPriority": {
@@ -149,7 +149,7 @@
       "aliases": [
         "uipriority"
       ],
-      "description": "sort order of the style in Word's Styles pane / Recommended list (<w:uiPriority>). Lower sorts first.",
+      "description": "sort order of the style in Word\u0027s Styles pane / Recommended list (\u003Cw:uiPriority\u003E). Lower sorts first.",
       "add": true,
       "set": true,
       "get": true,
@@ -164,14 +164,14 @@
       "aliases": [
         "semihidden"
       ],
-      "description": "hide the style from the main Styles gallery while keeping it usable (<w:semiHidden/>). Usually paired with unhideWhenUsed.",
+      "description": "hide the style from the main Styles gallery while keeping it usable (\u003Cw:semiHidden/\u003E). Usually paired with unhideWhenUsed.",
       "add": true,
       "set": true,
       "get": true,
       "examples": [
         "--prop semiHidden=true"
       ],
-      "readback": "presence of <w:semiHidden/>",
+      "readback": "presence of \u003Cw:semiHidden/\u003E",
       "enforcement": "report"
     },
     "unhideWhenUsed": {
@@ -179,26 +179,26 @@
       "aliases": [
         "unhidewhenused"
       ],
-      "description": "reveal a semiHidden style in the gallery once it is first applied in the document (<w:unhideWhenUsed/>).",
+      "description": "reveal a semiHidden style in the gallery once it is first applied in the document (\u003Cw:unhideWhenUsed/\u003E).",
       "add": true,
       "set": true,
       "get": true,
       "examples": [
         "--prop unhideWhenUsed=true"
       ],
-      "readback": "presence of <w:unhideWhenUsed/>",
+      "readback": "presence of \u003Cw:unhideWhenUsed/\u003E",
       "enforcement": "report"
     },
     "locked": {
       "type": "bool",
-      "description": "lock the style against use when document formatting protection is active (<w:locked/>).",
+      "description": "lock the style against use when document formatting protection is active (\u003Cw:locked/\u003E).",
       "add": true,
       "set": true,
       "get": true,
       "examples": [
         "--prop locked=true"
       ],
-      "readback": "presence of <w:locked/>",
+      "readback": "presence of \u003Cw:locked/\u003E",
       "enforcement": "report"
     },
     "customStyle": {
@@ -206,7 +206,7 @@
       "aliases": [
         "customstyle"
       ],
-      "description": "mark the style as user-authored rather than one of Word's built-ins (<w:customStyle/>). Carried verbatim through dump->batch so a built-in style renamed to a short id (Normal->'a') is NOT mis-flagged as custom on rebuild. Omitted from `add`/`set` falls back to inferring built-in-ness from the styleId.",
+      "description": "mark the style as user-authored rather than one of Word\u0027s built-ins (\u003Cw:customStyle/\u003E). Carried verbatim through dump-\u003Ebatch so a built-in style renamed to a short id (Normal-\u003E\u0027a\u0027) is NOT mis-flagged as custom on rebuild. Omitted from \u0060add\u0060/\u0060set\u0060 falls back to inferring built-in-ness from the styleId.",
       "add": true,
       "set": false,
       "get": true,
@@ -274,7 +274,7 @@
       "add": true,
       "set": true,
       "get": true,
-      "description": "w:spacing @beforeAutospacing — Word's 'automatic spacing between paragraphs of the same style' toggle for the space BEFORE paragraphs using this style (e.g. the built-in 'Normal (Web)' style). Surfaced on get only when present.",
+      "description": "w:spacing @beforeAutospacing \u2014 Word\u0027s \u0027automatic spacing between paragraphs of the same style\u0027 toggle for the space BEFORE paragraphs using this style (e.g. the built-in \u0027Normal (Web)\u0027 style). Surfaced on get only when present.",
       "examples": [
         "--prop spaceBeforeAuto=true"
       ],
@@ -289,7 +289,7 @@
       "add": true,
       "set": true,
       "get": true,
-      "description": "w:spacing @afterAutospacing — automatic spacing toggle for the space AFTER paragraphs using this style. See spaceBeforeAuto.",
+      "description": "w:spacing @afterAutospacing \u2014 automatic spacing toggle for the space AFTER paragraphs using this style. See spaceBeforeAuto.",
       "examples": [
         "--prop spaceAfterAuto=true"
       ],
@@ -302,14 +302,14 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop font=\"Calibri\""
+        "--prop font=\u0022Calibri\u0022"
       ],
       "readback": "font name",
       "enforcement": "report"
     },
     "font.ea": {
       "type": "string",
-      "description": "East-Asian font slot (rFonts/eastAsia) for the style — Chinese / Japanese / Korean typefaces.",
+      "description": "East-Asian font slot (rFonts/eastAsia) for the style \u2014 Chinese / Japanese / Korean typefaces.",
       "aliases": [
         "font.eastAsia",
         "font.eastasia",
@@ -319,24 +319,24 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop font.ea=\"メイリオ\""
+        "--prop font.ea=\u0022\u30E1\u30A4\u30EA\u30AA\u0022"
       ],
       "enforcement": "report"
     },
     "font.cs": {
       "type": "string",
-      "description": "Complex-script font slot (rFonts/cs) for the style — Arabic / Hebrew / Thai typefaces.",
+      "description": "Complex-script font slot (rFonts/cs) for the style \u2014 Arabic / Hebrew / Thai typefaces.",
       "add": true,
       "set": true,
       "get": true,
       "examples": [
-        "--prop font.cs=\"Arabic Typesetting\""
+        "--prop font.cs=\u0022Arabic Typesetting\u0022"
       ],
       "enforcement": "report"
     },
     "font.asciiTheme": {
       "type": "string",
-      "description": "Theme font binding for the style's ascii slot (rFonts/asciiTheme). Values: minorHAnsi, majorHAnsi, minorEastAsia, majorEastAsia, minorBidi, majorBidi.",
+      "description": "Theme font binding for the style\u0027s ascii slot (rFonts/asciiTheme). Values: minorHAnsi, majorHAnsi, minorEastAsia, majorEastAsia, minorBidi, majorBidi.",
       "add": true,
       "set": true,
       "get": true,
@@ -347,7 +347,7 @@
     },
     "font.hAnsiTheme": {
       "type": "string",
-      "description": "Theme font binding for the style's hAnsi slot (rFonts/hAnsiTheme).",
+      "description": "Theme font binding for the style\u0027s hAnsi slot (rFonts/hAnsiTheme).",
       "add": true,
       "set": true,
       "get": true,
@@ -358,7 +358,7 @@
     },
     "font.eaTheme": {
       "type": "string",
-      "description": "Theme font binding for the style's East-Asia slot (rFonts/eastAsiaTheme). Values: minorEastAsia, majorEastAsia.",
+      "description": "Theme font binding for the style\u0027s East-Asia slot (rFonts/eastAsiaTheme). Values: minorEastAsia, majorEastAsia.",
       "aliases": [
         "font.eastAsiaTheme"
       ],
@@ -372,7 +372,7 @@
     },
     "font.csTheme": {
       "type": "string",
-      "description": "Theme font binding for the style's complex-script slot (rFonts/cstheme). Values: minorBidi, majorBidi.",
+      "description": "Theme font binding for the style\u0027s complex-script slot (rFonts/cstheme). Values: minorBidi, majorBidi.",
       "add": true,
       "set": true,
       "get": true,
@@ -417,7 +417,7 @@
     },
     "color": {
       "type": "color",
-      "description": "font color. Accepts #RRGGBB, RRGGBB, named colors (red, blue…), rgb(r,g,b), or 3-char shorthand (F00).",
+      "description": "font color. Accepts #RRGGBB, RRGGBB, named colors (red, blue\u2026), rgb(r,g,b), or 3-char shorthand (F00).",
       "add": true,
       "set": true,
       "get": true,
@@ -429,7 +429,7 @@
     },
     "underline": {
       "type": "string",
-      "description": "underline style (true/false, single, double, thick, dotted, dash, wavy, none, ...). Applied to the style's rPr.",
+      "description": "underline style (true/false, single, double, thick, dotted, dash, wavy, none, ...). Applied to the style\u0027s rPr.",
       "add": true,
       "set": true,
       "get": true,
@@ -442,7 +442,7 @@
     },
     "strike": {
       "type": "bool",
-      "description": "single-line strikethrough on the style's rPr.",
+      "description": "single-line strikethrough on the style\u0027s rPr.",
       "aliases": [
         "strikethrough"
       ],
@@ -457,7 +457,7 @@
     },
     "dstrike": {
       "type": "bool",
-      "description": "double-line strikethrough on the style's rPr.",
+      "description": "double-line strikethrough on the style\u0027s rPr.",
       "aliases": [
         "doublestrike"
       ],
@@ -484,7 +484,7 @@
     },
     "caps": {
       "type": "bool",
-      "description": "all-caps display on the style's rPr.",
+      "description": "all-caps display on the style\u0027s rPr.",
       "add": true,
       "set": true,
       "get": true,
@@ -496,7 +496,7 @@
     },
     "smallCaps": {
       "type": "bool",
-      "description": "small-caps display on the style's rPr.",
+      "description": "small-caps display on the style\u0027s rPr.",
       "aliases": [
         "smallcaps"
       ],
@@ -511,7 +511,7 @@
     },
     "vanish": {
       "type": "bool",
-      "description": "hidden text on the style's rPr.",
+      "description": "hidden text on the style\u0027s rPr.",
       "aliases": [
         "hidden"
       ],
@@ -526,7 +526,7 @@
     },
     "rtl": {
       "type": "bool",
-      "description": "right-to-left run layout on the style's rPr.",
+      "description": "right-to-left run layout on the style\u0027s rPr.",
       "add": true,
       "set": true,
       "get": true,
@@ -543,7 +543,7 @@
         "subscript",
         "baseline"
       ],
-      "description": "vertical text alignment (superscript/subscript) on the style's rPr.",
+      "description": "vertical text alignment (superscript/subscript) on the style\u0027s rPr.",
       "aliases": [
         "vertalign",
         "verticalAlign"
@@ -559,7 +559,7 @@
     },
     "charSpacing": {
       "type": "length",
-      "description": "character spacing (letter-spacing) on the style's rPr.",
+      "description": "character spacing (letter-spacing) on the style\u0027s rPr.",
       "aliases": [
         "charspacing",
         "letterSpacing",
@@ -576,7 +576,7 @@
     },
     "shading": {
       "type": "color",
-      "description": "background shading fill color on the style's rPr (or pPr for paragraph styles).",
+      "description": "background shading fill color on the style\u0027s rPr (or pPr for paragraph styles).",
       "aliases": [
         "shd"
       ],
@@ -591,7 +591,7 @@
     },
     "lineSpacing": {
       "type": "string",
-      "description": "line spacing — multiplier (1.5x, 150%) or fixed (18pt). Applied to the style's pPr.",
+      "description": "line spacing \u2014 multiplier (1.5x, 150%) or fixed (18pt). Applied to the style\u0027s pPr.",
       "aliases": [
         "linespacing"
       ],
@@ -602,12 +602,12 @@
         "--prop lineSpacing=1.5x",
         "--prop lineSpacing=18pt"
       ],
-      "readback": "\"<N>x\" or \"<N>pt\"",
+      "readback": "\u0022\u003CN\u003Ex\u0022 or \u0022\u003CN\u003Ept\u0022",
       "enforcement": "report"
     },
     "lineRule": {
       "type": "enum",
-      "description": "line spacing rule paired with lineSpacing. 'auto' = multiplier, 'exact' = exact fixed height, 'atLeast' = minimum height (lines may grow to fit tall content). Applied to the style's pPr.",
+      "description": "line spacing rule paired with lineSpacing. \u0027auto\u0027 = multiplier, \u0027exact\u0027 = exact fixed height, \u0027atLeast\u0027 = minimum height (lines may grow to fit tall content). Applied to the style\u0027s pPr.",
       "values": [
         "auto",
         "exact",
@@ -642,7 +642,7 @@
     },
     "outlineLvl": {
       "type": "int",
-      "description": "outline level (0-9, 0=Heading 1). Drives TOC and Navigator. Applied to the style's pPr.",
+      "description": "outline level (0-9, 0=Heading 1). Drives TOC and Navigator. Applied to the style\u0027s pPr.",
       "aliases": [
         "outlinelvl",
         "outlineLevel",
@@ -659,7 +659,7 @@
     },
     "kinsoku": {
       "type": "bool",
-      "description": "kinsoku (CJK line-break rules) toggle. Applied to the style's pPr.",
+      "description": "kinsoku (CJK line-break rules) toggle. Applied to the style\u0027s pPr.",
       "add": true,
       "set": true,
       "get": true,
@@ -671,7 +671,7 @@
     },
     "snapToGrid": {
       "type": "bool",
-      "description": "snap to document grid for CJK layout. Applied to the style's pPr. Add/Set only — Get does not surface this back today.",
+      "description": "snap to document grid for CJK layout. Applied to the style\u0027s pPr. Add/Set only \u2014 Get does not surface this back today.",
       "aliases": [
         "snaptogrid"
       ],
@@ -686,7 +686,7 @@
     },
     "wordWrap": {
       "type": "bool",
-      "description": "allow word-break for non-CJK text inside CJK lines. Applied to the style's pPr. Add/Set only — Get does not surface this back today.",
+      "description": "allow word-break for non-CJK text inside CJK lines. Applied to the style\u0027s pPr. Add/Set only \u2014 Get does not surface this back today.",
       "aliases": [
         "wordwrap"
       ],
@@ -701,7 +701,7 @@
     },
     "autoSpaceDE": {
       "type": "bool",
-      "description": "auto spacing between East-Asian and Latin text. Applied to the style's pPr.",
+      "description": "auto spacing between East-Asian and Latin text. Applied to the style\u0027s pPr.",
       "aliases": [
         "autospacede"
       ],
@@ -716,7 +716,7 @@
     },
     "autoSpaceDN": {
       "type": "bool",
-      "description": "auto spacing between East-Asian text and numbers. Applied to the style's pPr.",
+      "description": "auto spacing between East-Asian text and numbers. Applied to the style\u0027s pPr.",
       "aliases": [
         "autospacedn"
       ],
@@ -731,7 +731,7 @@
     },
     "bidi": {
       "type": "bool",
-      "description": "right-to-left paragraph direction. Applied to the style's pPr.",
+      "description": "right-to-left paragraph direction. Applied to the style\u0027s pPr.",
       "add": true,
       "set": true,
       "get": true,
@@ -750,7 +750,7 @@
       "aliases": [
         "dir"
       ],
-      "description": "Paragraph reading direction (Arabic / Hebrew). 'rtl' writes <w:bidi/> on the style pPr; equivalent to bidi=true in canonical form.",
+      "description": "Paragraph reading direction (Arabic / Hebrew). \u0027rtl\u0027 writes \u003Cw:bidi/\u003E on the style pPr; equivalent to bidi=true in canonical form.",
       "add": true,
       "set": true,
       "get": true,
@@ -762,7 +762,7 @@
     },
     "overflowPunct": {
       "type": "bool",
-      "description": "allow punctuation to hang outside the text margin (CJK). Applied to the style's pPr.",
+      "description": "allow punctuation to hang outside the text margin (CJK). Applied to the style\u0027s pPr.",
       "aliases": [
         "overflowpunct"
       ],
@@ -777,7 +777,7 @@
     },
     "topLinePunct": {
       "type": "bool",
-      "description": "compress punctuation at the start of a line (CJK). Applied to the style's pPr. Add/Set only — Get does not surface this back today.",
+      "description": "compress punctuation at the start of a line (CJK). Applied to the style\u0027s pPr. Add/Set only \u2014 Get does not surface this back today.",
       "aliases": [
         "toplinepunct"
       ],
@@ -792,7 +792,7 @@
     },
     "suppressAutoHyphens": {
       "type": "bool",
-      "description": "disable automatic hyphenation in this style. Add/Set only — Get does not surface this back today.",
+      "description": "disable automatic hyphenation in this style. Add/Set only \u2014 Get does not surface this back today.",
       "aliases": [
         "suppressautohyphens"
       ],
@@ -807,7 +807,7 @@
     },
     "suppressLineNumbers": {
       "type": "bool",
-      "description": "exclude this paragraph style from line numbering. Add/Set only — Get does not surface this back today.",
+      "description": "exclude this paragraph style from line numbering. Add/Set only \u2014 Get does not surface this back today.",
       "aliases": [
         "suppresslinenumbers"
       ],
@@ -882,7 +882,7 @@
     },
     "pbdr": {
       "type": "string",
-      "description": "paragraph border. Sub-keys: pbdr.top / pbdr.bottom / pbdr.left / pbdr.right / pbdr.between / pbdr.bar / pbdr.all. Value form: 'style:size:color' (e.g. 'single:6:#FF0000'). Set-only — Get does not surface paragraph borders on the style today.",
+      "description": "paragraph border. Sub-keys: pbdr.top / pbdr.bottom / pbdr.left / pbdr.right / pbdr.between / pbdr.bar / pbdr.all. Value form: \u0027style:size:color\u0027 (e.g. \u0027single:6:#FF0000\u0027). Set-only \u2014 Get does not surface paragraph borders on the style today.",
       "aliases": [
         "border"
       ],
@@ -898,7 +898,7 @@
     },
     "numId": {
       "type": "int",
-      "description": "numbering instance ID this style references. Paragraphs using --prop style=<id> inherit numbering through ResolveNumPrFromStyle without their own numPr — the canonical multi-level outline pattern (Heading1..9). Requires the numId to already exist in /numbering.",
+      "description": "numbering instance ID this style references. Paragraphs using --prop style=\u003Cid\u003E inherit numbering through ResolveNumPrFromStyle without their own numPr \u2014 the canonical multi-level outline pattern (Heading1..9). Requires the numId to already exist in /numbering.",
       "aliases": [
         "numid"
       ],
@@ -932,7 +932,7 @@
       "add": false,
       "set": false,
       "get": true,
-      "description": "resolved paragraph alignment after walking basedOn → linked → docDefaults.",
+      "description": "resolved paragraph alignment after walking basedOn \u2192 linked \u2192 docDefaults.",
       "readback": "alignment token (left|center|right|both|distribute)",
       "enforcement": "report"
     },
@@ -942,7 +942,7 @@
       "set": false,
       "get": true,
       "description": "source pointer for effective.alignment (style id chain).",
-      "readback": "style id or `docDefaults`",
+      "readback": "style id or \u0060docDefaults\u0060",
       "enforcement": "report"
     },
     "effective.direction": {
@@ -951,7 +951,7 @@
       "set": false,
       "get": true,
       "description": "resolved paragraph reading direction (rtl|ltr).",
-      "readback": "`rtl` | `ltr`",
+      "readback": "\u0060rtl\u0060 | \u0060ltr\u0060",
       "enforcement": "report"
     },
     "effective.direction.src": {
@@ -960,7 +960,7 @@
       "set": false,
       "get": true,
       "description": "source pointer for effective.direction.",
-      "readback": "style id or `docDefaults`",
+      "readback": "style id or \u0060docDefaults\u0060",
       "enforcement": "report"
     },
     "effective.highlight": {
@@ -977,7 +977,7 @@
       "add": false,
       "set": false,
       "get": true,
-      "description": "resolved line spacing (`<N>x` or `<N>pt`).",
+      "description": "resolved line spacing (\u0060\u003CN\u003Ex\u0060 or \u0060\u003CN\u003Ept\u0060).",
       "readback": "unit-qualified spacing",
       "enforcement": "report"
     },
@@ -987,7 +987,7 @@
       "set": false,
       "get": true,
       "description": "source pointer for effective.lineSpacing.",
-      "readback": "style id or `docDefaults`",
+      "readback": "style id or \u0060docDefaults\u0060",
       "enforcement": "report"
     },
     "effective.spaceBefore": {
@@ -1005,7 +1005,7 @@
       "set": false,
       "get": true,
       "description": "source pointer for effective.spaceBefore.",
-      "readback": "style id or `docDefaults`",
+      "readback": "style id or \u0060docDefaults\u0060",
       "enforcement": "report"
     },
     "effective.spaceAfter": {
@@ -1023,7 +1023,7 @@
       "set": false,
       "get": true,
       "description": "source pointer for effective.spaceAfter.",
-      "readback": "style id or `docDefaults`",
+      "readback": "style id or \u0060docDefaults\u0060",
       "enforcement": "report"
     },
     "effective.strike": {

@@ -1,31 +1,10 @@
-{
+﻿{
   "$schema": "../_schema.json",
-  "format": "docx",
   "element": "picture",
-  "elementAliases": ["image", "img"],
-  "parent": "paragraph",
-  "operations": {
-    "add": true,
-    "set": true,
-    "get": true,
-    "query": true,
-    "remove": true
-  },
-  "paths": {
-    "positional": [
-      "/body/p[@paraId=X]/r[N]"
-    ]
-  },
-  "note": "Aliases: image, img. 'src' is required (alias 'path'). Image source resolved via ImageSource — accepts file path, URL, data-URI, or raw bytes. SVGs auto-generate a PNG fallback.",
-  "extends": [
-    "_shared/picture",
-    "_shared/picture.docx-pptx",
-    "_shared/picture.docx-xlsx"
-  ],
   "properties": {
     "decorative": {
       "type": "bool",
-      "description": "Mark the picture as decorative for accessibility. Stored as an adec:decorative extension under <wp:docPr> (uri {C183D7F6-DF14-4A22-8298-3B9A5F5C6C3B}). Screen readers skip decorative images; Word treats their alt text as absent.",
+      "description": "Mark the picture as decorative for accessibility. Stored as an adec:decorative extension under \u003Cwp:docPr\u003E (uri {C183D7F6-DF14-4A22-8298-3B9A5F5C6C3B}). Screen readers skip decorative images; Word treats their alt text as absent.",
       "add": true,
       "set": true,
       "get": true,
@@ -37,7 +16,7 @@
     },
     "crop": {
       "type": "string",
-      "description": "Crop rectangle in percent (0-100), 1 or 4 comma-separated values (left,top,right,bottom). Stored as <a:srcRect> inside <a:blipFill> (1000ths-of-a-percent). Get emits the canonical 4-value form (e.g. 12,6,18,9); the per-side keys (cropLeft/cropTop/cropRight/cropBottom) are accepted on add/set only.",
+      "description": "Crop rectangle in percent (0-100), 1 or 4 comma-separated values (left,top,right,bottom). Stored as \u003Ca:srcRect\u003E inside \u003Ca:blipFill\u003E (1000ths-of-a-percent). Get emits the canonical 4-value form (e.g. 12,6,18,9); the per-side keys (cropLeft/cropTop/cropRight/cropBottom) are accepted on add/set only.",
       "add": true,
       "set": true,
       "get": true,
@@ -50,42 +29,58 @@
     },
     "cropLeft": {
       "type": "string",
-      "description": "Crop from the left edge as percent (0-100). Set/add only — Get folds all sides into the canonical crop key.",
-      "aliases": ["cropleft"],
+      "description": "Crop from the left edge as percent (0-100). Set/add only \u2014 Get folds all sides into the canonical crop key.",
+      "aliases": [
+        "cropleft"
+      ],
       "add": true,
       "set": true,
       "get": false,
-      "examples": ["--prop cropLeft=10"],
+      "examples": [
+        "--prop cropLeft=10"
+      ],
       "enforcement": "report"
     },
     "cropTop": {
       "type": "string",
-      "description": "Crop from the top edge as percent (0-100). Set/add only — Get folds all sides into the canonical crop key.",
-      "aliases": ["croptop"],
+      "description": "Crop from the top edge as percent (0-100). Set/add only \u2014 Get folds all sides into the canonical crop key.",
+      "aliases": [
+        "croptop"
+      ],
       "add": true,
       "set": true,
       "get": false,
-      "examples": ["--prop cropTop=10"],
+      "examples": [
+        "--prop cropTop=10"
+      ],
       "enforcement": "report"
     },
     "cropRight": {
       "type": "string",
-      "description": "Crop from the right edge as percent (0-100). Set/add only — Get folds all sides into the canonical crop key.",
-      "aliases": ["cropright"],
+      "description": "Crop from the right edge as percent (0-100). Set/add only \u2014 Get folds all sides into the canonical crop key.",
+      "aliases": [
+        "cropright"
+      ],
       "add": true,
       "set": true,
       "get": false,
-      "examples": ["--prop cropRight=10"],
+      "examples": [
+        "--prop cropRight=10"
+      ],
       "enforcement": "report"
     },
     "cropBottom": {
       "type": "string",
-      "description": "Crop from the bottom edge as percent (0-100). Set/add only — Get folds all sides into the canonical crop key.",
-      "aliases": ["cropbottom"],
+      "description": "Crop from the bottom edge as percent (0-100). Set/add only \u2014 Get folds all sides into the canonical crop key.",
+      "aliases": [
+        "cropbottom"
+      ],
       "add": true,
       "set": true,
       "get": false,
-      "examples": ["--prop cropBottom=10"],
+      "examples": [
+        "--prop cropBottom=10"
+      ],
       "enforcement": "report"
     },
     "anchor": {
@@ -105,7 +100,7 @@
       "add": true,
       "set": true,
       "get": true,
-      "description": "text wrapping mode for floating picture (none, square, tight, topandbottom, through). For 'behind text', use wrap=none + behindText=true.",
+      "description": "text wrapping mode for floating picture (none, square, tight, topandbottom, through). For \u0027behind text\u0027, use wrap=none \u002B behindText=true.",
       "examples": [
         "--prop wrap=square"
       ],
@@ -130,7 +125,7 @@
       "examples": [
         "--prop anchor=true --prop relativeHeight=251664384"
       ],
-      "readback": "raw uint z-order on floating pictures (e.g. `251664384`)",
+      "readback": "raw uint z-order on floating pictures (e.g. \u0060251664384\u0060)",
       "enforcement": "report"
     },
     "effectExtent": {
@@ -138,7 +133,7 @@
       "add": true,
       "set": false,
       "get": false,
-      "description": "drawing visual overflow/effect margin (wp:effectExtent) as 4 comma-separated EMU ints: left,top,right,bottom. Word's inline-picture layout height depends on this even when wp:extent is identical, so the dump→batch round-trip restores it byte-for-byte. Round-trip prop — emitted by `dump --format batch`, not by `get`; absent value defaults to 0,0,0,0 (the interactive Add default).",
+      "description": "drawing visual overflow/effect margin (wp:effectExtent) as 4 comma-separated EMU ints: left,top,right,bottom. Word\u0027s inline-picture layout height depends on this even when wp:extent is identical, so the dump\u2192batch round-trip restores it byte-for-byte. Round-trip prop \u2014 emitted by \u0060dump --format batch\u0060, not by \u0060get\u0060; absent value defaults to 0,0,0,0 (the interactive Add default).",
       "examples": [
         "--prop effectExtent=0,0,9525,9525"
       ],
@@ -149,11 +144,11 @@
       "add": true,
       "set": true,
       "get": true,
-      "description": "absolute horizontal anchor position (positionH/posOffset). Always pass a unit (cm/in/pt) — a bare number is interpreted as raw EMU (914400 per inch), so hPosition=3 is a 3-EMU offset.",
+      "description": "absolute horizontal anchor position (positionH/posOffset). Always pass a unit (cm/in/pt) \u2014 a bare number is interpreted as raw EMU (914400 per inch), so hPosition=3 is a 3-EMU offset.",
       "examples": [
         "--prop hPosition=3cm"
       ],
-      "readback": "length in cm (e.g. `5.0cm`)",
+      "readback": "length in cm (e.g. \u00605.0cm\u0060)",
       "enforcement": "report"
     },
     "vPosition": {
@@ -161,11 +156,11 @@
       "add": true,
       "set": true,
       "get": true,
-      "description": "absolute vertical anchor position (positionV/posOffset). Always pass a unit (cm/in/pt) — a bare number is interpreted as raw EMU (914400 per inch), so vPosition=4 is a 4-EMU offset.",
+      "description": "absolute vertical anchor position (positionV/posOffset). Always pass a unit (cm/in/pt) \u2014 a bare number is interpreted as raw EMU (914400 per inch), so vPosition=4 is a 4-EMU offset.",
       "examples": [
         "--prop vPosition=4cm"
       ],
-      "readback": "length in cm (e.g. `4.0cm`)",
+      "readback": "length in cm (e.g. \u00604.0cm\u0060)",
       "enforcement": "report"
     },
     "hRelative": {
@@ -215,7 +210,7 @@
       "add": true,
       "set": false,
       "get": true,
-      "description": "click-hyperlink target for the image, making it clickable (<a:hlinkClick> on pic:cNvPr). An absolute URL or relative target round-trips as a TargetMode=External relationship; a '#anchor' or bare bookmark name round-trips as an internal anchor.",
+      "description": "click-hyperlink target for the image, making it clickable (\u003Ca:hlinkClick\u003E on pic:cNvPr). An absolute URL or relative target round-trips as a TargetMode=External relationship; a \u0027#anchor\u0027 or bare bookmark name round-trips as an internal anchor.",
       "examples": [
         "--prop src=logo.png --prop link=https://example.com"
       ],
@@ -224,8 +219,10 @@
     },
     "width": {
       "type": "length",
-      "description": "width (extent.Cx). Always pass a unit (cm/in/pt) — a bare number is interpreted as raw EMU (914400 per inch), so width=5 renders an effectively invisible 5-EMU image.",
-      "aliases": ["w"],
+      "description": "width (extent.Cx). Always pass a unit (cm/in/pt) \u2014 a bare number is interpreted as raw EMU (914400 per inch), so width=5 renders an effectively invisible 5-EMU image.",
+      "aliases": [
+        "w"
+      ],
       "add": true,
       "set": true,
       "get": true,
@@ -239,8 +236,10 @@
     },
     "height": {
       "type": "length",
-      "description": "height (extent.Cy). Always pass a unit (cm/in/pt) — a bare number is interpreted as raw EMU (914400 per inch), so height=5 renders an effectively invisible 5-EMU image.",
-      "aliases": ["h"],
+      "description": "height (extent.Cy). Always pass a unit (cm/in/pt) \u2014 a bare number is interpreted as raw EMU (914400 per inch), so height=5 renders an effectively invisible 5-EMU image.",
+      "aliases": [
+        "h"
+      ],
       "add": true,
       "set": true,
       "get": true,
@@ -251,6 +250,106 @@
       ],
       "readback": "length string",
       "enforcement": "report"
+    },
+    "fallback": {
+      "type": "string",
+      "description": "optional PNG fallback for SVG sources. When omitted, a 1x1 transparent PNG is generated.",
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop fallback=/path/to/fallback.png"
+      ],
+      "readback": "n/a (SVG-only)",
+      "enforcement": "report"
+    },
+    "id": {
+      "type": "number",
+      "description": "OOXML shape id; source of the @id in the stable path /picture[@id=ID].",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "integer shape id",
+      "enforcement": "report"
+    },
+    "alt": {
+      "type": "string",
+      "description": "alternative text (DocProperties.Description). When omitted, no description is written (intentional: an auto-filled filename is worse than none for screen readers). Aliases: alttext, description.",
+      "aliases": [
+        "altText",
+        "alttext",
+        "description"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop alt=\u0022Logo\u0022",
+        "--prop alt=\u0022Company logo\u0022"
+      ],
+      "readback": "string",
+      "enforcement": "report"
+    },
+    "contentType": {
+      "type": "string",
+      "description": "OOXML content-type of the embedded image part (e.g. \u0060image/png\u0060, \u0060image/jpeg\u0060). Read from the package part referenced by the BlipFill embed relationship.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "MIME-style content-type string from the image part",
+      "enforcement": "report"
+    },
+    "fileSize": {
+      "type": "number",
+      "description": "embedded image file size in bytes (length of the image part stream).",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "byte length of the embedded image part",
+      "enforcement": "report"
+    },
+    "relId": {
+      "type": "string",
+      "description": "relationship id of the embedded image part (rId-style token). Required input for \u0060get --save \u003Cpath\u003E\u0060 binary extraction.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "relationship id token",
+      "enforcement": "report"
+    },
+    "src": {
+      "type": "string",
+      "description": "image source (file path, URL, data-URI); accepted on add/set only. Get does NOT surface this key; the embedded relationship id is exposed under a separate Format[\u0022relId\u0022] key.",
+      "aliases": [
+        "path"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop src=/path/to/image.png"
+      ],
+      "readback": "add/set-only input; not echoed by Get. Use Format[\u0022relId\u0022] to inspect the embedded image relationship.",
+      "enforcement": "report"
     }
-  }
+  },
+  "format": "docx",
+  "elementAliases": [
+    "image",
+    "img"
+  ],
+  "parent": "paragraph",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/body/p[@paraId=X]/r[N]"
+    ]
+  },
+  "note": "Aliases: image, img. \u0027src\u0027 is required (alias \u0027path\u0027). Image source resolved via ImageSource \u2014 accepts file path, URL, data-URI, or raw bytes. SVGs auto-generate a PNG fallback."
 }

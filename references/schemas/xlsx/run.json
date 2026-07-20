@@ -1,7 +1,128 @@
-{
+﻿{
   "$schema": "../_schema.json",
-  "format": "xlsx",
   "element": "run",
+  "properties": {
+    "subscript": {
+      "type": "bool",
+      "description": "vertical alignment = subscript. Mutually exclusive with superscript.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop subscript=true"
+      ],
+      "readback": "true | false",
+      "enforcement": "strict"
+    },
+    "superscript": {
+      "type": "bool",
+      "description": "vertical alignment = superscript. Mutually exclusive with subscript.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop superscript=true"
+      ],
+      "readback": "true | false",
+      "enforcement": "strict"
+    },
+    "bold": {
+      "type": "bool",
+      "aliases": [
+        "font.bold"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop bold=true"
+      ],
+      "readback": "true | false",
+      "enforcement": "strict"
+    },
+    "color": {
+      "type": "color",
+      "aliases": [
+        "font.color"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop color=#FF0000",
+        "--prop color=FF0000",
+        "--prop color=red"
+      ],
+      "readback": "#RRGGBB uppercase",
+      "enforcement": "strict"
+    },
+    "font": {
+      "type": "string",
+      "description": "bare font family \u2014 write-only convenience that sets ASCII\u002BHighAnsi\u002BEastAsia to the same value. Get normalizes the readback to per-script canonical keys (font.latin / font.ea / font.cs) so a get\u2192set round-trip preserves divergent slot values.",
+      "aliases": [
+        "fontname",
+        "fontFamily",
+        "font.name"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop font=Calibri",
+        "--prop font=\u0022Arial\u0022",
+        "--prop font=\u0022Times New Roman\u0022"
+      ],
+      "readback": "see font.latin / font.ea / font.cs",
+      "enforcement": "strict"
+    },
+    "italic": {
+      "type": "bool",
+      "aliases": [
+        "font.italic"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop italic=true"
+      ],
+      "readback": "true | false",
+      "enforcement": "strict"
+    },
+    "size": {
+      "type": "font-size",
+      "aliases": [
+        "fontsize",
+        "fontSize",
+        "font.size"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop size=11",
+        "--prop size=14",
+        "--prop size=14pt",
+        "--prop size=10.5pt"
+      ],
+      "readback": "unit-qualified, e.g. \u002214pt\u0022",
+      "enforcement": "strict"
+    },
+    "text": {
+      "type": "string",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop text=\u0022bold word\u0022",
+        "--prop text=\u0022word\u0022",
+        "--prop text=\u0022run content\u0022"
+      ],
+      "readback": "plain text of run",
+      "enforcement": "strict"
+    }
+  },
+  "format": "xlsx",
   "parent": "cell",
   "operations": {
     "add": true,
@@ -15,9 +136,5 @@
       "/SheetName/CellRef/r[N]"
     ]
   },
-  "note": "Rich-text run inside an inline-string cell. Adds an rPh/r element with font properties on the run.",
-  "extends": [
-    "_shared/run",
-    "_shared/run.docx-xlsx"
-  ]
+  "note": "Rich-text run inside an inline-string cell. Adds an rPh/r element with font properties on the run."
 }

@@ -1,26 +1,6 @@
-{
+﻿{
   "$schema": "../_schema.json",
-  "format": "xlsx",
   "element": "table",
-  "elementAliases": ["listobject"],
-  "parent": "sheet",
-  "operations": {
-    "add": true,
-    "set": true,
-    "get": true,
-    "query": true,
-    "remove": true
-  },
-  "paths": {
-    "positional": [
-      "/SheetName/table[N]"
-    ]
-  },
-  "note": "'ref' (alias 'range') required: cell range like 'A1:C10'. Rejects ranges that overlap existing tables. Names sanitized; style validated against built-in/custom whitelist. QUERY: `query table` returns real ListObjects (type=table) PLUS heuristically detected table-shaped blocks (type=detectedtable, stable=false, honest range path like /Sheet1/A1:D10 — never a fake /table[N]). Detection is strict/high-precision: a block qualifies only with a contiguous >=2-column non-numeric-text header row, >=1 data row below, and no overlap with a real ListObject. Use `query listobject` to get ONLY real ListObjects (no detection). add/set/get/remove operate exclusively on real ListObjects via /table[N]; detected blocks are query-only and addressed by their range path.",
-  "extends": [
-    "_shared/table",
-    "_shared/table.pptx-xlsx"
-  ],
   "properties": {
     "ref": {
       "type": "string",
@@ -167,7 +147,7 @@
       "examples": [
         "--prop columns=Name,Qty,Price"
       ],
-      "readback": "comma-separated column names as stored (e.g. \"Name,Qty,Price\")",
+      "readback": "comma-separated column names as stored (e.g. \u0022Name,Qty,Price\u0022)",
       "enforcement": "report"
     },
     "totalsRowFunction": {
@@ -199,6 +179,67 @@
       "description": "per-column totals-row label readback (surfaces on the column child node).",
       "readback": "label text",
       "enforcement": "report"
+    },
+    "name": {
+      "type": "string",
+      "description": "NonVisualDrawingProperties Name (used for stable @name addressing).",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop name=SalesData",
+        "--prop name=Summary"
+      ],
+      "readback": "name string",
+      "enforcement": "strict"
+    },
+    "style": {
+      "type": "string",
+      "description": "table style name or GUID (accepted aliases: tableStyle, tableStyleId). Valid names: medium1..4, light1..3, dark1..2, none, or a direct {GUID}.",
+      "values": [
+        "medium1",
+        "medium2",
+        "medium3",
+        "medium4",
+        "light1",
+        "light2",
+        "light3",
+        "dark1",
+        "dark2",
+        "none"
+      ],
+      "aliases": [
+        "tableStyle",
+        "tableStyleId"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop style=medium2",
+        "--prop style=light1",
+        "--prop style=dark1"
+      ],
+      "readback": "style name when resolvable, else GUID",
+      "enforcement": "strict"
     }
-  }
+  },
+  "format": "xlsx",
+  "elementAliases": [
+    "listobject"
+  ],
+  "parent": "sheet",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/SheetName/table[N]"
+    ]
+  },
+  "note": "\u0027ref\u0027 (alias \u0027range\u0027) required: cell range like \u0027A1:C10\u0027. Rejects ranges that overlap existing tables. Names sanitized; style validated against built-in/custom whitelist. QUERY: \u0060query table\u0060 returns real ListObjects (type=table) PLUS heuristically detected table-shaped blocks (type=detectedtable, stable=false, honest range path like /Sheet1/A1:D10 \u2014 never a fake /table[N]). Detection is strict/high-precision: a block qualifies only with a contiguous \u003E=2-column non-numeric-text header row, \u003E=1 data row below, and no overlap with a real ListObject. Use \u0060query listobject\u0060 to get ONLY real ListObjects (no detection). add/set/get/remove operate exclusively on real ListObjects via /table[N]; detected blocks are query-only and addressed by their range path."
 }

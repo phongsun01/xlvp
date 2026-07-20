@@ -1,27 +1,24 @@
-{
+﻿{
   "$schema": "../_schema.json",
-  "format": "xlsx",
   "element": "shape",
-  "elementAliases": ["textbox"],
-  "parent": "sheet",
-  "operations": {
-    "add": true,
-    "set": true,
-    "get": true,
-    "query": true,
-    "remove": true
-  },
-  "paths": {
-    "positional": [
-      "/SheetName/shape[N]"
-    ]
-  },
-  "note": "Aliases: textbox. Anchor: 'anchor=B2:F7' (cell range) or x/y/width/height in cell units. 'ref=B2' expands to a 1x1 cell rectangle. Font/text props accept either bare ('size', 'bold', 'color', 'font') or dotted ('font.size', 'font.bold', 'font.color', 'font.name') forms.",
-  "extends": "_shared/shape",
   "properties": {
+    "reflection": {
+      "type": "string",
+      "description": "reflection effect. Accepts \u0027true\u0027 / \u0027tight\u0027 / \u0027half\u0027 / \u0027full\u0027 to enable a reflection of varying length, a numeric percentage 0-100, or \u0027none\u0027 to clear.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop reflection=true",
+        "--prop reflection=half",
+        "--prop reflection=full"
+      ],
+      "readback": "tight | half | full (mapped from a:reflection @endPos: 55000=tight, 90000=half, 100000=full, else numeric percent).",
+      "enforcement": "report"
+    },
     "anchor": {
       "type": "string",
-      "description": "cell range anchor (e.g. B2:F7) — Add-only. Set uses x/y/width/height; Get readback emits x/y/width/height instead of cell-range form (round-trip via numeric position, not anchor string).",
+      "description": "cell range anchor (e.g. B2:F7) \u2014 Add-only. Set uses x/y/width/height; Get readback emits x/y/width/height instead of cell-range form (round-trip via numeric position, not anchor string).",
       "aliases": [
         "ref"
       ],
@@ -36,7 +33,7 @@
     },
     "gradientFill": {
       "type": "string",
-      "description": "Two/three-stop linear gradient, e.g. 'C1-C2[-C3][:angle]'. Mutually exclusive with fill (gradientFill wins).",
+      "description": "Two/three-stop linear gradient, e.g. \u0027C1-C2[-C3][:angle]\u0027. Mutually exclusive with fill (gradientFill wins).",
       "add": true,
       "set": false,
       "examples": [
@@ -61,7 +58,7 @@
     },
     "flip": {
       "type": "string",
-      "description": "Compact flip token: 'h' / 'v' / 'both' / 'hv' / 'vh' / 'none'.",
+      "description": "Compact flip token: \u0027h\u0027 / \u0027v\u0027 / \u0027both\u0027 / \u0027hv\u0027 / \u0027vh\u0027 / \u0027none\u0027.",
       "add": true,
       "set": true,
       "examples": [
@@ -146,6 +143,306 @@
       ],
       "enforcement": "report",
       "readback": "integer column/row index"
+    },
+    "align": {
+      "type": "string",
+      "description": "Paragraph alignment: \u0027left\u0027 / \u0027center\u0027 (c/ctr) / \u0027right\u0027 (r) / \u0027justify\u0027.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop align=center"
+      ],
+      "enforcement": "report"
+    },
+    "bold": {
+      "type": "bool",
+      "description": "Bold runs. Bare alias of font.bold.",
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop bold=true"
+      ],
+      "enforcement": "report",
+      "aliases": [
+        "font.bold"
+      ],
+      "get": true,
+      "readback": "as emitted by handler (per-format details vary)"
+    },
+    "color": {
+      "type": "color",
+      "description": "Text color. Bare alias of font.color.",
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop color=#FF0000",
+        "--prop color=0000FF"
+      ],
+      "enforcement": "report",
+      "aliases": [
+        "font.color"
+      ],
+      "get": true,
+      "readback": "as emitted by handler (per-format details vary)"
+    },
+    "fill": {
+      "type": "color",
+      "description": "Solid fill color, or \u0027none\u0027 for no fill (text-only shapes route effects to text-level rPr). Accepts color-transform modifiers appended with \u0027\u002B\u0027: \u0027\u002BlumMod\u003CN\u003E\u0027 / \u0027\u002BlumOff\u003CN\u003E\u0027 (luminance, percent), \u0027\u002Btint\u003CN\u003E\u0027 / \u0027\u002Bshade\u003CN\u003E\u0027, \u0027\u002Balpha\u003CN\u003E\u0027 (e.g. \u0027accent1\u002BlumMod75\u0027, \u0027FF0000\u002BlumMod50\u0027, \u0027accent2\u002Bshade60\u002Balpha80\u0027). Modifiers apply to both scheme and srgb base colors and round-trip in Get.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop fill=#FFFF00",
+        "--prop fill=none",
+        "--prop fill=FF0000",
+        "--prop fill=#FF0000",
+        "--prop fill=red",
+        "--prop fill=accent1"
+      ],
+      "readback": "#-prefixed uppercase hex",
+      "enforcement": "report",
+      "aliases": [
+        "background"
+      ]
+    },
+    "flipH": {
+      "type": "bool",
+      "aliases": [
+        "flipHorizontal"
+      ],
+      "description": "Flip horizontally (Office-API alias of flip=h).",
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop flipH=true"
+      ],
+      "enforcement": "report"
+    },
+    "flipV": {
+      "type": "bool",
+      "aliases": [
+        "flipVertical"
+      ],
+      "description": "Flip vertically (Office-API alias of flip=v).",
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop flipV=true"
+      ],
+      "enforcement": "report"
+    },
+    "font": {
+      "type": "string",
+      "description": "default font family for shape text. Bare \u0027font\u0027 targets Latin \u002B EastAsian; for per-script control (Japanese / Korean / Arabic) use font.latin, font.ea, or font.cs.",
+      "aliases": [
+        "font.name"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop font=Arial"
+      ],
+      "readback": "font name",
+      "enforcement": "report"
+    },
+    "glow": {
+      "type": "string",
+      "description": "glow effect. Pass a color (e.g. \u00274472C4\u0027) or \u0027true\u0027 (defaults to accent blue).",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop glow=#4472C4",
+        "--prop glow=4472C4",
+        "--prop glow=true"
+      ],
+      "readback": "color hex string",
+      "enforcement": "report"
+    },
+    "italic": {
+      "type": "bool",
+      "description": "Italic runs. Bare alias of font.italic.",
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop italic=true"
+      ],
+      "enforcement": "report",
+      "aliases": [
+        "font.italic"
+      ],
+      "get": true,
+      "readback": "as emitted by handler (per-format details vary)"
+    },
+    "line": {
+      "type": "string",
+      "description": "Outline color (or \u0027none\u0027). Form: \u0027color[:width[:style]]\u0027, e.g. \u0027FF0000:1.5:dash\u0027. width in points; style: solid|dash|dot|dashdot|longdash.",
+      "aliases": [
+        "border",
+        "linecolor",
+        "lineColor"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop line=#000000",
+        "--prop line=FF0000:1.5",
+        "--prop line=none",
+        "--prop line=000000"
+      ],
+      "readback": "color or color:width",
+      "enforcement": "report"
+    },
+    "margin": {
+      "type": "length",
+      "description": "uniform internal padding (text inset) for shape body.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop margin=4",
+        "--prop margin=0.1in"
+      ],
+      "readback": "n/a",
+      "enforcement": "report"
+    },
+    "name": {
+      "type": "string",
+      "description": "Override the auto-generated \u0027Shape {id}\u0027 label on cNvPr @name.",
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop name=\u0022banner\u0022",
+        "--prop name=MyShape"
+      ],
+      "enforcement": "report",
+      "get": true,
+      "readback": "shape name string (cNvPr @name)"
+    },
+    "rotation": {
+      "type": "string",
+      "description": "Rotation in degrees (positive = clockwise). Stored OOXML-internal as 60000ths of a degree on Transform2D @rot.",
+      "aliases": [
+        "rot",
+        "rotate"
+      ],
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop rotation=45"
+      ],
+      "enforcement": "report",
+      "get": true,
+      "readback": "as emitted by handler (per-format details vary)"
+    },
+    "shadow": {
+      "type": "string",
+      "description": "outer shadow effect. Pass a color (e.g. \u0027000000\u0027) or \u0027true\u0027 (defaults to black). Routed to text-level rPr for text-only shapes.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop shadow=#808080",
+        "--prop shadow=none",
+        "--prop shadow=000000",
+        "--prop shadow=true"
+      ],
+      "readback": "color hex string",
+      "enforcement": "report"
+    },
+    "size": {
+      "type": "font-size",
+      "description": "font size",
+      "aliases": [
+        "fontSize",
+        "fontsize",
+        "font.size"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop size=14",
+        "--prop size=14pt",
+        "--prop size=10.5pt"
+      ],
+      "readback": "unit-qualified string, e.g. \u002214pt\u0022",
+      "enforcement": "strict"
+    },
+    "softEdge": {
+      "type": "string",
+      "aliases": [
+        "softedge"
+      ],
+      "description": "Soft edge radius, or \u0027none\u0027 to clear.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop softEdge=5",
+        "--prop softEdge=4pt"
+      ],
+      "readback": "unit-qualified string in points, e.g. \u00225pt\u0022",
+      "enforcement": "report"
+    },
+    "text": {
+      "type": "string",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop text=\u0022Note\u0022",
+        "--prop text=\u0022Hello\u0022"
+      ],
+      "readback": "plain text content of the shape",
+      "enforcement": "strict"
+    },
+    "underline": {
+      "type": "string",
+      "description": "Underline style: \u0027true\u0027/\u0027single\u0027/\u0027sng\u0027, \u0027double\u0027/\u0027dbl\u0027, \u0027none\u0027/\u0027false\u0027. Bare alias of font.underline.",
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop underline=single"
+      ],
+      "enforcement": "report",
+      "aliases": [
+        "font.underline"
+      ],
+      "get": true,
+      "readback": "as emitted by handler (per-format details vary)"
+    },
+    "valign": {
+      "type": "string",
+      "description": "Vertical anchor: \u0027top\u0027 (t) / \u0027center\u0027 (ctr/middle/c/m) / \u0027bottom\u0027 (b).",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop valign=middle"
+      ],
+      "enforcement": "report"
     }
-  }
+  },
+  "format": "xlsx",
+  "elementAliases": [
+    "textbox"
+  ],
+  "parent": "sheet",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/SheetName/shape[N]"
+    ]
+  },
+  "note": "Aliases: textbox. Anchor: \u0027anchor=B2:F7\u0027 (cell range) or x/y/width/height in cell units. \u0027ref=B2\u0027 expands to a 1x1 cell rectangle. Font/text props accept either bare (\u0027size\u0027, \u0027bold\u0027, \u0027color\u0027, \u0027font\u0027) or dotted (\u0027font.size\u0027, \u0027font.bold\u0027, \u0027font.color\u0027, \u0027font.name\u0027) forms."
 }

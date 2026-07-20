@@ -1,39 +1,5 @@
-{
+﻿{
   "$schema": "../_schema.json",
-  "format": "pptx",
-  "element": "presentation",
-  "container": true,
-  "operations": {
-    "add": false,
-    "set": true,
-    "get": true,
-    "query": true,
-    "remove": false
-  },
-  "paths": {
-    "positional": [
-      "/"
-    ]
-  },
-  "note": "Root container. Get returns the presentation node with slide count + theme/master/layout references as children. Not addressable via Add. Set on '/' exposes core document metadata (title/author/subject/keywords/description/category) — written to docProps/core.xml, same source as docx/xlsx. Element-level mutations go through /slide[N], /theme, etc.",
-  "children": [
-    {
-      "element": "slide",
-      "pathSegment": "slide",
-      "cardinality": "0..n"
-    },
-    {
-      "element": "slidemaster",
-      "pathSegment": "slidemaster",
-      "cardinality": "1..n"
-    },
-    {
-      "element": "theme",
-      "pathSegment": "theme",
-      "cardinality": "1"
-    }
-  ],
-  "extends": "_shared/root-metadata",
   "properties": {
     "title": {
       "type": "string",
@@ -41,7 +7,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop title=\"Q4 Review\""
+        "--prop title=\u0022Q4 Review\u0022"
       ],
       "readback": "title string",
       "enforcement": "report"
@@ -55,7 +21,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop author=\"Alice\""
+        "--prop author=\u0022Alice\u0022"
       ],
       "readback": "author string",
       "enforcement": "report"
@@ -66,7 +32,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop keywords=\"tag1,tag2\""
+        "--prop keywords=\u0022tag1,tag2\u0022"
       ],
       "readback": "keywords string",
       "enforcement": "report"
@@ -77,7 +43,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop description=\"Abstract\""
+        "--prop description=\u0022Abstract\u0022"
       ],
       "readback": "description string",
       "enforcement": "report"
@@ -102,7 +68,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop lastModifiedBy=\"Bob\""
+        "--prop lastModifiedBy=\u0022Bob\u0022"
       ],
       "readback": "last-modified author",
       "enforcement": "report"
@@ -112,7 +78,7 @@
       "add": false,
       "set": true,
       "get": true,
-      "description": "docProps/core.xml Revision field — presentation save counter.",
+      "description": "docProps/core.xml Revision field \u2014 presentation save counter.",
       "examples": [
         "--prop revisionNumber=3"
       ],
@@ -139,8 +105,10 @@
     },
     "slideWidth": {
       "type": "string",
-      "aliases": ["width"],
-      "description": "slide width from <p:sldSz/@cx>, formatted via FormatEmu. Set accepts unit-qualified or raw EMU; setting width or height alone switches @type to 'custom'.",
+      "aliases": [
+        "width"
+      ],
+      "description": "slide width from \u003Cp:sldSz/@cx\u003E, formatted via FormatEmu. Set accepts unit-qualified or raw EMU; setting width or height alone switches @type to \u0027custom\u0027.",
       "add": false,
       "set": true,
       "get": true,
@@ -148,13 +116,15 @@
         "--prop slideWidth=30cm",
         "--prop slideWidth=720pt"
       ],
-      "readback": "unit-qualified length string (e.g. '25.4cm', '720pt')",
+      "readback": "unit-qualified length string (e.g. \u002725.4cm\u0027, \u0027720pt\u0027)",
       "enforcement": "report"
     },
     "slideHeight": {
       "type": "string",
-      "aliases": ["height"],
-      "description": "slide height from <p:sldSz/@cy>, formatted via FormatEmu. Set accepts unit-qualified or raw EMU; setting width or height alone switches @type to 'custom'.",
+      "aliases": [
+        "height"
+      ],
+      "description": "slide height from \u003Cp:sldSz/@cy\u003E, formatted via FormatEmu. Set accepts unit-qualified or raw EMU; setting width or height alone switches @type to \u0027custom\u0027.",
       "add": false,
       "set": true,
       "get": true,
@@ -162,12 +132,12 @@
         "--prop slideHeight=20cm",
         "--prop slideHeight=540pt"
       ],
-      "readback": "unit-qualified length string (e.g. '19.05cm', '540pt')",
+      "readback": "unit-qualified length string (e.g. \u002719.05cm\u0027, \u0027540pt\u0027)",
       "enforcement": "report"
     },
     "slideSize": {
       "type": "string",
-      "description": "slide size preset name derived from <p:sldSz/@type>. Set accepts one of the listed preset names (widescreen | standard | 16:10 | a4 | a3 | letter | b4 | b5 | 35mm | overhead | banner | ledger | custom) and rewrites @cx/@cy + @type accordingly; unlisted names are rejected (use slideWidth/slideHeight for an arbitrary custom size).",
+      "description": "slide size preset name derived from \u003Cp:sldSz/@type\u003E. Set accepts one of the listed preset names (widescreen | standard | 16:10 | a4 | a3 | letter | b4 | b5 | 35mm | overhead | banner | ledger | custom) and rewrites @cx/@cy \u002B @type accordingly; unlisted names are rejected (use slideWidth/slideHeight for an arbitrary custom size).",
       "add": false,
       "set": true,
       "get": true,
@@ -180,7 +150,7 @@
     },
     "defaultFont": {
       "type": "string",
-      "description": "default minor (body) font from the first slide master's theme FontScheme.",
+      "description": "default minor (body) font from the first slide master\u0027s theme FontScheme.",
       "add": false,
       "set": false,
       "get": true,
@@ -192,17 +162,19 @@
       "add": false,
       "set": false,
       "get": true,
-      "description": "from docProps/app.xml application identifier (e.g. \"Microsoft PowerPoint\").",
+      "description": "from docProps/app.xml application identifier (e.g. \u0022Microsoft PowerPoint\u0022).",
       "readback": "application string",
       "enforcement": "report"
     },
     "compatMode": {
       "type": "bool",
-      "aliases": ["compatibilitymode"],
+      "aliases": [
+        "compatibilitymode"
+      ],
       "add": false,
       "set": true,
       "get": true,
-      "description": "presentation @compatMode flag — true when the file is in legacy-compatibility mode.",
+      "description": "presentation @compatMode flag \u2014 true when the file is in legacy-compatibility mode.",
       "examples": [
         "--prop compatMode=true"
       ],
@@ -211,11 +183,13 @@
     },
     "firstSlideNum": {
       "type": "number",
-      "aliases": ["firstslidenumber"],
+      "aliases": [
+        "firstslidenumber"
+      ],
       "add": false,
       "set": true,
       "get": true,
-      "description": "presentation @firstSlideNum — slide number of the first slide (default 1).",
+      "description": "presentation @firstSlideNum \u2014 slide number of the first slide (default 1).",
       "examples": [
         "--prop firstSlideNum=10"
       ],
@@ -227,7 +201,7 @@
       "add": false,
       "set": true,
       "get": false,
-      "description": "Set-only input alias for presentation @rtl (right-to-left reading order). Get exposes the same OOXML attribute under the canonical key `direction` ('rtl' when true), matching docx convention. Asymmetric by design — set with `rtl=true|false`, read via `direction`.",
+      "description": "Set-only input alias for presentation @rtl (right-to-left reading order). Get exposes the same OOXML attribute under the canonical key \u0060direction\u0060 (\u0027rtl\u0027 when true), matching docx convention. Asymmetric by design \u2014 set with \u0060rtl=true|false\u0060, read via \u0060direction\u0060.",
       "examples": [
         "--prop rtl=true"
       ],
@@ -238,13 +212,15 @@
       "add": false,
       "set": false,
       "get": true,
-      "description": "Get-only canonical key for presentation reading direction. Emits 'rtl' when @rtl=true is set; absent otherwise. To set, use the input-only `rtl=true|false` key.",
-      "readback": "'rtl' when right-to-left; key absent for default left-to-right",
+      "description": "Get-only canonical key for presentation reading direction. Emits \u0027rtl\u0027 when @rtl=true is set; absent otherwise. To set, use the input-only \u0060rtl=true|false\u0060 key.",
+      "readback": "\u0027rtl\u0027 when right-to-left; key absent for default left-to-right",
       "enforcement": "report"
     },
     "print.colorMode": {
       "type": "string",
-      "aliases": ["printcolormode"],
+      "aliases": [
+        "printcolormode"
+      ],
       "add": false,
       "set": true,
       "get": true,
@@ -261,7 +237,7 @@
       "add": false,
       "set": true,
       "get": true,
-      "description": "PrintingProperties FrameSlides flag — print a thin border around each slide.",
+      "description": "PrintingProperties FrameSlides flag \u2014 print a thin border around each slide.",
       "examples": [
         "--prop print.frameSlides=true"
       ],
@@ -273,7 +249,7 @@
       "add": false,
       "set": true,
       "get": true,
-      "description": "PrintingProperties HiddenSlides flag — include hidden slides in printed output.",
+      "description": "PrintingProperties HiddenSlides flag \u2014 include hidden slides in printed output.",
       "examples": [
         "--prop print.hiddenSlides=true"
       ],
@@ -282,11 +258,13 @@
     },
     "print.what": {
       "type": "string",
-      "aliases": ["printwhat"],
+      "aliases": [
+        "printwhat"
+      ],
       "add": false,
       "set": true,
       "get": true,
-      "description": "PrintingProperties PrintWhat — what gets printed. Set accepts shorthand (slides, handouts, notes, outline) and explicit OOXML tokens (handouts1, handouts2, handouts3, handouts4, handouts6, handouts9). Bare `handouts` is an alias for handouts1. Get returns the OOXML token (e.g. handouts1).",
+      "description": "PrintingProperties PrintWhat \u2014 what gets printed. Set accepts shorthand (slides, handouts, notes, outline) and explicit OOXML tokens (handouts1, handouts2, handouts3, handouts4, handouts6, handouts9). Bare \u0060handouts\u0060 is an alias for handouts1. Get returns the OOXML token (e.g. handouts1).",
       "examples": [
         "--prop print.what=handouts",
         "--prop print.what=handouts4",
@@ -300,7 +278,7 @@
       "add": false,
       "set": true,
       "get": true,
-      "description": "PrintingProperties ScaleToFitPaper flag — scale slides to fill the paper page.",
+      "description": "PrintingProperties ScaleToFitPaper flag \u2014 scale slides to fill the paper page.",
       "examples": [
         "--prop print.scaleToFitPaper=true"
       ],
@@ -309,11 +287,13 @@
     },
     "show.loop": {
       "type": "bool",
-      "aliases": ["showloop"],
+      "aliases": [
+        "showloop"
+      ],
       "add": false,
       "set": true,
       "get": true,
-      "description": "ShowProperties Loop flag — auto-restart slideshow when reaching the end.",
+      "description": "ShowProperties Loop flag \u2014 auto-restart slideshow when reaching the end.",
       "examples": [
         "--prop show.loop=true"
       ],
@@ -322,11 +302,13 @@
     },
     "show.narration": {
       "type": "bool",
-      "aliases": ["shownarration"],
+      "aliases": [
+        "shownarration"
+      ],
       "add": false,
       "set": true,
       "get": true,
-      "description": "ShowProperties ShowNarration flag — play recorded narration during slideshow.",
+      "description": "ShowProperties ShowNarration flag \u2014 play recorded narration during slideshow.",
       "examples": [
         "--prop show.narration=true"
       ],
@@ -335,11 +317,13 @@
     },
     "show.animation": {
       "type": "bool",
-      "aliases": ["showanimation"],
+      "aliases": [
+        "showanimation"
+      ],
       "add": false,
       "set": true,
       "get": true,
-      "description": "ShowProperties ShowAnimation flag — play animations during slideshow.",
+      "description": "ShowProperties ShowAnimation flag \u2014 play animations during slideshow.",
       "examples": [
         "--prop show.animation=true"
       ],
@@ -348,11 +332,14 @@
     },
     "show.useTimings": {
       "type": "bool",
-      "aliases": ["usetimings", "show.usetimings"],
+      "aliases": [
+        "usetimings",
+        "show.usetimings"
+      ],
       "add": false,
       "set": true,
       "get": true,
-      "description": "ShowProperties UseTimings flag — use stored slide timings during slideshow.",
+      "description": "ShowProperties UseTimings flag \u2014 use stored slide timings during slideshow.",
       "examples": [
         "--prop show.useTimings=true"
       ],
@@ -361,16 +348,332 @@
     },
     "removePersonalInfo": {
       "type": "bool",
-      "aliases": ["removepersonalinfoonsave"],
+      "aliases": [
+        "removepersonalinfoonsave"
+      ],
       "add": false,
       "set": true,
       "get": true,
-      "description": "ExtendedProperties RemovePersonalInfoOnSave — strip author/last-saved-by metadata on save.",
+      "description": "ExtendedProperties RemovePersonalInfoOnSave \u2014 strip author/last-saved-by metadata on save.",
       "examples": [
         "--prop removePersonalInfo=true"
       ],
       "readback": "true when set",
       "enforcement": "report"
+    },
+    "extended.applicationVersion": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml AppVersion field.",
+      "readback": "version string",
+      "enforcement": "report"
+    },
+    "extended.characters": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml Characters count.",
+      "readback": "integer",
+      "enforcement": "report"
+    },
+    "extended.company": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "docProps/app.xml Company field.",
+      "readback": "company name",
+      "enforcement": "report"
+    },
+    "extended.lines": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml Lines count.",
+      "readback": "integer",
+      "enforcement": "report"
+    },
+    "extended.manager": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "docProps/app.xml Manager field.",
+      "readback": "manager name",
+      "enforcement": "report"
+    },
+    "extended.pages": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml Pages count.",
+      "readback": "integer",
+      "enforcement": "report"
+    },
+    "extended.paragraphs": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml Paragraphs count.",
+      "readback": "integer",
+      "enforcement": "report"
+    },
+    "extended.template": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "docProps/app.xml Template field.",
+      "readback": "template name",
+      "enforcement": "report"
+    },
+    "extended.totalTime": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml TotalTime field (minutes).",
+      "readback": "integer minutes",
+      "enforcement": "report"
+    },
+    "extended.words": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml Words count.",
+      "readback": "integer",
+      "enforcement": "report"
+    },
+    "subject": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop subject=Finance"
+      ],
+      "readback": "subject string",
+      "enforcement": "report"
+    },
+    "theme.color.accent1": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme accent color 1.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.accent2": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme accent color 2.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.accent3": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme accent color 3.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.accent4": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme accent color 4.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.accent5": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme accent color 5.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.accent6": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme accent color 6.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.dk1": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme color slot dk1 (dark 1 / default text).",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.dk2": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme color slot dk2 (dark 2).",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.folHlink": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme followed-hyperlink color.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.hlink": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme hyperlink color.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.lt1": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme color slot lt1 (light 1 / default background).",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.lt2": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme color slot lt2 (light 2).",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.colorScheme": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "color scheme name (a:clrScheme/@name).",
+      "readback": "color scheme name",
+      "enforcement": "report"
+    },
+    "theme.font.major.eastAsia": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "major (heading) East Asian typeface.",
+      "readback": "font family name",
+      "enforcement": "report"
+    },
+    "theme.font.major.latin": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "major (heading) Latin typeface.",
+      "readback": "font family name",
+      "enforcement": "report"
+    },
+    "theme.font.minor.eastAsia": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "minor (body) East Asian typeface.",
+      "readback": "font family name",
+      "enforcement": "report"
+    },
+    "theme.font.minor.latin": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "minor (body) Latin typeface.",
+      "readback": "font family name",
+      "enforcement": "report"
+    },
+    "theme.fontScheme": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "font scheme name (a:fontScheme/@name).",
+      "readback": "font scheme name",
+      "enforcement": "report"
+    },
+    "theme.formatScheme": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "format scheme name (a:fmtScheme/@name).",
+      "readback": "format scheme name",
+      "enforcement": "report"
+    },
+    "theme.name": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "theme display name (a:theme/@name).",
+      "readback": "theme name string",
+      "enforcement": "report"
     }
-  }
+  },
+  "format": "pptx",
+  "element": "presentation",
+  "container": true,
+  "operations": {
+    "add": false,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": false
+  },
+  "paths": {
+    "positional": [
+      "/"
+    ]
+  },
+  "note": "Root container. Get returns the presentation node with slide count \u002B theme/master/layout references as children. Not addressable via Add. Set on \u0027/\u0027 exposes core document metadata (title/author/subject/keywords/description/category) \u2014 written to docProps/core.xml, same source as docx/xlsx. Element-level mutations go through /slide[N], /theme, etc.",
+  "children": [
+    {
+      "element": "slide",
+      "pathSegment": "slide",
+      "cardinality": "0..n"
+    },
+    {
+      "element": "slidemaster",
+      "pathSegment": "slidemaster",
+      "cardinality": "1..n"
+    },
+    {
+      "element": "theme",
+      "pathSegment": "theme",
+      "cardinality": "1"
+    }
+  ]
 }

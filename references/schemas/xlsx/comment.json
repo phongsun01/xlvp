@@ -1,8 +1,49 @@
-{
+﻿{
   "$schema": "../_schema.json",
-  "format": "xlsx",
   "element": "comment",
-  "elementAliases": ["note"],
+  "properties": {
+    "ref": {
+      "type": "string",
+      "description": "target cell address (e.g. B2).",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop ref=B2"
+      ],
+      "readback": "cell reference",
+      "enforcement": "report"
+    },
+    "author": {
+      "type": "string",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop author=\u0022Alice\u0022"
+      ],
+      "readback": "Author attribute",
+      "enforcement": "report"
+    },
+    "text": {
+      "type": "string",
+      "description": "comment body. Required.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop text=\u0022Check formula\u0022",
+        "--prop text=\u0022Reword this bullet\u0022",
+        "--prop text=\u0022Review this\u0022"
+      ],
+      "readback": "concatenated text",
+      "enforcement": "report"
+    }
+  },
+  "format": "xlsx",
+  "elementAliases": [
+    "note"
+  ],
   "parent": "sheet|cell",
   "operations": {
     "add": true,
@@ -17,20 +58,5 @@
       "/SheetName/CellRef/comment"
     ]
   },
-  "note": "Aliases: note. Anchored to a cell via 'ref' (or path tail). Modern Excel also supports threaded comments; this handler emits classic comments.",
-  "extends": "_shared/comment",
-  "properties": {
-    "ref": {
-      "type": "string",
-      "description": "target cell address (e.g. B2).",
-      "add": true,
-      "set": true,
-      "get": true,
-      "examples": [
-        "--prop ref=B2"
-      ],
-      "readback": "cell reference",
-      "enforcement": "report"
-    }
-  }
+  "note": "Aliases: note. Anchored to a cell via \u0027ref\u0027 (or path tail). Modern Excel also supports threaded comments; this handler emits classic comments."
 }

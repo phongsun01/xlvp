@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "../_schema.json",
   "format": "docx",
   "element": "bookmark",
@@ -11,31 +11,45 @@
     "remove": true
   },
   "paths": {
-    "stable":     ["/bookmark[@name=NAME]"],
-    "positional": ["/bookmark[N]"]
+    "stable": [
+      "/bookmark[@name=NAME]"
+    ],
+    "positional": [
+      "/bookmark[N]"
+    ]
   },
-  "note": "Bookmarks are BookmarkStart/End pairs. Name must be addressable: no whitespace, no '/[]\"', no leading '@' or single quote. Duplicate names are allowed at Add (Word permits them; the bookmark id stays unique) and emit a warning — /bookmark[@name=NAME] then resolves to the first match.",
+  "note": "Bookmarks are BookmarkStart/End pairs. Name must be addressable: no whitespace, no \u0027/[]\u0022\u0027, no leading \u0027@\u0027 or single quote. Duplicate names are allowed at Add (Word permits them; the bookmark id stays unique) and emit a warning \u2014 /bookmark[@name=NAME] then resolves to the first match.",
   "properties": {
     "name": {
       "type": "string",
-      "description": "bookmark name (required). Letters, digits, '.', '_', '-' only.",
-      "add": true, "set": true, "get": true,
-      "examples": ["--prop name=chapter1"],
+      "description": "bookmark name (required). Letters, digits, \u0027.\u0027, \u0027_\u0027, \u0027-\u0027 only.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop name=chapter1"
+      ],
       "readback": "name as stored on BookmarkStart",
       "enforcement": "strict"
     },
     "text": {
       "type": "string",
       "description": "optional bookmark-covered text. Without this, only an empty Start/End pair is inserted.",
-      "add": true, "set": false, "get": false,
-      "examples": ["--prop text=\"Chapter 1 title\""],
-      "readback": "not a distinct key — lives on wrapped runs",
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop text=\u0022Chapter 1 title\u0022"
+      ],
+      "readback": "not a distinct key \u2014 lives on wrapped runs",
       "enforcement": "strict"
     },
     "id": {
       "type": "string",
       "description": "OOXML bookmark id (w:bookmarkStart/@w:id). Assigned by the writer; surfaces only on Get/Query.",
-      "add": false, "set": false, "get": true,
+      "add": false,
+      "set": false,
+      "get": true,
       "readback": "numeric bookmark id as stored on BookmarkStart",
       "enforcement": "report"
     }

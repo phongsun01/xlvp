@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "../_schema.json",
   "format": "docx",
   "element": "footer",
@@ -16,14 +16,14 @@
       "/footer[N]"
     ]
   },
-  "note": "Mirror of header.json — same surface, stored in FooterParts. Duplicate type per section rejected at Add. A single Add supports at most one text + one field pair. For composite footers like 'Page X of Y' (two fields + literal text), create the footer first, then Add additional runs/fields to its paragraph (/footer[N]/p[1]) one by one — see examples.",
+  "note": "Mirror of header.json \u2014 same surface, stored in FooterParts. Duplicate type per section rejected at Add. A single Add supports at most one text \u002B one field pair. For composite footers like \u0027Page X of Y\u0027 (two fields \u002B literal text), create the footer first, then Add additional runs/fields to its paragraph (/footer[N]/p[1]) one by one \u2014 see examples.",
   "examples": [
     "Simple page-number footer: officecli add file.docx / --type footer --prop field=page --prop align=center",
-    "'Page X of Y' — must be built in steps after creating the footer:",
-    "  1) officecli add file.docx / --type footer --prop text=\"Page \" --prop align=center",
-    "  2) officecli add file.docx \"/footer[1]/p[1]\" --type field --prop fieldType=page",
-    "  3) officecli add file.docx \"/footer[1]/p[1]\" --type run --prop text=\" of \"",
-    "  4) officecli add file.docx \"/footer[1]/p[1]\" --type field --prop fieldType=numpages"
+    "\u0027Page X of Y\u0027 \u2014 must be built in steps after creating the footer:",
+    "  1) officecli add file.docx / --type footer --prop text=\u0022Page \u0022 --prop align=center",
+    "  2) officecli add file.docx \u0022/footer[1]/p[1]\u0022 --type field --prop fieldType=page",
+    "  3) officecli add file.docx \u0022/footer[1]/p[1]\u0022 --type run --prop text=\u0022 of \u0022",
+    "  4) officecli add file.docx \u0022/footer[1]/p[1]\u0022 --type field --prop fieldType=numpages"
   ],
   "properties": {
     "type": {
@@ -52,7 +52,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop text=\"My Footer\""
+        "--prop text=\u0022My Footer\u0022"
       ],
       "readback": "concatenated Text.Descendants",
       "enforcement": "strict"
@@ -89,7 +89,7 @@
         "dir",
         "bidi"
       ],
-      "description": "Reading direction. 'rtl' writes <w:bidi/> on the footer paragraph, <w:rtl/> on the paragraph mark, and <w:rtl/> on every run (text + field runs alike) so Arabic / Hebrew character order reverses end-to-end. 'ltr' clears all three.",
+      "description": "Reading direction. \u0027rtl\u0027 writes \u003Cw:bidi/\u003E on the footer paragraph, \u003Cw:rtl/\u003E on the paragraph mark, and \u003Cw:rtl/\u003E on every run (text \u002B field runs alike) so Arabic / Hebrew character order reverses end-to-end. \u0027ltr\u0027 clears all three.",
       "add": true,
       "set": true,
       "get": false,
@@ -104,7 +104,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop font=\"Arial\""
+        "--prop font=\u0022Arial\u0022"
       ],
       "readback": "Ascii or HighAnsi font name",
       "enforcement": "strict"
@@ -145,7 +145,7 @@
     },
     "color": {
       "type": "color",
-      "description": "font color. Accepts #RRGGBB, RRGGBB, named colors (red, blue…), rgb(r,g,b), or 3-char shorthand (F00).",
+      "description": "font color. Accepts #RRGGBB, RRGGBB, named colors (red, blue\u2026), rgb(r,g,b), or 3-char shorthand (F00).",
       "add": true,
       "set": true,
       "get": true,

@@ -1,29 +1,10 @@
-{
+﻿{
   "$schema": "../_schema.json",
-  "format": "docx",
   "element": "cell",
-  "elementAliases": [
-    "tc"
-  ],
-  "parent": "row",
-  "operations": {
-    "add": true,
-    "set": true,
-    "get": true,
-    "query": true,
-    "remove": true
-  },
-  "paths": {
-    "positional": [
-      "/body/tbl[N]/tr[R]/tc[C]"
-    ]
-  },
-  "note": "Only 'text' and 'width' are honored at Add time; every other property is applied via Set after the cell exists. Run-level formatting (font/size/bold/italic/color/highlight/underline/strike) is written to every run in every paragraph in the cell — and to ParagraphMarkRunProperties when the cell has no runs yet. Border value format is STYLE[;SIZE[;COLOR[;SPACE]]], e.g. 'single;4;FF0000'.",
-  "extends": "_shared/table-cell",
   "properties": {
     "width": {
       "type": "string",
-      "description": "cell preferred width (w:tcW). Accepts a bare twips integer or unit-qualified 'Ndxa' (Dxa), 'N%' (percent of table width), 'auto' (auto-fit, no preferred width), or 'nil' (no preferred width — distinct from a zero-twip explicit width). Get echoes the same unit-qualified form so the type round-trips losslessly.",
+      "description": "cell preferred width (w:tcW). Accepts a bare twips integer or unit-qualified \u0027Ndxa\u0027 (Dxa), \u0027N%\u0027 (percent of table width), \u0027auto\u0027 (auto-fit, no preferred width), or \u0027nil\u0027 (no preferred width \u2014 distinct from a zero-twip explicit width). Get echoes the same unit-qualified form so the type round-trips losslessly.",
       "add": true,
       "set": true,
       "get": true,
@@ -33,12 +14,12 @@
         "--prop width=auto",
         "--prop width=nil"
       ],
-      "readback": "'Ndxa' | 'N%' | 'auto' | 'nil' | '0dxa'",
+      "readback": "\u0027Ndxa\u0027 | \u0027N%\u0027 | \u0027auto\u0027 | \u0027nil\u0027 | \u00270dxa\u0027",
       "enforcement": "report"
     },
     "skipGridSync": {
       "type": "bool",
-      "description": "suppress the per-cell tblGrid synchronization side effect that normally fires when `width` is set. Used by dump → batch replay to preserve the source table's authoritative colWidths when individual tcW values disagree with the gridCol widths (Word renders by tcW; tblGrid is a layout hint). Set-only.",
+      "description": "suppress the per-cell tblGrid synchronization side effect that normally fires when \u0060width\u0060 is set. Used by dump \u2192 batch replay to preserve the source table\u0027s authoritative colWidths when individual tcW values disagree with the gridCol widths (Word renders by tcW; tblGrid is a layout hint). Set-only.",
       "add": false,
       "set": true,
       "get": false,
@@ -59,14 +40,14 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop font=\"Times New Roman\""
+        "--prop font=\u0022Times New Roman\u0022"
       ],
-      "readback": "from first run's RunFonts.Ascii",
+      "readback": "from first run\u0027s RunFonts.Ascii",
       "enforcement": "report"
     },
     "size": {
       "type": "font-size",
-      "description": "font size applied to every run in the cell. Accepts raw number (points), '14pt', '10.5pt' (set-only; apply after add).",
+      "description": "font size applied to every run in the cell. Accepts raw number (points), \u002714pt\u0027, \u002710.5pt\u0027 (set-only; apply after add).",
       "aliases": [
         "fontsize"
       ],
@@ -77,7 +58,7 @@
         "--prop size=14pt",
         "--prop size=10.5pt"
       ],
-      "readback": "unit-qualified, e.g. \"14pt\"",
+      "readback": "unit-qualified, e.g. \u002214pt\u0022",
       "enforcement": "report"
     },
     "bold": {
@@ -155,7 +136,7 @@
     },
     "highlight": {
       "type": "color",
-      "description": "text highlight color. Mapped to Word's named highlight palette (yellow, green, cyan, magenta, blue, red, darkBlue, …) (set-only; apply after add).",
+      "description": "text highlight color. Mapped to Word\u0027s named highlight palette (yellow, green, cyan, magenta, blue, red, darkBlue, \u2026) (set-only; apply after add).",
       "add": false,
       "set": true,
       "get": true,
@@ -167,7 +148,7 @@
     },
     "fill": {
       "type": "color",
-      "description": "cell background shading (w:shd @fill). Accepts a solid color — hex ('FF0000'), '#'-prefixed hex ('#FF0000'), named color ('red'), rgb(...) notation, or 'transparent' to clear. docx <w:shd> has no native gradient primitive: the CSS-style hyphen form 'COLOR1-COLOR2[-ANGLE]' is NOT accepted (native gradient cell fill is a pptx-only feature). A synthetic two-stop gradient is available via the semicolon form 'gradient;STARTCOLOR;ENDCOLOR[;ANGLE]', emulated with a shading pattern. Bare 'none' is not accepted — use 'transparent'. Set-only; apply after add.",
+      "description": "cell background shading (w:shd @fill). Accepts a solid color \u2014 hex (\u0027FF0000\u0027), \u0027#\u0027-prefixed hex (\u0027#FF0000\u0027), named color (\u0027red\u0027), rgb(...) notation, or \u0027transparent\u0027 to clear. docx \u003Cw:shd\u003E has no native gradient primitive: the CSS-style hyphen form \u0027COLOR1-COLOR2[-ANGLE]\u0027 is NOT accepted (native gradient cell fill is a pptx-only feature). A synthetic two-stop gradient is available via the semicolon form \u0027gradient;STARTCOLOR;ENDCOLOR[;ANGLE]\u0027, emulated with a shading pattern. Bare \u0027none\u0027 is not accepted \u2014 use \u0027transparent\u0027. Set-only; apply after add.",
       "aliases": [
         "shd",
         "shading"
@@ -180,9 +161,9 @@
         "--prop fill=#FF0000",
         "--prop fill=red",
         "--prop fill=transparent",
-        "--prop fill=\"gradient;FF0000;0000FF;90\""
+        "--prop fill=\u0022gradient;FF0000;0000FF;90\u0022"
       ],
-      "readback": "#RRGGBB uppercase, or 'gradient' (with a separate 'gradient' key)",
+      "readback": "#RRGGBB uppercase, or \u0027gradient\u0027 (with a separate \u0027gradient\u0027 key)",
       "enforcement": "report"
     },
     "align": {
@@ -237,7 +218,7 @@
       "examples": [
         "--prop colspan=2"
       ],
-      "readback": "under key 'colspan' when > 1",
+      "readback": "under key \u0027colspan\u0027 when \u003E 1",
       "enforcement": "report"
     },
     "fitText": {
@@ -291,7 +272,7 @@
         "dir",
         "bidi"
       ],
-      "description": "Reading direction (Arabic / Hebrew). 'rtl' writes <w:bidi/> on every cell paragraph, <w:rtl/> on each paragraph mark, and <w:rtl/> on every run; 'ltr' clears all three. Distinct from textDirection (which controls vertical/horizontal text flow inside the cell).",
+      "description": "Reading direction (Arabic / Hebrew). \u0027rtl\u0027 writes \u003Cw:bidi/\u003E on every cell paragraph, \u003Cw:rtl/\u003E on each paragraph mark, and \u003Cw:rtl/\u003E on every run; \u0027ltr\u0027 clears all three. Distinct from textDirection (which controls vertical/horizontal text flow inside the cell).",
       "add": true,
       "set": true,
       "get": true,
@@ -315,7 +296,7 @@
     },
     "hideMark": {
       "type": "bool",
-      "description": "w:hideMark — ignore the cell's end-of-cell mark when measuring the row height for autofit (the cell appears empty even though it holds a paragraph mark).",
+      "description": "w:hideMark \u2014 ignore the cell\u0027s end-of-cell mark when measuring the row height for autofit (the cell appears empty even though it holds a paragraph mark).",
       "aliases": [
         "hidemark"
       ],
@@ -330,7 +311,7 @@
     },
     "tcFitText": {
       "type": "bool",
-      "description": "w:tcFitText — fit the cell's text to its width (the tcPr-level toggle). Distinct from the run-level 'fitText' property, which squeezes each run via w:fitText.",
+      "description": "w:tcFitText \u2014 fit the cell\u0027s text to its width (the tcPr-level toggle). Distinct from the run-level \u0027fitText\u0027 property, which squeezes each run via w:fitText.",
       "aliases": [
         "tcfittext"
       ],
@@ -345,7 +326,7 @@
     },
     "padding.top": {
       "type": "number",
-      "description": "top cell margin in twips (integer; 1 twip = 1/20 pt, e.g. 100 = 5pt). Raw integer only — no unit suffix.",
+      "description": "top cell margin in twips (integer; 1 twip = 1/20 pt, e.g. 100 = 5pt). Raw integer only \u2014 no unit suffix.",
       "add": false,
       "set": true,
       "get": true,
@@ -357,7 +338,7 @@
     },
     "padding.bottom": {
       "type": "number",
-      "description": "bottom cell margin in twips (integer; 1 twip = 1/20 pt, e.g. 100 = 5pt). Raw integer only — no unit suffix.",
+      "description": "bottom cell margin in twips (integer; 1 twip = 1/20 pt, e.g. 100 = 5pt). Raw integer only \u2014 no unit suffix.",
       "add": false,
       "set": true,
       "get": true,
@@ -369,7 +350,7 @@
     },
     "padding.left": {
       "type": "number",
-      "description": "left cell margin in twips (integer; 1 twip = 1/20 pt, e.g. 100 = 5pt). Raw integer only — no unit suffix.",
+      "description": "left cell margin in twips (integer; 1 twip = 1/20 pt, e.g. 100 = 5pt). Raw integer only \u2014 no unit suffix.",
       "add": false,
       "set": true,
       "get": true,
@@ -381,7 +362,7 @@
     },
     "padding.right": {
       "type": "number",
-      "description": "right cell margin in twips (integer; 1 twip = 1/20 pt, e.g. 100 = 5pt). Raw integer only — no unit suffix.",
+      "description": "right cell margin in twips (integer; 1 twip = 1/20 pt, e.g. 100 = 5pt). Raw integer only \u2014 no unit suffix.",
       "add": false,
       "set": true,
       "get": true,
@@ -397,7 +378,7 @@
         "restart",
         "continue"
       ],
-      "description": "vertical merge marker (w:vMerge). 'restart' marks the top cell of a vertical span; 'continue' marks subsequent merged cells in the same column. Bare <w:vMerge/> reads as 'continue'.",
+      "description": "vertical merge marker (w:vMerge). \u0027restart\u0027 marks the top cell of a vertical span; \u0027continue\u0027 marks subsequent merged cells in the same column. Bare \u003Cw:vMerge/\u003E reads as \u0027continue\u0027.",
       "add": false,
       "set": true,
       "get": true,
@@ -414,7 +395,7 @@
         "restart",
         "continue"
       ],
-      "description": "horizontal merge marker (w:hMerge — legacy form). 'restart' marks the leading cell of a horizontal span; 'continue' marks subsequent merged cells. Most modern docs prefer gridSpan; hmerge is preserved for round-trip with files that already use it.",
+      "description": "horizontal merge marker (w:hMerge \u2014 legacy form). \u0027restart\u0027 marks the leading cell of a horizontal span; \u0027continue\u0027 marks subsequent merged cells. Most modern docs prefer gridSpan; hmerge is preserved for round-trip with files that already use it.",
       "add": false,
       "set": true,
       "get": true,
@@ -427,7 +408,7 @@
     },
     "cnfStyle": {
       "type": "string",
-      "description": "conditional-formatting bitmask (ST_Cnf @val) on the cell (tcPr). A 12-digit binary string — each '0'/'1' flags one region in order: firstRow, lastRow, firstColumn, lastColumn, oddVBand, evenVBand, oddHBand, evenHBand, firstRowFirstColumn, firstRowLastColumn, lastRowFirstColumn, lastRowLastColumn. Short binary input is right-padded to 12. Not a hex number.",
+      "description": "conditional-formatting bitmask (ST_Cnf @val) on the cell (tcPr). A 12-digit binary string \u2014 each \u00270\u0027/\u00271\u0027 flags one region in order: firstRow, lastRow, firstColumn, lastColumn, oddVBand, evenVBand, oddHBand, evenHBand, firstRowFirstColumn, firstRowLastColumn, lastRowFirstColumn, lastRowLastColumn. Short binary input is right-padded to 12. Not a hex number.",
       "add": false,
       "set": true,
       "get": true,
@@ -436,6 +417,125 @@
       ],
       "readback": "12-digit binary bitmask string",
       "enforcement": "report"
+    },
+    "border.all": {
+      "type": "string",
+      "description": "all four cell edges. Format: \u0027WIDTH[ DASH][ COLOR]\u0027 (e.g. \u00271pt solid FF0000\u0027) or \u0027STYLE;WIDTH;COLOR[;DASH]\u0027 (style ignored \u2014 kept for docx parity). DASH \u2208 solid|dot|dash|lgDash|dashDot|sysDot|sysDash. Use \u0027none\u0027 to clear. Alias: border. Stored as a:lnL/lnR/lnT/lnB on a:tcPr. Cross-format note: docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 \u2014 pptx is more lenient.",
+      "aliases": [
+        "border"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop border.all=\u0022single;1pt;FF0000\u0022",
+        "--prop border.all=\u00221pt solid FF0000\u0022",
+        "--prop border=none"
+      ],
+      "enforcement": "report"
+    },
+    "border.bottom": {
+      "type": "string",
+      "description": "bottom border. Format: STYLE[;SIZE[;COLOR[;SPACE]]]. Cross-format note: pptx accepts a space-separated \u0027WIDTH DASH COLOR\u0027 form; docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 (SIZE is in 1/8 pt units).",
+      "add": false,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop border.bottom=\u0022single;1pt;808080\u0022",
+        "--prop border.bottom=\u00221pt solid 808080\u0022",
+        "--prop border.bottom=\u0022double;6;0000FF\u0022"
+      ],
+      "enforcement": "report"
+    },
+    "border.left": {
+      "type": "string",
+      "description": "left border. Format: STYLE[;SIZE[;COLOR[;SPACE]]]. Cross-format note: pptx accepts a space-separated \u0027WIDTH DASH COLOR\u0027 form; docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 (SIZE is in 1/8 pt units).",
+      "add": false,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop border.left=\u0022single;1pt;808080\u0022",
+        "--prop border.left=\u00221pt solid 808080\u0022"
+      ],
+      "enforcement": "report"
+    },
+    "border.right": {
+      "type": "string",
+      "description": "right border. Format: STYLE[;SIZE[;COLOR[;SPACE]]]. Cross-format note: pptx accepts a space-separated \u0027WIDTH DASH COLOR\u0027 form; docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 (SIZE is in 1/8 pt units).",
+      "add": false,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop border.right=\u0022single;1pt;808080\u0022",
+        "--prop border.right=\u00221pt solid 808080\u0022"
+      ],
+      "enforcement": "report"
+    },
+    "border.tl2br": {
+      "type": "string",
+      "description": "diagonal from top-left to bottom-right (a:lnTlToBr). Format same as border.all. Cross-format note: docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 \u2014 pptx is more lenient. Get returns a summary border.tl2br key plus sub-keys: docx surfaces border.tl2br (style) / border.tl2br.sz / border.tl2br.color; pptx surfaces border.tl2br.color / border.tl2br.width / border.tl2br.dash.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop border.tl2br=\u0022single;1pt;FF0000\u0022",
+        "--prop border.tl2br=\u00221pt solid FF0000\u0022"
+      ],
+      "enforcement": "report"
+    },
+    "border.top": {
+      "type": "string",
+      "description": "top border. Format: STYLE[;SIZE[;COLOR[;SPACE]]]. Cross-format note: pptx accepts a space-separated \u0027WIDTH DASH COLOR\u0027 form; docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 (SIZE is in 1/8 pt units).",
+      "add": false,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop border.top=\u0022single;2pt;000000\u0022",
+        "--prop border.top=\u00222pt solid 000000\u0022"
+      ],
+      "enforcement": "report"
+    },
+    "border.tr2bl": {
+      "type": "string",
+      "description": "diagonal from top-right to bottom-left (a:lnBlToTr). Format same as border.all. Cross-format note: docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 \u2014 pptx is more lenient. Get returns a summary border.tr2bl key plus sub-keys: docx surfaces border.tr2bl (style) / border.tr2bl.sz / border.tr2bl.color; pptx surfaces border.tr2bl.color / border.tr2bl.width / border.tr2bl.dash.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop border.tr2bl=\u0022single;1pt;FF0000\u0022",
+        "--prop border.tr2bl=\u00221pt solid FF0000\u0022"
+      ],
+      "enforcement": "report"
+    },
+    "text": {
+      "type": "string",
+      "description": "single-run text content placed in a fresh paragraph.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop text=\u0022Hello\u0022"
+      ],
+      "readback": "concatenated run text",
+      "enforcement": "strict"
     }
-  }
+  },
+  "format": "docx",
+  "elementAliases": [
+    "tc"
+  ],
+  "parent": "row",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/body/tbl[N]/tr[R]/tc[C]"
+    ]
+  },
+  "note": "Only \u0027text\u0027 and \u0027width\u0027 are honored at Add time; every other property is applied via Set after the cell exists. Run-level formatting (font/size/bold/italic/color/highlight/underline/strike) is written to every run in every paragraph in the cell \u2014 and to ParagraphMarkRunProperties when the cell has no runs yet. Border value format is STYLE[;SIZE[;COLOR[;SPACE]]], e.g. \u0027single;4;FF0000\u0027."
 }

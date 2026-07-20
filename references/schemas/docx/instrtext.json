@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "../_schema.json",
   "format": "docx",
   "element": "instrText",
@@ -11,17 +11,28 @@
     "remove": true
   },
   "paths": {
-    "positional": ["/body/p[@paraId=X]/r[N]", "/header[N]/p[M]/r[K]", "/footer[N]/p[M]/r[K]"]
+    "positional": [
+      "/body/p[@paraId=X]/r[N]",
+      "/header[N]/p[M]/r[K]",
+      "/footer[N]/p[M]/r[K]"
+    ]
   },
-  "note": "Field-instruction text (w:instrText) — the body of a complex field that holds the instruction string (e.g. 'PAGE \\\\* MERGEFORMAT', 'DATE \\\\@ \"yyyy-MM-dd\"'). Atomic add is intentionally NOT supported because instrText outside a field is invalid; use --type field to insert a complete sequence. Set is supported so audit→fix workflows can rewrite a field's instruction (e.g. PAGE → DATE) without touching the surrounding fldChar markers.",
+  "note": "Field-instruction text (w:instrText) \u2014 the body of a complex field that holds the instruction string (e.g. \u0027PAGE \\\\* MERGEFORMAT\u0027, \u0027DATE \\\\@ \u0022yyyy-MM-dd\u0022\u0027). Atomic add is intentionally NOT supported because instrText outside a field is invalid; use --type field to insert a complete sequence. Set is supported so audit\u2192fix workflows can rewrite a field\u0027s instruction (e.g. PAGE \u2192 DATE) without touching the surrounding fldChar markers.",
   "properties": {
     "instruction": {
       "type": "string",
-      "description": "The Word field instruction. Leading/trailing spaces inside the value are significant — they form the OOXML separator between switches. Alias: instr.",
-      "aliases": ["instr"],
-      "add": false, "set": true, "get": true,
+      "description": "The Word field instruction. Leading/trailing spaces inside the value are significant \u2014 they form the OOXML separator between switches. Alias: instr.",
+      "aliases": [
+        "instr"
+      ],
+      "add": false,
+      "set": true,
+      "get": true,
       "required": true,
-      "examples": ["--prop 'instruction= PAGE \\\\* MERGEFORMAT '", "--prop 'instr= DATE \\\\@ \"yyyy-MM-dd\" '"],
+      "examples": [
+        "--prop \u0027instruction= PAGE \\\\* MERGEFORMAT \u0027",
+        "--prop \u0027instr= DATE \\\\@ \u0022yyyy-MM-dd\u0022 \u0027"
+      ],
       "readback": "instrText element text content",
       "enforcement": "report"
     }

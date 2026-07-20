@@ -1,4 +1,4 @@
-{
+﻿{
   "$schema": "../_schema.json",
   "format": "docx",
   "element": "sdt",
@@ -19,11 +19,11 @@
       "/body/p[N]/sdt[M]"
     ]
   },
-  "note": "Aliases: contentcontrol. Structured document tags — inline or block. Block-level SDT wraps paragraphs; inline SDT wraps runs.",
+  "note": "Aliases: contentcontrol. Structured document tags \u2014 inline or block. Block-level SDT wraps paragraphs; inline SDT wraps runs.",
   "properties": {
     "type": {
       "type": "enum",
-      "description": "SDT variant. Supported at add-time: text, richtext, dropdown, combobox, date, group, picture, checkbox. buildingBlockGallery / repeatingSection are not implemented at add-time — create those in Word and edit via CLI. Type cannot be changed after creation.",
+      "description": "SDT variant. Supported at add-time: text, richtext, dropdown, combobox, date, group, picture, checkbox. buildingBlockGallery / repeatingSection are not implemented at add-time \u2014 create those in Word and edit via CLI. Type cannot be changed after creation.",
       "values": [
         "text",
         "richtext",
@@ -64,7 +64,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop alias=\"Customer Name\""
+        "--prop alias=\u0022Customer Name\u0022"
       ],
       "readback": "Alias attribute",
       "enforcement": "report"
@@ -76,14 +76,14 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop text=\"[Enter name]\""
+        "--prop text=\u0022[Enter name]\u0022"
       ],
       "readback": "concatenated text",
       "enforcement": "report"
     },
     "checked": {
       "type": "bool",
-      "description": "checkbox content-control checked state (<w14:checked w14:val=\"1|0\">). Checkbox controls only; default false. The content run shows ☒ (checked) / ☐ (unchecked).",
+      "description": "checkbox content-control checked state (\u003Cw14:checked w14:val=\u00221|0\u0022\u003E). Checkbox controls only; default false. The content run shows \u2612 (checked) / \u2610 (unchecked).",
       "add": true,
       "set": false,
       "get": true,
@@ -113,7 +113,7 @@
       "get": true,
       "examples": [
         "--prop items=Red,Green,Blue",
-        "--prop items=\"Draft|DRAFT,Final|FINAL\""
+        "--prop items=\u0022Draft|DRAFT,Final|FINAL\u0022"
       ],
       "readback": "ListItem display|value list",
       "enforcement": "report"
@@ -138,7 +138,7 @@
     },
     "placeholder": {
       "type": "bool",
-      "description": "true when the control is currently showing its placeholder text (<w:showingPlcHdr/>).",
+      "description": "true when the control is currently showing its placeholder text (\u003Cw:showingPlcHdr/\u003E).",
       "add": true,
       "set": false,
       "get": true,
@@ -150,7 +150,7 @@
     },
     "placeholderText": {
       "type": "string",
-      "description": "docPart gallery reference for the placeholder content (<w:placeholder><w:docPart w:val=.../></w:placeholder>).",
+      "description": "docPart gallery reference for the placeholder content (\u003Cw:placeholder\u003E\u003Cw:docPart w:val=.../\u003E\u003C/w:placeholder\u003E).",
       "add": true,
       "set": false,
       "get": true,
@@ -210,7 +210,7 @@
     },
     "comboBox.lastValue": {
       "type": "string",
-      "description": "combobox current selection (w:lastValue on <w:comboBox>).",
+      "description": "combobox current selection (w:lastValue on \u003Cw:comboBox\u003E).",
       "add": true,
       "set": false,
       "get": true,
@@ -222,7 +222,7 @@
     },
     "dropDown.lastValue": {
       "type": "string",
-      "description": "dropdown current selection (w:lastValue on <w:dropDownList>).",
+      "description": "dropdown current selection (w:lastValue on \u003Cw:dropDownList\u003E).",
       "add": true,
       "set": false,
       "get": true,

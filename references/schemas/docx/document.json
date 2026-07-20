@@ -1,39 +1,5 @@
-{
+﻿{
   "$schema": "../_schema.json",
-  "format": "docx",
-  "element": "document",
-  "container": true,
-  "operations": {
-    "add": false,
-    "set": true,
-    "get": true,
-    "query": true,
-    "remove": false
-  },
-  "paths": {
-    "positional": [
-      "/"
-    ]
-  },
-  "note": "Root container. Get returns top-level children (body, styles, numbering, headers, footers, etc.). Set exposes core document properties (author/title/subject/keywords/description).",
-  "children": [
-    {
-      "element": "body",
-      "pathSegment": "body",
-      "cardinality": "1"
-    },
-    {
-      "element": "styles",
-      "pathSegment": "styles",
-      "cardinality": "1"
-    },
-    {
-      "element": "numbering",
-      "pathSegment": "numbering",
-      "cardinality": "0..1"
-    }
-  ],
-  "extends": "_shared/root-metadata",
   "properties": {
     "author": {
       "type": "string",
@@ -44,7 +10,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop author=\"Alice\""
+        "--prop author=\u0022Alice\u0022"
       ],
       "readback": "author string",
       "enforcement": "report"
@@ -55,7 +21,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop title=\"Report\""
+        "--prop title=\u0022Report\u0022"
       ],
       "readback": "title string",
       "enforcement": "report"
@@ -66,7 +32,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop keywords=\"tag1,tag2\""
+        "--prop keywords=\u0022tag1,tag2\u0022"
       ],
       "readback": "keywords string",
       "enforcement": "report"
@@ -77,7 +43,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop description=\"Abstract\""
+        "--prop description=\u0022Abstract\u0022"
       ],
       "readback": "description string",
       "enforcement": "report"
@@ -91,7 +57,7 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop lastModifiedBy=\"Bob\""
+        "--prop lastModifiedBy=\u0022Bob\u0022"
       ],
       "readback": "last-modified author",
       "enforcement": "report"
@@ -107,7 +73,7 @@
     },
     "revisionNumber": {
       "type": "string",
-      "description": "document save counter from docProps/core.xml (cp:revision). Distinct from tracked-change revisions — see `help docx revision`.",
+      "description": "document save counter from docProps/core.xml (cp:revision). Distinct from tracked-change revisions \u2014 see \u0060help docx revision\u0060.",
       "add": false,
       "set": false,
       "get": true,
@@ -434,8 +400,10 @@
     },
     "updateFields": {
       "type": "bool",
-      "description": "write <w:updateFields w:val=\"true\"/> so Word recomputes every field (TOC / PAGE / NUMPAGES / SEQ / PAGEREF) on open instead of showing the stale write-time cache. Set on /settings or /.",
-      "aliases": ["updateFieldsOnOpen"],
+      "description": "write \u003Cw:updateFields w:val=\u0022true\u0022/\u003E so Word recomputes every field (TOC / PAGE / NUMPAGES / SEQ / PAGEREF) on open instead of showing the stale write-time cache. Set on /settings or /.",
+      "aliases": [
+        "updateFieldsOnOpen"
+      ],
       "add": false,
       "set": true,
       "get": true,
@@ -444,12 +412,14 @@
     },
     "recalcFields": {
       "type": "enum",
-      "values": ["seq"],
-      "description": "compute and write cached field values officecli CAN evaluate without a layout engine — currently SEQ numbering (Figure/Table 1,2,3… counted in body document order, honouring \\n / \\c / \\r and arabic/roman/alphabetic formats). PAGE/PAGEREF/TOC page numbers need pagination — pair with updateFields=true to defer those to Word. Heading-relative SEQ (\\s) and SEQ outside the body are left for Word. Set on / .",
+      "values": [
+        "seq"
+      ],
+      "description": "compute and write cached field values officecli CAN evaluate without a layout engine \u2014 currently SEQ numbering (Figure/Table 1,2,3\u2026 counted in body document order, honouring \\n / \\c / \\r and arabic/roman/alphabetic formats). PAGE/PAGEREF/TOC page numbers need pagination \u2014 pair with updateFields=true to defer those to Word. Heading-relative SEQ (\\s) and SEQ outside the body are left for Word. Set on / .",
       "add": false,
       "set": true,
       "get": false,
-      "readback": "n/a (action — writes field result caches; read values back via get/query on the field)",
+      "readback": "n/a (action \u2014 writes field result caches; read values back via get/query on the field)",
       "enforcement": "report"
     },
     "autoHyphenation": {
@@ -463,8 +433,10 @@
     },
     "trackRevisions": {
       "type": "bool",
-      "description": "document-level track-changes MODE toggle (settings/trackRevisions; Word: Review > Track Changes). Turns the document into tracked mode so edits made in a word processor become revisions. Distinct from the per-run/paragraph revision.type keys that author the tracked-change DATA itself. Set on /settings or /.",
-      "aliases": ["trackChanges"],
+      "description": "document-level track-changes MODE toggle (settings/trackRevisions; Word: Review \u003E Track Changes). Turns the document into tracked mode so edits made in a word processor become revisions. Distinct from the per-run/paragraph revision.type keys that author the tracked-change DATA itself. Set on /settings or /.",
+      "aliases": [
+        "trackChanges"
+      ],
       "add": false,
       "set": true,
       "get": true,
@@ -473,7 +445,7 @@
     },
     "defaultTabStop": {
       "type": "string",
-      "description": "default tab stop (e.g. \"720\" twips or \"0.5in\").",
+      "description": "default tab stop (e.g. \u0022720\u0022 twips or \u00220.5in\u0022).",
       "add": false,
       "set": true,
       "get": false,
@@ -526,7 +498,7 @@
       "set": true,
       "get": true,
       "description": "convenience readback from sectPr; primary edit path is /section[N].",
-      "readback": "length in cm (e.g. \"21cm\")",
+      "readback": "length in cm (e.g. \u002221cm\u0022)",
       "examples": [
         "--prop pageWidth=21cm"
       ],
@@ -540,7 +512,7 @@
       "add": false,
       "set": true,
       "get": false,
-      "description": "dump→batch round-trip marker: forces the body's final section to emit a (possibly empty) <w:sectPr/> so an empty source sectPr is not dropped. Internal round-trip use; not an interactive edit.",
+      "description": "dump\u2192batch round-trip marker: forces the body\u0027s final section to emit a (possibly empty) \u003Cw:sectPr/\u003E so an empty source sectPr is not dropped. Internal round-trip use; not an interactive edit.",
       "examples": [
         "--prop sectPr=present"
       ],
@@ -552,7 +524,7 @@
       "set": true,
       "get": true,
       "description": "convenience readback from sectPr; primary edit path is /section[N].",
-      "readback": "length in cm (e.g. \"29.7cm\")",
+      "readback": "length in cm (e.g. \u002229.7cm\u0022)",
       "examples": [
         "--prop pageHeight=29.7cm"
       ],
@@ -663,7 +635,7 @@
       "add": false,
       "set": false,
       "get": true,
-      "description": "from docProps/app.xml application identifier (e.g. \"Microsoft Word\").",
+      "description": "from docProps/app.xml application identifier (e.g. \u0022Microsoft Word\u0022).",
       "readback": "application string",
       "enforcement": "report"
     },
@@ -672,7 +644,7 @@
       "add": false,
       "set": false,
       "get": true,
-      "description": "settings.xml bookFoldPrintingSheets — sheets per booklet signature when book-fold printing.",
+      "description": "settings.xml bookFoldPrintingSheets \u2014 sheets per booklet signature when book-fold printing.",
       "readback": "integer sheets-per-signature",
       "enforcement": "report"
     },
@@ -681,7 +653,7 @@
       "add": false,
       "set": false,
       "get": true,
-      "description": "settings.xml bookFoldRevPrinting flag — true when book-fold printing reverses the page order.",
+      "description": "settings.xml bookFoldRevPrinting flag \u2014 true when book-fold printing reverses the page order.",
       "readback": "true|false",
       "enforcement": "report"
     },
@@ -690,7 +662,7 @@
       "add": false,
       "set": false,
       "get": true,
-      "description": "settings.xml doNotDisplayPageBoundaries flag — Word view hides the page-boundary frame.",
+      "description": "settings.xml doNotDisplayPageBoundaries flag \u2014 Word view hides the page-boundary frame.",
       "readback": "true when set",
       "enforcement": "report"
     },
@@ -714,12 +686,326 @@
     },
     "locale": {
       "type": "string",
-      "description": "primary document locale derived from theme themeFontLang (e.g. 'en-US', 'zh-CN', 'ar-SA'). Read-only summary — change via run lang.* slots or theme themeFontLang.",
+      "description": "primary document locale derived from theme themeFontLang (e.g. \u0027en-US\u0027, \u0027zh-CN\u0027, \u0027ar-SA\u0027). Read-only summary \u2014 change via run lang.* slots or theme themeFontLang.",
       "add": false,
       "set": false,
       "get": true,
       "readback": "BCP-47 locale string",
       "enforcement": "report"
+    },
+    "extended.applicationVersion": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml AppVersion field.",
+      "readback": "version string",
+      "enforcement": "report"
+    },
+    "extended.characters": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml Characters count.",
+      "readback": "integer",
+      "enforcement": "report"
+    },
+    "extended.company": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "docProps/app.xml Company field.",
+      "readback": "company name",
+      "enforcement": "report"
+    },
+    "extended.lines": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml Lines count.",
+      "readback": "integer",
+      "enforcement": "report"
+    },
+    "extended.manager": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "docProps/app.xml Manager field.",
+      "readback": "manager name",
+      "enforcement": "report"
+    },
+    "extended.pages": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml Pages count.",
+      "readback": "integer",
+      "enforcement": "report"
+    },
+    "extended.paragraphs": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml Paragraphs count.",
+      "readback": "integer",
+      "enforcement": "report"
+    },
+    "extended.template": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "docProps/app.xml Template field.",
+      "readback": "template name",
+      "enforcement": "report"
+    },
+    "extended.totalTime": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml TotalTime field (minutes).",
+      "readback": "integer minutes",
+      "enforcement": "report"
+    },
+    "extended.words": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "docProps/app.xml Words count.",
+      "readback": "integer",
+      "enforcement": "report"
+    },
+    "subject": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop subject=Finance"
+      ],
+      "readback": "subject string",
+      "enforcement": "report"
+    },
+    "theme.color.accent1": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme accent color 1.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.accent2": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme accent color 2.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.accent3": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme accent color 3.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.accent4": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme accent color 4.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.accent5": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme accent color 5.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.accent6": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme accent color 6.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.dk1": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme color slot dk1 (dark 1 / default text).",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.dk2": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme color slot dk2 (dark 2).",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.folHlink": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme followed-hyperlink color.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.hlink": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme hyperlink color.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.lt1": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme color slot lt1 (light 1 / default background).",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.color.lt2": {
+      "type": "color",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "theme color slot lt2 (light 2).",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "theme.colorScheme": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "color scheme name (a:clrScheme/@name).",
+      "readback": "color scheme name",
+      "enforcement": "report"
+    },
+    "theme.font.major.eastAsia": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "major (heading) East Asian typeface.",
+      "readback": "font family name",
+      "enforcement": "report"
+    },
+    "theme.font.major.latin": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "major (heading) Latin typeface.",
+      "readback": "font family name",
+      "enforcement": "report"
+    },
+    "theme.font.minor.eastAsia": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "minor (body) East Asian typeface.",
+      "readback": "font family name",
+      "enforcement": "report"
+    },
+    "theme.font.minor.latin": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "minor (body) Latin typeface.",
+      "readback": "font family name",
+      "enforcement": "report"
+    },
+    "theme.fontScheme": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "font scheme name (a:fontScheme/@name).",
+      "readback": "font scheme name",
+      "enforcement": "report"
+    },
+    "theme.formatScheme": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "format scheme name (a:fmtScheme/@name).",
+      "readback": "format scheme name",
+      "enforcement": "report"
+    },
+    "theme.name": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "theme display name (a:theme/@name).",
+      "readback": "theme name string",
+      "enforcement": "report"
     }
-  }
+  },
+  "format": "docx",
+  "element": "document",
+  "container": true,
+  "operations": {
+    "add": false,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": false
+  },
+  "paths": {
+    "positional": [
+      "/"
+    ]
+  },
+  "note": "Root container. Get returns top-level children (body, styles, numbering, headers, footers, etc.). Set exposes core document properties (author/title/subject/keywords/description).",
+  "children": [
+    {
+      "element": "body",
+      "pathSegment": "body",
+      "cardinality": "1"
+    },
+    {
+      "element": "styles",
+      "pathSegment": "styles",
+      "cardinality": "1"
+    },
+    {
+      "element": "numbering",
+      "pathSegment": "numbering",
+      "cardinality": "0..1"
+    }
+  ]
 }

@@ -1,8 +1,10 @@
-{
+﻿{
   "$schema": "../_schema.json",
   "format": "docx",
   "element": "ptab",
-  "elementAliases": ["positionaltab"],
+  "elementAliases": [
+    "positionaltab"
+  ],
   "parent": "paragraph",
   "operations": {
     "add": true,
@@ -18,7 +20,7 @@
       "/footer[N]/p[M]/r[K]"
     ]
   },
-  "note": "Inline positional tab (w:ptab, Word 2007+). Anchors left/center/right alignment regions in headers/footers. Inserted as <w:r><w:ptab/></w:r>; surfaced by Get as type=ptab. Aliases: positionaltab.",
+  "note": "Inline positional tab (w:ptab, Word 2007\u002B). Anchors left/center/right alignment regions in headers/footers. Inserted as \u003Cw:r\u003E\u003Cw:ptab/\u003E\u003C/w:r\u003E; surfaced by Get as type=ptab. Aliases: positionaltab.",
   "properties": {
     "align": {
       "type": "enum",

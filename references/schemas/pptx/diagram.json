@@ -1,8 +1,10 @@
-{
+﻿{
   "$schema": "../_schema.json",
   "format": "pptx",
   "element": "diagram",
-  "elementAliases": ["flowchart"],
+  "elementAliases": [
+    "flowchart"
+  ],
   "parent": "slide",
   "operations": {
     "add": true,
@@ -16,25 +18,30 @@
       "/slide[N]"
     ]
   },
-  "note": "Renders a mermaid diagram into native, editable shapes + connectors on the slide. Aliases: flowchart. ADD-ONLY synthesizer (like 'equation'): there is no persistent 'diagram' node, but the whole diagram is wrapped in ONE group and Add returns its path (/slide[N]/group[K]), so it stays adjustable as a unit. get /slide[N]/group[K] reads it back (x/y/width/height); set /slide[N]/group[K] --prop width=… --prop height=… moves or resizes the whole diagram — child font sizes re-bake with the resize so text stays proportional; and remove /slide[N]/group[K] deletes it. Give ONE of width/height to scale proportionally (aspect preserved), or BOTH for an exact box. A human can also drag the single group object. The mermaid header selects the layout engine; supported: flowchart / graph, sequenceDiagram. Other mermaid types (gantt, pie, classDiagram, stateDiagram, erDiagram, ...) are rejected with a clear message until implemented. SIZING: by default the diagram is scaled to FIT the current slide (the slide size is never changed) and centred; give x/y/width/height to place it in an explicit box (like picture/chart). Pass poster=true to instead grow the slide to the whole diagram (export-a-diagram model). Aspect ratio is always preserved.",
+  "note": "Renders a mermaid diagram into native, editable shapes \u002B connectors on the slide. Aliases: flowchart. ADD-ONLY synthesizer (like \u0027equation\u0027): there is no persistent \u0027diagram\u0027 node, but the whole diagram is wrapped in ONE group and Add returns its path (/slide[N]/group[K]), so it stays adjustable as a unit. get /slide[N]/group[K] reads it back (x/y/width/height); set /slide[N]/group[K] --prop width=\u2026 --prop height=\u2026 moves or resizes the whole diagram \u2014 child font sizes re-bake with the resize so text stays proportional; and remove /slide[N]/group[K] deletes it. A lone width/height changes only that axis; add keepAspect=true to scale the other proportionally, or give BOTH for an exact box. A human can also drag the single group object. The mermaid header selects the layout engine; supported: flowchart / graph, sequenceDiagram. Other mermaid types (gantt, pie, classDiagram, stateDiagram, erDiagram, ...) are rejected with a clear message until implemented. SIZING: by default the diagram is scaled to FIT the current slide (the slide size is never changed) and centred; give x/y/width/height to place it in an explicit box (like picture/chart). Pass poster=true to instead grow the slide to the whole diagram (export-a-diagram model). Aspect ratio is always preserved.",
   "properties": {
     "mermaid": {
       "type": "string",
-      "description": "Mermaid diagram source. Canonical (mirrors equation's 'formula'). Aliases: text, dsl. The first line's header (flowchart TD / sequenceDiagram / ...) selects the diagram kind.",
-      "aliases": ["text", "dsl"],
+      "description": "Mermaid diagram source. Canonical (mirrors equation\u0027s \u0027formula\u0027). Aliases: text, dsl. The first line\u0027s header (flowchart TD / sequenceDiagram / ...) selects the diagram kind.",
+      "aliases": [
+        "text",
+        "dsl"
+      ],
       "add": true,
       "set": false,
       "get": false,
       "examples": [
-        "--prop mermaid=\"flowchart TD; A[Start] --> B{OK?} --> C[Done]\"",
-        "--prop text=\"sequenceDiagram; A->>B: hi; B-->>A: ok\""
+        "--prop mermaid=\u0022flowchart TD; A[Start] --\u003E B{OK?} --\u003E C[Done]\u0022",
+        "--prop text=\u0022sequenceDiagram; A-\u003E\u003EB: hi; B--\u003E\u003EA: ok\u0022"
       ],
       "enforcement": "report"
     },
     "src": {
       "type": "string",
-      "description": "Path to a .mmd file to load the mermaid source from (used when no inline mermaid/text/dsl is given). Consistent with picture/media 'src' = a file path. Alias: path.",
-      "aliases": ["path"],
+      "description": "Path to a .mmd file to load the mermaid source from (used when no inline mermaid/text/dsl is given). Consistent with picture/media \u0027src\u0027 = a file path. Alias: path.",
+      "aliases": [
+        "path"
+      ],
       "add": true,
       "set": false,
       "get": false,
@@ -45,7 +52,7 @@
     },
     "x": {
       "type": "length",
-      "description": "Top-left X of the diagram's box (cm/in/pt/EMU). Default: centred horizontally on the slide. The slide size is never changed (use poster=true for that).",
+      "description": "Top-left X of the diagram\u0027s box (cm/in/pt/EMU). Default: centred horizontally on the slide. The slide size is never changed (use poster=true for that).",
       "add": true,
       "set": false,
       "get": false,
@@ -56,7 +63,7 @@
     },
     "y": {
       "type": "length",
-      "description": "Top-left Y of the diagram's box (cm/in/pt/EMU). Default: centred vertically on the slide.",
+      "description": "Top-left Y of the diagram\u0027s box (cm/in/pt/EMU). Default: centred vertically on the slide.",
       "add": true,
       "set": false,
       "get": false,
@@ -67,7 +74,7 @@
     },
     "width": {
       "type": "length",
-      "description": "Width of the box the diagram is scaled to fit (cm/in/pt/EMU). Aspect ratio is preserved (may letterbox against height). Default: the slide content width. Mirrors picture/chart 'width'.",
+      "description": "Width of the box the diagram is scaled to fit (cm/in/pt/EMU). Aspect ratio is preserved (may letterbox against height). Default: the slide content width. Mirrors picture/chart \u0027width\u0027.",
       "add": true,
       "set": false,
       "get": false,
@@ -89,7 +96,7 @@
     },
     "poster": {
       "type": "boolean",
-      "description": "When true, grow the SLIDE to the diagram's natural size instead of fitting the diagram into the slide (export-a-diagram-as-a-slide model). Ignores x/y/width/height. Default false — the slide size is preserved.",
+      "description": "When true, grow the SLIDE to the diagram\u0027s natural size instead of fitting the diagram into the slide (export-a-diagram-as-a-slide model). Ignores x/y/width/height. Default false \u2014 the slide size is preserved.",
       "add": true,
       "set": false,
       "get": false,
@@ -100,8 +107,12 @@
     },
     "render": {
       "type": "string",
-      "description": "How to render. auto (default): use real mermaid.js via a headless browser (Chrome/Chromium/Edge) when available — covers EVERY mermaid type (gantt/pie/class/state/er/…) at full fidelity, embedded as a PNG with the mermaid source stamped into alt-text (regenerable); falls back to the native synthesizer when no browser is present. native: always the built-in editable-shape synthesizer (no browser; supported subset only; fully editable in PowerPoint). image: force the browser path (errors if no browser). mermaid.js is fetched once to a local cache (mirror d.officecli.ai, CDN fallback).",
-      "enum": ["auto", "native", "image"],
+      "description": "How to render. auto (default): use real mermaid.js via a headless browser (Chrome/Chromium/Edge) when available \u2014 covers EVERY mermaid type (gantt/pie/class/state/er/\u2026) at full fidelity, embedded as a PNG with the mermaid source stamped into alt-text (regenerable); falls back to the native synthesizer when no browser is present. native: always the built-in editable-shape synthesizer (no browser; supported subset only; fully editable in PowerPoint). image: force the browser path (errors if no browser). mermaid.js is fetched once to a local cache (mirror d.officecli.ai, CDN fallback).",
+      "enum": [
+        "auto",
+        "native",
+        "image"
+      ],
       "add": true,
       "set": false,
       "get": false,

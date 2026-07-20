@@ -1,23 +1,6 @@
-{
+﻿{
   "$schema": "../_schema.json",
-  "format": "pptx",
   "element": "equation",
-  "elementAliases": ["formula", "math"],
-  "parent": "slide|shape",
-  "operations": {
-    "add": true,
-    "set": true,
-    "get": true,
-    "query": true,
-    "remove": true
-  },
-  "paths": {
-    "positional": [
-      "/slide[N]/shape[M]/oMath[K]"
-    ]
-  },
-  "note": "Aliases: formula, math. FormulaParser parses LaTeX-ish input. Adding a 'shape' or 'textbox' with 'formula' prop also routes here.",
-  "extends": "_shared/equation",
   "properties": {
     "id": {
       "type": "number",
@@ -38,9 +21,9 @@
       "set": true,
       "get": true,
       "examples": [
-        "--prop formula=\"x^2 + y^2 = z^2\""
+        "--prop formula=\u0022x^2 \u002B y^2 = z^2\u0022"
       ],
-      "readback": "LaTeX expression reconstructed from the <m:oMath> tree (PowerPointHandler.NodeBuilder.cs emits Format[\"formula\"]). docx does not implement this readback yet — see _shared/equation.json.",
+      "readback": "LaTeX expression reconstructed from the \u003Cm:oMath\u003E tree (PowerPointHandler.NodeBuilder.cs emits Format[\u0022formula\u0022]). docx does not implement this readback yet \u2014 see _shared/equation.json.",
       "enforcement": "report"
     },
     "x": {
@@ -51,7 +34,7 @@
       "examples": [
         "--prop x=2cm"
       ],
-      "readback": "length in cm (e.g. \"2cm\")",
+      "readback": "length in cm (e.g. \u00222cm\u0022)",
       "enforcement": "report"
     },
     "y": {
@@ -62,7 +45,7 @@
       "examples": [
         "--prop y=2cm"
       ],
-      "readback": "length in cm (e.g. \"2cm\")",
+      "readback": "length in cm (e.g. \u00222cm\u0022)",
       "enforcement": "report"
     },
     "width": {
@@ -73,7 +56,7 @@
       "examples": [
         "--prop width=10cm"
       ],
-      "readback": "length in cm (e.g. \"2cm\")",
+      "readback": "length in cm (e.g. \u00222cm\u0022)",
       "enforcement": "report"
     },
     "height": {
@@ -84,8 +67,27 @@
       "examples": [
         "--prop height=3cm"
       ],
-      "readback": "length in cm (e.g. \"2cm\")",
+      "readback": "length in cm (e.g. \u00222cm\u0022)",
       "enforcement": "report"
     }
-  }
+  },
+  "format": "pptx",
+  "elementAliases": [
+    "formula",
+    "math"
+  ],
+  "parent": "slide|shape",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/slide[N]/shape[M]/oMath[K]"
+    ]
+  },
+  "note": "Aliases: formula, math. FormulaParser parses LaTeX-ish input. Adding a \u0027shape\u0027 or \u0027textbox\u0027 with \u0027formula\u0027 prop also routes here."
 }
