@@ -17,9 +17,9 @@ irm https://d.officecli.ai/install.ps1 | iex
 ### Cài đặt ngoại tuyến (Fallback)
 ```powershell
 # Copy binary từ thư mục tài nguyên của Skill vào system path
-$dest = "C:\Users\gabeo\.officecli\bin"
+$dest = "$env:USERPROFILE\.officecli\bin"
 New-Item -ItemType Directory -Path $dest -Force | Out-Null
-Copy-Item -Path "C:\Users\gabeo\.gemini\config\skills\xu-ly-van-phong-cli\resources\bin\officecli.exe" -Destination "$dest\officecli.exe" -Force
+Copy-Item -Path ".\resources\bin\officecli.exe" -Destination "$dest\officecli.exe" -Force
 [Environment]::SetEnvironmentVariable("Path", "$dest;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
 $env:Path = "$dest;$env:Path"
 ```

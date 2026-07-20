@@ -23,14 +23,14 @@ irm https://d.officecli.ai/install.ps1 | iex
 Trong trường hợp mạng bị lỗi hoặc không tải được binary từ GitHub:
 ```powershell
 # Chạy script PowerShell sau để copy binary từ thư mục tài nguyên của Skill vào system path:
-$dest = "C:\Users\gabeo\.officecli\bin"
+$dest = "$env:USERPROFILE\.officecli\bin"
 New-Item -ItemType Directory -Path $dest -Force | Out-Null
-Copy-Item -Path "C:\Users\gabeo\.gemini\config\skills\xu-ly-van-phong-cli\resources\bin\officecli.exe" -Destination "$dest\officecli.exe" -Force
+Copy-Item -Path ".\resources\bin\officecli.exe" -Destination "$dest\officecli.exe" -Force
 [Environment]::SetEnvironmentVariable("Path", "$dest;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
 $env:Path = "$dest;$env:Path"
 ```
 
-Xác nhận: `officecli --version`. Nếu chưa nhận, mở terminal mới hoặc chỉ định đường dẫn trực tiếp: `& "C:\Users\gabeo\.officecli\bin\officecli.exe" --version`.
+Xác nhận: `officecli --version`. Nếu chưa nhận, mở terminal mới hoặc chỉ định đường dẫn trực tiếp: `& "$env:USERPROFILE\.officecli\bin\officecli.exe" --version`.
 
 ---
 
@@ -92,7 +92,7 @@ officecli close <file>
 
 | Lựa chọn | Luồng Thực thi | Ứng dụng | Kỹ thuật OfficeCLI |
 |:---:|---|---|---|
-| **[1]** | **Chuẩn Hành chính Quốc gia (NĐ 30)** | Công văn, Tờ trình, Quyết định nhà nước | **Đen/Trắng tuyệt đối.** Cấm Brand Kit. `--prop font="Times New Roman"`, lề chuẩn (Trái 3cm, Phải 1.5cm, Trên/Dưới 2cm). Theo `standards/nd30.md` của skill `xu-ly-van-phong` |
+| **[1]** | **Chuẩn Hành chính Quốc gia (NĐ 30)** | Công văn, Tờ trình, Quyết định nhà nước | **Đen/Trắng tuyệt đối.** Cấm Brand Kit. `--prop font="Times New Roman"`, lề chuẩn (Trái 3cm, Phải 1.5cm, Trên/Dưới 2cm). Theo file chuẩn nội bộ `standards/nd30.md` |
 | **[2]** | **Chuẩn Thẩm mỹ Hiện đại (Doanh nghiệp)** | Đề xuất, Pitch Deck, Báo cáo nội bộ | **Kích hoạt Brand Kit.** Dùng theme colors (`accent1..accent6`), bảng zebra, callout box. Load sub-skill phù hợp |
 | **[3]** | **Đọc & Bóc tách (chỉ phân tích)** | Cào file mẫu lấy format | Chỉ chạy `view`, `get`, `query`, `dump`. Xuất báo cáo thông số |
 
@@ -138,11 +138,10 @@ Agent **PHẢI** chọn đúng sub-skill dựa trên nghiệp vụ và đọc SK
 
 ### Tầng 3: Tiêu chuẩn & Templates
 
-Kế thừa từ skill `xu-ly-van-phong` gốc:
-- NĐ 30: Xem `xu-ly-van-phong/standards/nd30.md`
-- Brand Kits: Xem `xu-ly-van-phong/standards/brand_kits/`
-- Templates hành chính: Xem `xu-ly-van-phong/templates/`
-- Dynamic structure: Xem `xu-ly-van-phong/standards/dynamic_structure/`
+Tài nguyên tiêu chuẩn và mẫu được tích hợp sẵn:
+- NĐ 30: Xem [standards/nd30.md](file:///d:/Antigravity/xlvp/standards/nd30.md)
+- Brand Kits: Xem thư mục [standards/brand_kits/](file:///d:/Antigravity/xlvp/standards/brand_kits/)
+- Templates hành chính: Xem thư mục [templates/](file:///d:/Antigravity/xlvp/templates/)
 
 ### Tầng 4: Examples
 
@@ -276,3 +275,12 @@ Tư vấn xây dựng Song sinh số Doanh nghiệp (EDT) & Lực lượng Lao �
 Liên hệ: 0904.004.920
 
 Dựa trên [OfficeCLI](https://github.com/iOfficeAI/OfficeCLI) - Apache 2.0 License
+
+---
+
+## 4. Lưu ý & Hạn chế Kỹ thuật của Engine OOXML
+
+Gói skill này đóng vai trò giao tiếp và điều khiển, không thay đổi engine xử lý OOXML cốt lõi của OfficeCLI. Vì vậy, các giới hạn sau vẫn áp dụng:
+- **Ngôn ngữ từ phải sang trái (RTL):** Chưa hỗ trợ hoàn hảo hoặc có thể gặp lỗi hiển thị bố cục với các ngôn ngữ RTL.
+- **Tiếng Việt có dấu:** Cần lưu ý khi sử dụng các font chữ không hỗ trợ Unicode đầy đủ hoặc các ký tự tiếng Việt đặc biệt. Hãy luôn thực hiện QA (chạy `officecli view <file> screenshot` hoặc `officecli watch <file>`) để kiểm tra hiển thị visual trước khi xuất bản.
+- **Đồng bộ phiên bản:** Khi OfficeCLI gốc phát hành phiên bản mới, cần cập nhật song song file binary trong `resources/bin/officecli.exe` và schemas trong `references/schemas` để tránh lỗi lệch cấu trúc schema khi validate.

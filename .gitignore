@@ -1,0 +1,4 @@
+*.update
+*.log
+*.lock
+.system_generated/
