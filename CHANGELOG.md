@@ -13,10 +13,16 @@ Toàn bộ lịch sử nâng cấp, sửa lỗi và cải tiến của dự án.
 
 ### 🛠️ Vá lỗi quan trọng (Bug Fixes)
 * **`extract_docx.js`**: Sửa lỗi nghiêm trọng chỉ đọc các thẻ `w:p` cấp ngoài làm mất sạch dữ liệu trong bảng (`w:tbl`) (như Quốc hiệu, Địa danh, Nơi nhận, Chức danh ký). Đã đệ quy sâu vào `w:tbl` để bóc tách 100% dữ liệu chính xác kèm cờ `in_table`.
-* **`extract_images.py`**: Sửa lỗi đường dẫn `"input"` sai làm hỏng tính năng crop ảnh dự phòng (đổi thành `"01.input"`). Sửa lỗi scale ảnh do đọc sai biến `page_width_pt`.
-* **`00_pandoc.py`**: Sửa lỗi xử lý `image_map.json` khiến ảnh minh họa không bao giờ được chèn vào văn bản Word đầu ra.
+* **`extract_images.py`**: Sửa lỗi đường dẫn `"input"` sai làm hỏng tính năng crop ảnh dự phòng (đổi thành `"01.input"`). Sửa lỗi scale ảnh do đọc sai biến `page_width_pt`. Vá lỗi khử trùng lặp ảnh nhúng (như logo/con dấu lặp lại giữa các trang) làm mất ảnh ở các trang sau.
+* **`00_pandoc.py`**: Sửa lỗi xử lý `image_map.json` khiến ảnh minh họa không bao giờ được chèn vào văn bản Word đầu ra. Vá lỗi thụt lề thụt dòng gây NameError crash khi không có ảnh.
 * **`01_layout.py`**: Sửa lỗi crash khi paragraph đầu tiên chứa page marker, tối ưu hóa cơ chế thiết lập section break an toàn cho trang dọc/ngang xen kẽ.
-* **`optional_export_xlsx.py`**: Sửa lỗi hàm đổi tên cột Excel bị tràn/hỏng khi bảng dữ liệu có hơn 26 cột (hỗ trợ định dạng AA, AB...).
+* **`02_structure.py`**: Vá lỗi số ký hiệu bị cắt mất chữ Đ, sửa đổi vị trí "V/v" của Công văn in trong cùng ô với số ký hiệu, và cập nhật regex nhận dạng viết tắt "V/v".
+* **`04_typography.py`**: Tự động bỏ qua bảng header NĐ30 khi ép font toàn cục để giữ nguyên các định dạng tinh chỉnh ở Layer 2.
+* **`analyze_format.py`**: Sửa lỗi logic gán sai vị trí reset biến `prev_span_bottom` khiến `line_spacing` luôn bị đưa về mặc định 1.5.
+* **`core_merge_md.py`**: Tích hợp chuẩn hóa Unicode NFC tại điểm hợp nhất để tránh sai lệch khớp regex tiếng Việt; bổ sung cảnh báo trang thiếu file `.md`.
+* **`check_deps.py`**: Cải tiến cơ chế kiểm tra dependency để chạy thử thực tế và lấy phiên bản binary của Pandoc thay vì chỉ import thư viện.
+* **`optional_export_xlsx.py`**: Sửa lỗi hàm đổi tên cột Excel bị tràn/hỏng khi bảng dữ liệu có hơn 26 cột (hỗ trợ định dạng AA, AB...). Vá lỗi quét gom nhầm dữ liệu của các bảng phía sau và bổ sung cảnh báo khi bỏ qua các bảng phụ.
+* **`generate_reference.py`**: Vá lỗi tính toán kích cỡ font Heading 1 bị phóng to hơn giá trị thực tế đo từ PDF gốc.
 * **Segment Highlight**: Nâng cấp bộ hiệu đính `generate_nd30_editor.js` để chỉ tô đỏ (highlight) chính xác các từ/cụm từ bị sửa lỗi chính tả hoặc nâng cấp thay vì bôi đỏ cả đoạn văn dài.
 
 ---

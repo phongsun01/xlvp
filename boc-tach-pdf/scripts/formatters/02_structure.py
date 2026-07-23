@@ -60,7 +60,7 @@ def build_nd30_header(docx_path):
                 continue
                 
             # 2. Số ký hiệu
-            so_match = re.search(r"(S[oố]\s*:\s*[0-9A-Z/a-z_#-]+)", segment, re.IGNORECASE)
+            so_match = re.search(r"(S[oố]\s*:\s*[\w/#-]+)", segment, re.IGNORECASE)
             if so_match and idx < 12:
                 if header_info["so_ky_hieu"] is None:
                     header_info["so_ky_hieu"] = so_match.group(1).strip()
@@ -115,8 +115,9 @@ def build_nd30_header(docx_path):
                     header_end_idx = max(header_end_idx, idx)
                 continue
                 
-            # 7. Trích yếu
-            if re.match(r"^[Vv]ề\s+việc", segment) and idx < 18:
+            # 7. Trích yếu (chấp nhận cả "Về việc..." đầy đủ lẫn "V/v..." viết tắt —
+            # rất nhiều Công văn thực tế in sẵn dạng viết tắt ngay từ đầu)
+            if re.match(r"^(?:[Vv]ề\s+việc|V\s*/\s*v\.?\s*:?)\s*", segment) and idx < 18:
                 if header_info["trich_yeu"] is None:
                     header_info["trich_yeu"] = segment
                     header_end_idx = max(header_end_idx, idx)
@@ -227,6 +228,17 @@ def build_nd30_header(docx_path):
     p_so.paragraph_format.first_line_indent = Cm(0)
     so_text = (header_info["so_ky_hieu"] or "").replace("**", "").strip()
     make_run(p_so, so_text, size=13)
+
+    # Xác định Công văn: không có tên loại văn bản (Quyết định/Tờ trình... đều có tên loại)
+    is_cong_van = not header_info["ten_van_ban"]
+
+    # Công văn: "V/v ..." nằm ngay dưới Số/Ký hiệu, trong CÙNG Ô này — không phải
+    # đoạn văn căn giữa riêng bên dưới (đó là thể thức của Quyết định/Tờ trình).
+    if is_cong_van and header_info["trich_yeu"]:
+        ty_raw = header_info["trich_yeu"].replace("**", "").strip()
+        ty_raw = re.sub(r"^(?:[Vv]ề\s+việc|V\s*/\s*v\.?\s*:?)\s*", "", ty_raw).strip()
+        p_so.add_run("\n")
+        make_run(p_so, f"V/v {ty_raw}", size=12, italic=True)
     
     cell_right_2 = row2.cells[1]
     apply_tcW(cell_right_2, right_w)
@@ -265,7 +277,7 @@ def build_nd30_header(docx_path):
         body_element.insert(body_element.index(insert_after) + 1, p_ten._element)
         insert_after = p_ten._element
         
-    if header_info["trich_yeu"]:
+    if header_info["trich_yeu"] and not is_cong_van:
         p_ty = doc.add_paragraph()
         p_ty.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p_ty.paragraph_format.space_before = Pt(0)
@@ -277,18 +289,19 @@ def build_nd30_header(docx_path):
         body_element.insert(body_element.index(insert_after) + 1, p_ty._element)
         insert_after = p_ty._element
         
-    p_sep_ty = doc.add_paragraph()
-    p_sep_ty.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_sep_ty.paragraph_format.space_before = Pt(2)
-    p_sep_ty.paragraph_format.space_after = Pt(12)
-    p_sep_ty.paragraph_format.first_line_indent = Cm(0)
-    run_sep = p_sep_ty.add_run("\u2500" * int(3.5 * 4))
-    run_sep.font.name = body_font
-    run_sep.font.size = Pt(8)
-    run_sep.font.color.rgb = RGBColor(0, 0, 0)
-    body_element.remove(p_sep_ty._element)
-    body_element.insert(body_element.index(insert_after) + 1, p_sep_ty._element)
-    insert_after = p_sep_ty._element
+    if not is_cong_van and (header_info["ten_van_ban"] or header_info["trich_yeu"]):
+        p_sep_ty = doc.add_paragraph()
+        p_sep_ty.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_sep_ty.paragraph_format.space_before = Pt(2)
+        p_sep_ty.paragraph_format.space_after = Pt(12)
+        p_sep_ty.paragraph_format.first_line_indent = Cm(0)
+        run_sep = p_sep_ty.add_run("\u2500" * int(3.5 * 4))
+        run_sep.font.name = body_font
+        run_sep.font.size = Pt(8)
+        run_sep.font.color.rgb = RGBColor(0, 0, 0)
+        body_element.remove(p_sep_ty._element)
+        body_element.insert(body_element.index(insert_after) + 1, p_sep_ty._element)
+        insert_after = p_sep_ty._element
     
     if header_info["kinh_gui"]:
         p_kg = doc.add_paragraph()

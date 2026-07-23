@@ -92,6 +92,20 @@ def format_typography(docx_path, format_spec):
     # 3. Xử lý runs trong Table cells
     if doc_type == "hanh_chinh_nd30":
         for table in doc.tables:
+            tbl = table._tbl
+
+            # Bỏ qua bảng header NĐ30 (border=nil, đã được Layer 2 format riêng
+            # với size 12/13/14pt và bold/italic tinh chỉnh theo từng dòng).
+            # Thiếu điều kiện này sẽ khiến Layer 4 ép toàn bộ về size 11pt và
+            # bold đồng loạt theo hàng, xóa sạch định dạng header vừa dựng.
+            tblPr_check = tbl.find(qn('w:tblPr'))
+            if tblPr_check is not None:
+                tblBorders = tblPr_check.find(qn('w:tblBorders'))
+                if tblBorders is not None:
+                    top_border = tblBorders.find(qn('w:top'))
+                    if top_border is not None and top_border.get(qn('w:val')) == 'nil':
+                        continue
+
             for i, row in enumerate(table.rows):
                 for cell in row.cells:
                     for para in cell.paragraphs:

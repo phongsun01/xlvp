@@ -14,9 +14,15 @@ from pathlib import Path
 
 
 def extract_embedded_images(doc, images_dir, min_size=50):
-    """Trích xuất ảnh nhúng (embedded) từ PDF — chất lượng gốc 100%."""
+    """Trích xuất ảnh nhúng (embedded) từ PDF — chất lượng gốc 100%.
+
+    Lưu ý: nếu cùng 1 ảnh (cùng xref, ví dụ logo/con dấu lặp lại) xuất hiện
+    trên NHIỀU trang, chỉ ghi file 1 lần (tránh trùng byte), nhưng vẫn phải
+    ghi nhận vị trí (page, bbox) cho MỌI lần xuất hiện — nếu không, các
+    trang sau sẽ bị mất ảnh khi tái chèn vào DOCX.
+    """
     image_map = []
-    seen_xrefs = set()
+    saved_xrefs = {}  # xref -> {"filename", "width_px", "height_px"} đã lưu file
 
     for page_idx in range(len(doc)):
         page = doc[page_idx]
@@ -26,30 +32,32 @@ def extract_embedded_images(doc, images_dir, min_size=50):
         for img in img_list:
             xref = img[0]
 
-            # Tránh trùng lặp (cùng 1 ảnh xuất hiện nhiều trang)
-            if xref in seen_xrefs:
-                continue
-            seen_xrefs.add(xref)
-
             try:
-                img_info = doc.extract_image(xref)
-                w = img_info["width"]
-                h = img_info["height"]
+                if xref in saved_xrefs:
+                    filename = saved_xrefs[xref]["filename"]
+                    w = saved_xrefs[xref]["width_px"]
+                    h = saved_xrefs[xref]["height_px"]
+                else:
+                    img_info = doc.extract_image(xref)
+                    w = img_info["width"]
+                    h = img_info["height"]
 
-                # Bỏ qua ảnh quá nhỏ (icon, dot)
-                if w < min_size or h < min_size:
-                    continue
+                    # Bỏ qua ảnh quá nhỏ (icon, dot)
+                    if w < min_size or h < min_size:
+                        continue
 
-                ext = img_info.get("ext", "png")
-                img_bytes = img_info["image"]
+                    ext = img_info.get("ext", "png")
+                    img_bytes = img_info["image"]
 
-                filename = f"img_p{page_idx + 1}_{img_count}.{ext}"
-                filepath = images_dir / filename
+                    filename = f"img_p{page_idx + 1}_{img_count}.{ext}"
+                    filepath = images_dir / filename
 
-                with open(str(filepath), "wb") as f:
-                    f.write(img_bytes)
+                    with open(str(filepath), "wb") as f:
+                        f.write(img_bytes)
 
-                # Lấy bbox trên trang
+                    saved_xrefs[xref] = {"filename": filename, "width_px": w, "height_px": h}
+
+                # Lấy bbox trên trang (luôn tính riêng cho từng trang xuất hiện)
                 try:
                     bbox = page.get_image_bbox(img)
                     bbox_list = [round(x, 1) for x in bbox]

@@ -166,9 +166,11 @@ def generate_vanban_dai_reference(doc, spec):
         except KeyError:
             continue
 
-        size_offset = (3 - level) * 1
+        # H1 giữ đúng heading_size đã đo được từ PDF gốc (trung thực với bản gốc).
+        # H2/H3 nhỏ dần theo cấp, nhưng không nhỏ hơn cỡ chữ body.
+        size_offset = (1 - level) * 1  # level1: 0, level2: -1, level3: -2
         set_font_all(style_h, body_font)
-        style_h.font.size = Pt(heading_size + size_offset)
+        style_h.font.size = Pt(max(heading_size + size_offset, body_size))
         style_h.font.bold = True
         style_h.paragraph_format.space_before = Pt(12)
         style_h.paragraph_format.space_after = Pt(6)

@@ -33,19 +33,19 @@ def enrich_md_with_images(merged_md_path, image_map_path, images_dir):
         for entry in image_map_list:
             page = entry.get("page", 0)
             page_images.setdefault(page, []).append(entry["filename"])
-        
+
         # Chèn ảnh vào sau page marker tương ứng
-            def image_inserter(match):
-                marker_text = match.group(0)
-                page_num = int(match.group(1))
-                imgs = page_images.get(page_num, [])
-                if not imgs:
-                    return marker_text
-                img_links = "\n".join(
-                    f"![](../01.input/{fname})" for fname in imgs
-                )
-                return f"{marker_text}\n{img_links}"
-        
+        def image_inserter(match):
+            marker_text = match.group(0)
+            page_num = int(match.group(1))
+            imgs = page_images.get(page_num, [])
+            if not imgs:
+                return marker_text
+            img_links = "\n".join(
+                f"![](../01.input/{fname})" for fname in imgs
+            )
+            return f"{marker_text}\n{img_links}"
+
         enriched_text = re.sub(
             r"\[PAGE_MARKER_(\d+)\]", image_inserter, enriched_text
         )

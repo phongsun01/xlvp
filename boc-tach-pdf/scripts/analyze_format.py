@@ -125,8 +125,8 @@ def analyze_with_text_layer(doc):
 
         for block in blocks:
             if block["type"] == 0:  # Text block
+                prev_span_bottom = None
                 for line in block.get("lines", []):
-                    prev_span_bottom = None
                     for span in line.get("spans", []):
                         font_name = span.get("font", "Unknown")
                         font_size = round(span.get("size", 12), 1)

@@ -41,11 +41,24 @@ def export_xlsx(merged_md_path):
     header = [x.strip() for x in hdr_line.split('|')][1:-1]
     
     data_start_idx = start_idx + 2
+    table_end_idx = data_start_idx
     for line in lines[data_start_idx:]:
         if line.startswith('|'):
             cols = [x.strip() for x in line.split('|')][1:-1]
             if cols and len(cols) == len(header):
                 all_data.append(cols)
+            table_end_idx += 1
+        else:
+            break
+
+    # Cảnh báo nếu còn bảng khác phía sau — script này CHỈ xuất bảng đầu tiên
+    # tìm thấy; nếu MERGED.md có nhiều bảng (thường gặp với văn bản dài nhiều
+    # trang dữ liệu), các bảng sau sẽ bị bỏ qua hoàn toàn mà không có gì báo hiệu.
+    remaining_has_table = any(line.startswith('|') for line in lines[table_end_idx:])
+    if remaining_has_table:
+        print("[WARN] Phát hiện CÒN BẢNG KHÁC phía sau trong MERGED.md.")
+        print("       Script này chỉ xuất bảng ĐẦU TIÊN ra Excel — các bảng còn lại KHÔNG được xuất.")
+        print("       Nếu cần đủ dữ liệu, tách riêng từng bảng hoặc chạy lại cho từng đoạn MD tương ứng.")
 
     wb = Workbook()
     ws = wb.active

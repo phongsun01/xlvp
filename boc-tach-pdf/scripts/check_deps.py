@@ -29,6 +29,20 @@ def check_package(import_name):
         return False, None
 
 
+def check_pandoc_binary():
+    """Xác minh binary pandoc THỰC SỰ dùng được, không chỉ import pypandoc thành công.
+    pypandoc có thể import OK dù binary pandoc chưa sẵn sàng (tải lỗi, thiếu quyền...),
+    và lỗi đó chỉ lộ ra tận Layer 0 (00_pandoc.py) giữa pipeline nếu không kiểm tra sớm."""
+    try:
+        import pypandoc
+        version = pypandoc.get_pandoc_version()
+        return True, version
+    except ImportError:
+        return False, "chưa cài pypandoc"
+    except OSError as e:
+        return False, f"binary pandoc không dùng được: {e}"
+
+
 def main():
     print("=" * 60)
     print("  BÓC TÁCH PDF v2 — Kiểm tra Dependencies")
@@ -40,6 +54,14 @@ def main():
     # Core dependencies
     print("\n[CORE — Bắt buộc]")
     for import_name, pip_name, description in CORE_DEPS:
+        if import_name == "pypandoc":
+            ok, ver = check_pandoc_binary()
+            if ok:
+                print(f"  ✅ {pip_name} (pandoc v{ver}) — {description}")
+            else:
+                print(f"  ❌ {pip_name} — {ver} — {description}")
+                missing_core.append(pip_name)
+            continue
         ok, ver = check_package(import_name)
         if ok:
             print(f"  ✅ {pip_name} (v{ver}) — {description}")
