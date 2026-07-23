@@ -1,0 +1,25 @@
+# Nhật Ký Thay Đổi (Changelog) - Bộ Công Cụ XLVP
+
+Toàn bộ lịch sử nâng cấp, sửa lỗi và cải tiến của dự án.
+
+---
+
+## [2.0.0] - 2026-07-23
+
+### 📌 Nâng cấp & Đồng bộ Kiến trúc
+* **Hội quân các Engine**: Di chuyển toàn bộ mã nguồn của bộ **Bóc tách PDF (boc-tach-pdf)** từ repository Hermes sang `D:\Antigravity\xlvp` để quản lý tập trung và giải phóng cấu hình volume mount trong docker-compose.
+* **Đồng bộ hóa Layout NĐ 30**: Chuẩn hóa cách thức xử lý loại văn bản "Công văn" (trích yếu nằm bên trái dưới Số/Ký hiệu) và các loại văn bản khác (trích yếu căn giữa) trên tất cả các công cụ soạn thảo và hiệu đính.
+* **Tự động đánh số trang**: Bổ sung cơ chế tự động chèn số trang `PAGE` chân trang (Times New Roman, 13pt) cho cả script soạn thảo lẫn script hiệu đính.
+
+### 🛠️ Vá lỗi quan trọng (Bug Fixes)
+* **`extract_docx.js`**: Sửa lỗi nghiêm trọng chỉ đọc các thẻ `w:p` cấp ngoài làm mất sạch dữ liệu trong bảng (`w:tbl`) (như Quốc hiệu, Địa danh, Nơi nhận, Chức danh ký). Đã đệ quy sâu vào `w:tbl` để bóc tách 100% dữ liệu chính xác kèm cờ `in_table`.
+* **`extract_images.py`**: Sửa lỗi đường dẫn `"input"` sai làm hỏng tính năng crop ảnh dự phòng (đổi thành `"01.input"`). Sửa lỗi scale ảnh do đọc sai biến `page_width_pt`.
+* **`00_pandoc.py`**: Sửa lỗi xử lý `image_map.json` khiến ảnh minh họa không bao giờ được chèn vào văn bản Word đầu ra.
+* **`01_layout.py`**: Sửa lỗi crash khi paragraph đầu tiên chứa page marker, tối ưu hóa cơ chế thiết lập section break an toàn cho trang dọc/ngang xen kẽ.
+* **`optional_export_xlsx.py`**: Sửa lỗi hàm đổi tên cột Excel bị tràn/hỏng khi bảng dữ liệu có hơn 26 cột (hỗ trợ định dạng AA, AB...).
+* **Segment Highlight**: Nâng cấp bộ hiệu đính `generate_nd30_editor.js` để chỉ tô đỏ (highlight) chính xác các từ/cụm từ bị sửa lỗi chính tả hoặc nâng cấp thay vì bôi đỏ cả đoạn văn dài.
+
+---
+
+## [1.0.0] - 2026-06-01
+* Phát hành phiên bản đầu tiên của bộ công cụ soạn thảo tài liệu chuẩn NĐ 30 và hiệu đính văn bản hành chính cơ bản.
