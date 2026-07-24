@@ -196,7 +196,13 @@ def format_blocks(docx_path, format_spec):
                         else:
                             para.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
-    # Center images explicitly
+    # Căn giữa ảnh lần 2 qua OOXML raw (lớp bảo vệ thứ hai).
+    # Lý do giữ cả 2 nơi:
+    #   - Dòng 70-75 (paragraph-loop): dùng Python API — nhanh, đủ cho hầu hết file.
+    #   - Block này: ghi trực tiếp vào w:pPr bằng XML — cần thiết khi style kế thừa
+    #     từ Normal/Body Text override lại alignment sau khi Python API đã set.
+    #     Xóa block này có thể tái xuất hiện lỗi ảnh không căn giữa trên một số file
+    #     Word cụ thể (đã gặp trong thực tế).
     for para in doc.paragraphs:
         p_elem = para._element
         if p_elem.findall('.//' + qn('w:drawing')):

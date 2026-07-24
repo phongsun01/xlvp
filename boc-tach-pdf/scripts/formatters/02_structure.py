@@ -229,7 +229,12 @@ def build_nd30_header(docx_path):
     so_text = (header_info["so_ky_hieu"] or "").replace("**", "").strip()
     make_run(p_so, so_text, size=13)
 
-    # Xác định Công văn: không có tên loại văn bản (Quyết định/Tờ trình... đều có tên loại)
+    # Xác định Công văn: không có tên loại văn bản (Quyết định/Tờ trình... đều có tên loại).
+    # ⚠️  HEURISTIC — Rủi ro thấp nhưng CẦN BIẾT khi debug:
+    # Nếu OCR bỏ sót / đọc sai dòng "QUYẾT ĐỊNH", "TỜ TRÌNH"... (ảnh mờ, font lạ),
+    # văn bản thực chất là Quyết định sẽ bị nhận nhầm thành Công văn → sai thể thức
+    # ("V/v..." dưới Số/KH thay vì tên loại VB + trích yếu căn giữa).
+    # Khi gặp output bị sai layout: kiểm tra header_info["ten_van_ban"] trước.
     is_cong_van = not header_info["ten_van_ban"]
 
     # Công văn: "V/v ..." nằm ngay dưới Số/Ký hiệu, trong CÙNG Ô này — không phải
