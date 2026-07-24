@@ -74,10 +74,9 @@ Xuất nội dung đã soạn thảo vào một file `nd30_data.json` tại thư
 | `ten_nguoi_ky` | Có thể để trống nếu User không cung cấp; script vẫn chạy bình thường (chỉ để trống dòng ký tên). |
 
 ### Bước 3: Tạo File Word
-Skill có 2 script tương đương nhau (cùng logic thể thức NĐ30), nằm trong thư mục `scripts/` của skill này. **Chọn 1 trong 2** tùy runtime đang sẵn có, không cần cả hai:
+Sử dụng script Node.js nằm trong thư mục `scripts/` của skill này (yêu cầu cài đặt package `docx` bằng lệnh `npm install docx` trong thư mục skill):
 
 - `scripts/generate_nd30_docx.js` (Node.js, cần package `docx`)
-- `scripts/generate_nd30_docx.py` (Python, cần package `python-docx`)
 
 **Luôn dùng đường dẫn tương đối tới thư mục của chính skill này** (không hard-code đường dẫn tuyệt đối theo máy cụ thể), vì skill có thể được cài ở vị trí khác nhau trên mỗi máy.
 
@@ -86,12 +85,7 @@ Lệnh chạy (Node.js):
 node ./scripts/generate_nd30_docx.js ./nd30_data.json output_van_ban.docx
 ```
 
-Hoặc (Python):
-```bash
-python ./scripts/generate_nd30_docx.py ./nd30_data.json output_van_ban.docx
-```
-
-*Nếu script báo lỗi thiếu package (`docx` hoặc `python-docx`), cài đặt một lần: `npm install docx` (chạy trong thư mục skill) hoặc `pip install python-docx`, rồi chạy lại lệnh trên.*
+*Nếu script báo lỗi thiếu package `docx`, hãy cài đặt bằng cách chạy `npm install docx` trong thư mục skill.*
 
 *Lưu ý: Bạn có thể thay đổi tên `output_van_ban.docx` thành tên file phản ánh nội dung văn bản (ví dụ: `Quyet_dinh_bo_nhiem.docx`) hoặc lưu vào đường dẫn theo yêu cầu của User.*
 
