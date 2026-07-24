@@ -6,6 +6,18 @@ import re
 from pathlib import Path
 from .utils import resolve_binary_path, load_nd30_spec
 
+def _margin_to_mm(val, fallback_mm="20mm"):
+    """Convert margin value to mm string cho OfficeCLI.
+    - numeric = twips → mm string
+    - string (có unit sẵn) → giữ nguyên
+    - None/missing → fallback
+    """
+    if isinstance(val, (int, float)):
+        return f"{val * 25.4 / 1440:.0f}mm"
+    if isinstance(val, str) and val:
+        return val
+    return fallback_mm
+
 class XLVPClient:
     def __init__(self, binary_path=None):
         self.binary_path = binary_path or resolve_binary_path()
@@ -101,15 +113,15 @@ class XLVPClient:
             }
         })
 
-        # Set section margins (assuming single section default)
+        # Set section margins — chuyển từ twips (nd30.json) sang mm string (OfficeCLI)
         batch_cmds.append({
             "command": "set",
             "path": "/body/sectPr",
             "props": {
-                "marginTop": page_margins.get("margin_top", "20mm"),
-                "marginBottom": page_margins.get("margin_bottom", "20mm"),
-                "marginLeft": page_margins.get("margin_left", "30mm"),
-                "marginRight": page_margins.get("margin_right", "15mm")
+                "marginTop": _margin_to_mm(page_margins.get("margin_top"), "20mm"),
+                "marginBottom": _margin_to_mm(page_margins.get("margin_bottom"), "20mm"),
+                "marginLeft": _margin_to_mm(page_margins.get("margin_left"), "30mm"),
+                "marginRight": _margin_to_mm(page_margins.get("margin_right"), "15mm")
             }
         })
 
@@ -356,10 +368,29 @@ class XLVPClient:
         in_sig = False
         in_noi_nhan = False
         
+        # Known NĐ 30 signer titles — whitelist chính xác, tránh false positive từ isupper()
+        _ND30_SIGNER_TITLES = frozenset([
+            "GIÁM ĐỐC", "PHÓ GIÁM ĐỐC", "KT. GIÁM ĐỐC", "Q. GIÁM ĐỐC",
+            "TL. GIÁM ĐỐC", "QUYỀN GIÁM ĐỐC",
+            "THỦ TRƯỞNG", "PHÓ THỦ TRƯỞNG", "KT. THỦ TRƯỞNG",
+            "HIỆU TRƯỞNG", "PHÓ HIỆU TRƯỞNG", "KT. HIỆU TRƯỞNG",
+            "CHỦ TỊCH", "PHÓ CHỦ TỊCH", "KT. CHỦ TỊCH",
+            "CHỦ TỊCH HỘI ĐỒNG", "CHỦ TỊCH HĐQT",
+            "TỔNG GIÁM ĐỐC", "PHÓ TỔNG GIÁM ĐỐC",
+            "GIÁM ĐỐC ĐIỀU HÀNH",
+            "GIÁM ĐỐC SỞ", "PHÓ GIÁM ĐỐC SỞ",
+            "TRƯỞNG PHÒNG", "PHÓ TRƯỞNG PHÒNG",
+            "BỘ TRƯỞNG", "THỨ TRƯỞNG",
+            "CỤC TRƯỞNG", "PHÓ CỤC TRƯỞNG",
+            "VIỆN TRƯỞNG", "PHÓ VIỆN TRƯỞNG",
+            "CHÁNH VĂN PHÒNG", "PHÓ CHÁNH VĂN PHÒNG",
+            "GIÁM ĐỐC BỆNH VIỆN", "PHÓ GIÁM ĐỐC BỆNH VIỆN",
+        ])
+        
         for line in cleaned_lines:
             line_str = line.strip()
             # Detect Nơi nhận block
-            if "Nơi nhận:" in line_str or "nơi nhận:" in line_str.lower() or (line_str.startswith("**Nơi nhận:**") or line_str.startswith("Nơi nhận:")):
+            if "nơi nhận:" in line_str.lower():
                 in_noi_nhan = True
                 in_sig = False
                 noi_nhan_lines.append(line)
@@ -372,12 +403,11 @@ class XLVPClient:
                     noi_nhan_lines.append(line)
                     continue
 
-            # Detect Signature block at the bottom
-            # A signature block usually starts with uppercase bold titles like **GIÁM ĐỐC**, **KT. GIÁM ĐỐC** or a line with GIÁM ĐỐC in all caps
+            # Detect Signature block: chỉ kích hoạt khi gặp title trong whitelist
+            # phối hợp với dấu hiệu bold **GIÁM ĐỐC** (NĐ 30 bắt buộc in đậm chức vụ)
             is_potential_signer_title = False
             raw_title = line_str.replace("**", "").replace("*", "").strip()
-            if raw_title.isupper() and len(raw_title) > 3 and not raw_title.startswith("#"):
-                # Avoid matching main headings
+            if raw_title in _ND30_SIGNER_TITLES or (line_str.startswith("**") and line_str.endswith("**") and raw_title in _ND30_SIGNER_TITLES):
                 is_potential_signer_title = True
 
             if is_potential_signer_title:
@@ -405,6 +435,10 @@ class XLVPClient:
         elem_spec = spec.get("elements", {})
         nd_spec = elem_spec.get("noi_dung", {})
         
+        # Counter tracking số lượng element thực tế thêm vào /body
+        # Dùng thay cho len(filter(batch_cmds, ...)) để chính xác và dễ bảo trì
+        _body_para_cnt = 0
+        
         i = 0
         while i < len(body_lines):
             line = body_lines[i]
@@ -429,6 +463,7 @@ class XLVPClient:
                 # Heading format
                 # Level 1 headings (title of document)
                 if level == 1:
+                    _body_para_cnt += 1
                     batch_cmds.append({
                         "command": "add",
                         "parent": "/body",
@@ -440,17 +475,16 @@ class XLVPClient:
                             "spaceAfter": "6pt"
                         }
                     })
-                    # Get index of the newly added paragraph to format it
-                    p_index = len([cmd for cmd in batch_cmds if cmd.get("type") == "paragraph" and cmd.get("parent") == "/body"])
                     batch_cmds.append({
                         "command": "set",
-                        "path": f"/body/p[{p_index}]/run[1]",
+                        "path": f"/body/p[{_body_para_cnt}]/run[1]",
                         "props": {
                             "bold": "true",
                             "size": "14pt"
                         }
                     })
                 else:
+                    _body_para_cnt += 1
                     batch_cmds.append({
                         "command": "add",
                         "parent": "/body",
@@ -462,10 +496,9 @@ class XLVPClient:
                             "spaceAfter": "3pt"
                         }
                     })
-                    p_index = len([cmd for cmd in batch_cmds if cmd.get("type") == "paragraph" and cmd.get("parent") == "/body"])
                     batch_cmds.append({
                         "command": "set",
-                        "path": f"/body/p[{p_index}]/run[1]",
+                        "path": f"/body/p[{_body_para_cnt}]/run[1]",
                         "props": {
                             "bold": "true",
                             "size": "13pt"
@@ -477,21 +510,21 @@ class XLVPClient:
             # Regular paragraph
             # Kính gửi block
             if line_str.startswith("Kính gửi:") or line_str.lower().startswith("kính gửi:"):
+                _body_para_cnt += 1
                 batch_cmds.append({
                     "command": "add",
                     "parent": "/body",
                     "type": "paragraph",
                     "props": {
                         "text": line_str,
-                        "align": "center", # Kính gửi is usually centered in NĐ 30
+                        "align": "center",
                         "spaceBefore": "6pt",
                         "spaceAfter": "6pt"
                     }
                 })
-                p_index = len([cmd for cmd in batch_cmds if cmd.get("type") == "paragraph" and cmd.get("parent") == "/body"])
                 batch_cmds.append({
                     "command": "set",
-                    "path": f"/body/p[{p_index}]/run[1]",
+                    "path": f"/body/p[{_body_para_cnt}]/run[1]",
                     "props": {
                         "bold": "false",
                         "italic": "false"
@@ -512,7 +545,7 @@ class XLVPClient:
                     list_text = line_str
 
                 if is_bullet:
-                    # Bullet style: prepend dash, use hangingIndent
+                    _body_para_cnt += 1
                     batch_cmds.append({
                         "command": "add",
                         "parent": "/body",
@@ -527,8 +560,7 @@ class XLVPClient:
                         }
                     })
                 elif is_numbered:
-                    # Numbered style: keep text intact, use hangingIndent so multiple lines align
-                    # usually numbered list starts at 1.25cm, next line wraps at 2.0cm (hanging = 0.75cm)
+                    _body_para_cnt += 1
                     batch_cmds.append({
                         "command": "add",
                         "parent": "/body",
@@ -543,6 +575,7 @@ class XLVPClient:
                         }
                     })
                 else:
+                    _body_para_cnt += 1
                     batch_cmds.append({
                         "command": "add",
                         "parent": "/body",
@@ -560,6 +593,9 @@ class XLVPClient:
         # 4. Populate Signature / Nơi nhận footer block at the bottom
         # If we have either signatures or Nơi nhận, construct a footer table
         if sig_lines or noi_nhan_lines:
+            # Đếm số table đã thêm vào /body (header table có thể có hoặc không)
+            _body_tbl_cnt = len([cmd for cmd in batch_cmds if cmd.get("type") == "table"])
+            _body_tbl_cnt += 1
             # Add footer table (1 row, 2 columns)
             # colWidths: 6.0cm (3401 twips) and 10.0cm (5669 twips)
             batch_cmds.append({
@@ -576,8 +612,7 @@ class XLVPClient:
                 }
             })
             
-            # Find the new table index
-            tbl_index = len([cmd for cmd in batch_cmds if cmd.get("type") == "table"])
+            tbl_index = _body_tbl_cnt
             
             # Left cell: Nơi nhận
             if noi_nhan_lines:

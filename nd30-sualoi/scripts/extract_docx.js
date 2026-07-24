@@ -2,25 +2,69 @@ const fs = require('fs');
 const JSZip = require('jszip');
 const xml2js = require('xml-js');
 
-/** Nối text từ các w:t bên trong 1 paragraph (w:p), kể cả w:tab/w:br. */
-function extractText(p) {
-    let text = "";
-    let runs = p['w:r'];
-    if (runs && !Array.isArray(runs)) runs = [runs];
-    if (Array.isArray(runs)) {
-        runs.forEach(r => {
-            if (r['w:t']) {
-                const t = r['w:t'];
-                if (Array.isArray(t)) {
-                    text += t.map(x => x._text || x._cdata || '').join('');
-                } else {
-                    text += t._text || t._cdata || '';
-                }
+/** Trích text từ một w:r (run) — w:t, w:tab, w:br. */
+function extractRunText(r) {
+    let s = "";
+    if (r['w:t']) {
+        const t = r['w:t'];
+        if (Array.isArray(t)) {
+            s += t.map(x => x._text || x._cdata || '').join('');
+        } else {
+            s += t._text || t._cdata || '';
+        }
+    }
+    if (r['w:tab']) s += '\t';
+    if (r['w:br']) s += '\n';
+    return s;
+}
+
+/** Gom tất cả w:r từ paragraph (kể cả trong w:ins/w:del) thành một mảng phẳng. */
+function collectAllRuns(p) {
+    let all = [];
+    // Runs trực tiếp
+    let direct = p['w:r'];
+    if (direct) {
+        if (!Array.isArray(direct)) direct = [direct];
+        all = all.concat(direct);
+    }
+    // Runs trong w:ins (track changes: inserted text)
+    let ins = p['w:ins'];
+    if (ins) {
+        if (!Array.isArray(ins)) ins = [ins];
+        ins.forEach(i => {
+            let ir = i['w:r'];
+            if (ir) {
+                if (!Array.isArray(ir)) ir = [ir];
+                all = all.concat(ir);
             }
-            if (r['w:tab']) text += '\t';
-            if (r['w:br']) text += '\n';
         });
     }
+    // w:delText trong w:del (track changes: deleted text)
+    let del = p['w:del'];
+    if (del) {
+        if (!Array.isArray(del)) del = [del];
+        del.forEach(d => {
+            let dt = d['w:delText'];
+            if (dt) {
+                if (!Array.isArray(dt)) dt = [dt];
+                dt.forEach(t => {
+                    // w:delText lưu text trực tiếp, wrap trong một "run" ảo để extractRunText xử lý
+                    let fakeRun = { 'w:t': t };
+                    all.push(fakeRun);
+                });
+            }
+        });
+    }
+    return all;
+}
+
+/** Nối text từ các w:t bên trong 1 paragraph (w:p), kể cả w:tab/w:br và tracked changes. */
+function extractText(p) {
+    let text = "";
+    let runs = collectAllRuns(p);
+    runs.forEach(r => {
+        text += extractRunText(r);
+    });
     return text;
 }
 
