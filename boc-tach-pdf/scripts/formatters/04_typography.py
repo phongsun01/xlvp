@@ -5,8 +5,11 @@ from docx import Document
 from docx.shared import Pt, RGBColor
 from ooxml_helpers import parse_xml, nsdecls, qn, OxmlElement
 
-def set_run_font(run, font_name, size_pt, bold=None, italic=None, color=None):
-    """Set font cho run. bold/italic=None → giữ nguyên giá trị hiện có."""
+def set_run_font(run, font_name, size_pt, bold=None, italic=None, color=None, force_black=True):
+    """Set font cho run. bold/italic=None → giữ nguyên giá trị hiện có.
+    force_black=True (mặc định, dùng cho NĐ 30 — luôn đen tuyền). Với
+    van_ban_dai (được phép color heading theo SKILL.md), gọi với
+    force_black=False để giữ nguyên màu run đã có nếu không truyền color."""
     run.font.name = font_name
     run.font.size = Pt(size_pt)
     
@@ -32,8 +35,10 @@ def set_run_font(run, font_name, size_pt, bold=None, italic=None, color=None):
                 
     if color:
         run.font.color.rgb = color
-    else:
+    elif force_black:
         run.font.color.rgb = RGBColor(0, 0, 0)
+    # else: van_ban_dai không truyền color → giữ nguyên màu run hiện có
+    # (vd: heading màu do Pandoc/reference.docx tạo), không ép đen.
         
     # Đảm bảo eastAsia/cs
     rf = rpr.find(qn('w:rFonts'))
@@ -86,8 +91,10 @@ def format_typography(docx_path, format_spec):
                 # NĐ 30 body text: force font, size, đen, GIỮ NGUYÊN trạng thái bold/italic
                 set_run_font(run, body_font, body_size)
             else:
-                # Văn bản dài: chỉ ép lại font và color đen nếu cần
-                set_run_font(run, body_font, body_size)
+                # Văn bản dài (van_ban_dai): chỉ ép lại font/size, GIỮ NGUYÊN
+                # màu run hiện có — SKILL.md cho phép color heading ở đây,
+                # không ép đen như NĐ 30.
+                set_run_font(run, body_font, body_size, force_black=False)
 
     # 3. Xử lý runs trong Table cells
     if doc_type == "hanh_chinh_nd30":

@@ -105,4 +105,5 @@ if __name__ == '__main__':
         print("Usage: python export_docx.py <processing_dir>")
         sys.exit(1)
         
-    export_docx(sys.argv[1])
+    success = export_docx(sys.argv[1])
+    sys.exit(0 if success else 1)
