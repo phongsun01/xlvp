@@ -110,6 +110,7 @@ def main():
     parser.add_argument("--sheet", default=None, help="Tên sheet (mặc định: sheet đầu tiên)")
     parser.add_argument("--range", default=None, help="Vùng xử lý, ví dụ: A1:F200")
     parser.add_argument("--output", default=None, help="File output (mặc định: ghi đè file gốc)")
+    parser.add_argument("--yes", action="store_true", help="Bỏ qua yêu cầu xác nhận (dùng cho bot)")
     args = parser.parse_args()
 
     if not os.path.exists(args.input):
@@ -188,11 +189,11 @@ def main():
         return
 
     generate_report(issues_summary)
-    confirm = input().strip().lower()
-
-    if confirm != "y":
-        print("[HỦYCHÚ] Không có thay đổi nào được thực hiện.")
-        return
+    if not args.yes:
+        confirm = input().strip().lower()
+        if confirm != "y":
+            print("[HỦYCHÚ] Không có thay đổi nào được thực hiện.")
+            return
 
     print("\n[INFO] Đang áp dụng sửa chữa...")
     # Lưu file output

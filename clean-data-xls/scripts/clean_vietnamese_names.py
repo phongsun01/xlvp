@@ -49,6 +49,7 @@ def main():
     parser.add_argument("--sheet", default=None, help="Tên sheet (mặc định: sheet đầu tiên)")
     parser.add_argument("--output", default=None, help="File output")
     parser.add_argument("--preview", action="store_true", help="Xem trước không ghi file")
+    parser.add_argument("--yes", action="store_true", help="Bỏ qua xác nhận (dùng cho bot)")
     args = parser.parse_args()
 
     if not os.path.exists(args.input):
@@ -86,10 +87,11 @@ def main():
         print("[PREVIEW MODE] Không có thay đổi nào được ghi.")
         return
 
-    confirm = input("\nÁp dụng tất cả thay đổi? (y/n): ").strip().lower()
-    if confirm != "y":
-        print("[HỦY] Không có thay đổi nào được thực hiện.")
-        return
+    if not args.yes:
+        confirm = input("\nÁp dụng tất cả thay đổi? (y/n): ").strip().lower()
+        if confirm != "y":
+            print("[HỦY] Không có thay đổi nào được thực hiện.")
+            return
 
     for row_num, original, cleaned, cell in changes:
         cell.value = cleaned
