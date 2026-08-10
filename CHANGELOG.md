@@ -4,6 +4,12 @@ Toàn bộ lịch sử nâng cấp, sửa lỗi và cải tiến của dự án.
 
 ---
 
+## [2.1.0] - 2026-08-10
+
+### 📌 Nâng cấp & Tính năng Mới (Features)
+* **Tích hợp Sub-skill `clean-data-xls`**: Bổ sung bộ công cụ làm sạch và chuẩn hóa dữ liệu bảng tính Excel. Hỗ trợ tự động phát hiện và sửa 9 loại lỗi phổ biến (khoảng trắng thừa, số dạng text, lỗi định dạng ngày tiếng Việt...).
+* Đăng ký slash command mới `/cc donxls <đường_dẫn>` trong lõi Agent giúp gọi nhanh bộ công cụ chuẩn hóa Excel thông qua dynamic skill routing.
+
 ## [2.0.0] - 2026-07-23
 
 ### 📌 Nâng cấp & Đồng bộ Kiến trúc
