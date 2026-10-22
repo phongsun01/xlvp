@@ -2,7 +2,17 @@
 
 Toàn bộ lịch sử nâng cấp, sửa lỗi và cải tiến của dự án.
 
----
+## [2.2.0] - 2026-10-22
+
+### 📌 Cải tiến Tài liệu & Đồng bộ Hệ sinh thái
+* **Viết lại toàn diện README.md**: Trình bày chi tiết kiến trúc dự án, hướng dẫn tích hợp Dual-Track (Chuẩn NĐ 30 & Chuẩn Thẩm mỹ Doanh nghiệp), tài liệu hóa 5 phân hệ cốt lõi (`xlvp`, `boc-tach-pdf`, `nd30-document-drafter`, `nd30-sualoi`, `clean-data-xls`), cẩm nang OfficeCLI và hướng dẫn tích hợp AI Agent.
+* **Đồng bộ hóa phiên bản thư viện Python**: Cập nhật `pyproject.toml` lên phiên bản `2.2.0`.
+
+## [2.1.1] - 2026-08-10
+
+### 🛠️ Sửa lỗi (Bug Fixes)
+* **Khắc phục lỗi chạy tự động không tương tác**: Bổ sung cờ `--non-interactive` (hoặc `-y`) cho các script trong `clean-data-xls` (`clean_xlsx.py`, `clean_vietnamese_names.py`) để tránh treo khi chạy nền qua Agent.
+* Chuẩn hóa tham số CLI đầu vào và dọn dẹp các tệp ảnh tạm.
 
 ## [2.1.0] - 2026-08-10
 
