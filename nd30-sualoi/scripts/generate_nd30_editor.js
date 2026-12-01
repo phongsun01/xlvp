@@ -17,8 +17,9 @@ async function createNd30EditorDocx(jsonPath, outputPath) {
     const isCongVan = !data.ten_loai_van_ban;
 
     const createTextRun = (text, options = {}) => {
+        const normalized = typeof text === 'string' ? text.normalize('NFC') : '';
         return new TextRun({
-            text: text,
+            text: normalized,
             font: "Times New Roman",
             size: options.size || 28,
             bold: options.bold || false,

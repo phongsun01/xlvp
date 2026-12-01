@@ -1,6 +1,6 @@
 ---
-name: xu-ly-van-phong-cli
-description: TẠO, SỬA, PHÂN TÍCH VÀ CHUYỂN ĐỔI FILE VĂN PHÒNG (WORD, EXCEL, POWERPOINT) BẰNG OFFICECLI - CÔNG CỤ CLI CHUYÊN DỤNG CHO AI AGENT. Thay thế pipeline Node.js/Python bằng single binary không cần cài Office. Hỗ trợ 2 luồng xuất bản - Chuẩn Hành chính NĐ 30 (đen trắng, nghiêm ngặt) và Chuẩn Thẩm mỹ Hiện đại (Brand Kit linh hoạt). Kích hoạt khi user đề cập 'officecli', 'soạn công văn', 'tạo file word', 'làm slide', 'tạo bảng tính'; yêu cầu 'tạo báo cáo', 'làm đề xuất', 'bóc tách format file này', 'bắt chước format file này', 'chuyển sang word', 'sửa file docx/xlsx/pptx'; nói 'gộp file', 'tách trang', 'format cho đẹp', 'chuyển file md này thành word/excel/slide'; trong tình huống user gửi file Word/Excel/Slide kèm yêu cầu chỉnh sửa, gửi file MD/text thô cần chuyển thành tài liệu chuyên nghiệp, hoặc cần tạo tài liệu từ đầu. KHÔNG dùng cho viết nội dung bài viết, lập trình phần mềm, xử lý PDF scan (dùng boc-tach-pdf), đăng bài mạng xã hội. Dùng cho MỌI nghiệp vụ tạo và xử lý file văn phòng bằng officecli - kể cả khi user chỉ gửi 1 file và nói 'xử lý giúp tôi'.
+name: xlvp
+description: TẠO, SỬA, PHÂN TÍCH VÀ CHUYỂN ĐỔI FILE VĂN PHÒNG (WORD, EXCEL, POWERPOINT) BẰNG OFFICECLI - CÔNG CỤ CLI CHUYÊN DỤNG CHO AI AGENT. Thay thế pipeline Node.js/Python bằng single binary không cần cài Office. Hỗ trợ 2 luồng xuất bản - Chuẩn Hành chính NĐ 30 (đen trắng, nghiêm ngặt) và Chuẩn Thẩm mỹ Hiện đại (Brand Kit linh hoạt), đồng thời điều phối các sub-skill chuyên biệt trong bộ xlvp (boc-tach-pdf, nd30-sualoi, nd30-document-drafter, clean-data-xls). Kích hoạt khi user đề cập '/xlvp', 'officecli', 'soạn công văn', 'tạo file word', 'làm slide', 'tạo bảng tính'; yêu cầu 'tạo báo cáo', 'làm đề xuất', 'bóc tách format file này', 'bắt chước format file này', 'chuyển sang word', 'sửa file docx/xlsx/pptx'; nói 'gộp file', 'tách trang', 'format cho đẹp', 'chuyển file md này thành word/excel/slide'; trong tình huống user gửi file Word/Excel/Slide/PDF kèm yêu cầu chỉnh sửa, trích xuất, gửi file MD/text thô cần chuyển thành tài liệu chuyên nghiệp, hoặc cần tạo tài liệu từ đầu. KHÔNG dùng cho viết nội dung bài viết, lập trình phần mềm, đăng bài mạng xã hội. Khi gặp PDF scan hoặc PDF cần bóc tách nội dung, điều phối sang sub-skill `boc-tach-pdf` tích hợp sẵn. Dùng cho MỌI nghiệp vụ tạo và xử lý file văn phòng - kể cả khi user chỉ gửi 1 file và nói 'xử lý giúp tôi'.
 ---
 
 # Xử lý Văn phòng - OfficeCLI Edition
@@ -88,7 +88,9 @@ officecli close <file>
 
 ## 2. Đường ray Đôi (Dual-Track) & Agent Workflow
 
-**TỐI QUAN TRỌNG:** Agent KHÔNG ĐƯỢC tự ý đoán luồng định dạng. Trước khi tạo file, bắt buộc hỏi người dùng chọn 1 trong 3 tùy chọn:
+**Quy tắc chọn luồng mặc định:**
+- **Văn bản hành chính đã rõ loại** (Công văn, Quyết định, Tờ trình, Thông báo, Báo cáo hành chính, Biên bản...): **Mặc định chạy luôn Track 1 (NĐ 30)**, KHÔNG hỏi lại người dùng chọn `[1]/[2]/[3]`.
+- **Tạo tài liệu mới từ đầu** (slide, đề xuất kinh doanh, báo cáo doanh nghiệp...) hoặc khi **chưa rõ người dùng muốn phong cách nào**: Hỏi người dùng chọn 1 trong 3 tùy chọn bên dưới trước khi tạo file.
 
 | Lựa chọn | Luồng Thực thi | Ứng dụng | Kỹ thuật OfficeCLI |
 |:---:|---|---|---|
@@ -175,16 +177,19 @@ officecli close report.docx           # Flush + giải phóng
 
 ## 5. Nguyên tắc Tuân thủ Tuyệt đối
 
-1. **HỎI TRƯỚC KHI VẼ:** Luôn dùng Bảng 3 Lựa chọn hỏi User trước khi tạo file.
-2. **TRACK 1 CẤM MÀU SẮC:** User chọn [1] → nghiêm cấm theme colors, callout, font nghệ thuật. Tuân thủ tuyệt đối NĐ 30. Không trộn format NĐ 30 với format doanh nghiệp.
+1. **CHỌN LUỒNG THÔNG MINH:** Văn bản hành chính (Công văn, Quyết định, Tờ trình...) mặc định chạy Track 1 (NĐ 30), không hỏi thừa. Chỉ dùng Bảng 3 Lựa chọn khi tạo tài liệu mới từ đầu hoặc chưa rõ phong cách.
+2. **TRACK 1 CẤM MÀU SẮC:** Track 1 → nghiêm cấm theme colors, callout, font nghệ thuật. Tuân thủ tuyệt đối NĐ 30. Không trộn format NĐ 30 với format doanh nghiệp.
 3. **TRACK 2 PHẢI DÙNG OFFICECLI:** User chọn [2] → dùng `officecli` cho mọi thao tác. Load sub-skill phù hợp từ `references/skills/`.
 4. **HELP TRƯỚC KHI ĐOÁN:** Khi không chắc property name hay value format → chạy `officecli help <format> <element>` thay vì đoán. Một lệnh help tốt hơn 3 lần retry.
 5. **SƠ ĐỒ PHẢI SỐNG:** Cấm copy chart/diagram cũ bằng ảnh. Bóc Data (`dump`) rồi tái tạo bằng `add --type chart/diagram`.
 6. **EXCEL PHẢI SỐNG:** Mọi ô tính toán dùng Live Formula, không hardcode kết quả.
 7. **QA TRƯỚC KHI GIAO:** Chạy `validate` + `view issues` ít nhất 1 vòng. Dùng `view html` hoặc `watch` để kiểm tra visual.
-8. **CONTENT-ONLY PHẢI QUA PHÂN TÍCH:** User chỉ đưa MD/text → bắt buộc phân tích content (chia section, map sang element type) trước khi generate. Cấm nhồi 100% văn xuôi vào Excel/Slide.
-9. **DOCX PHẢI THEO KHUNG MẶC ĐỊNH:** Body justify + first-line indent 1.25cm + spacing 3pt/3pt + line atLeast 1.3 lần cỡ chữ; bullet dấu gạch `-`, không dùng `•`. Bảng full khổ nội dung. Brand Kit (Track 2) chỉ đắp lớp màu lên khung, không thay đổi thông số khung.
-10. **KHỬ DẤU VẾT AI TRONG DẤU CÂU:** Cấm em dash `—` (thay ` - ` hoặc từ nối), cấm dấu hai chấm trong tiêu đề, cấm Oxford comma `, và`. Sau generate phải kiểm tra bằng `officecli set <file> / --find "—"` (phải 0 kết quả).
+8. **RÀ NĐ 30 TRƯỚC KHI GỬI WORD (Quy tắc 30/11):** Trước khi giao file Word hành chính, luôn rà lại: khổ A4, lề chuẩn (Trái 30mm, Phải 15-20mm, Trên/Dưới 20mm — **giữ nguyên lề riêng của từng section** như trang ngang/phụ lục), phông Times New Roman, quốc hiệu/tiêu ngữ, nơi nhận, khối chữ ký.
+9. **KHÔNG COPY CHỮ KÝ / CON DẤU TỪ PDF ĐÃ KÝ:** Tuyệt đối không cắt/dán ảnh chữ ký tay, con dấu đỏ, hoặc chữ ký số từ PDF đã ký sang file Word.
+10. **CHUẨN HÓA UNICODE NFC & KIỂM TRA PHÉP TÍNH BẢNG:** Chuẩn hóa toàn bộ văn bản tiếng Việt sang Unicode dựng sẵn (`NFC`, tránh lỗi tách dấu tổ hợp) và rà soát lại mọi phép tính trong bảng (tổng cộng, tỷ lệ %, thành tiền) trước khi xuất bản.
+11. **CONTENT-ONLY PHẢI QUA PHÂN TÍCH:** User chỉ đưa MD/text → bắt buộc phân tích content (chia section, map sang element type) trước khi generate. Cấm nhồi 100% văn xuôi vào Excel/Slide.
+12. **DOCX PHẢI THEO KHUNG MẶC ĐỊNH:** Body justify + first-line indent 1.25cm + spacing 3pt/3pt + line atLeast 1.3 lần cỡ chữ; bullet dấu gạch `-`, không dùng `•`. Bảng full khổ nội dung. Brand Kit (Track 2) chỉ đắp lớp màu lên khung, không thay đổi thông số khung.
+13. **KHỬ DẤU VẾT AI TRONG DẤU CÂU:** Cấm em dash `—` (thay ` - ` hoặc từ nối), cấm dấu hai chấm trong tiêu đề, cấm Oxford comma `, và`. Sau generate phải kiểm tra bằng `officecli set <file> / --find "—"` (phải 0 kết quả).
 
 ---
 

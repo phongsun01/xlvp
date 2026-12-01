@@ -38,7 +38,28 @@ def detect_native_dpi(doc, max_pages_to_scan=3):
     return detected_dpi
 
 
-def setup_and_render(pdf_path, forced_dpi=None):
+def _parse_pages(pages_str, total_pages):
+    """Parse chuỗi trang dạng '3,7,12' hoặc '1-5,8' thành list số trang 1-based."""
+    if not pages_str:
+        return list(range(1, total_pages + 1))
+    selected = set()
+    for part in str(pages_str).split(","):
+        part = part.strip()
+        if not part:
+            continue
+        if "-" in part:
+            a, b = part.split("-", 1)
+            start = max(1, int(a.strip()))
+            end = min(total_pages, int(b.strip()))
+            selected.update(range(start, end + 1))
+        else:
+            p = int(part)
+            if 1 <= p <= total_pages:
+                selected.add(p)
+    return sorted(selected)
+
+
+def setup_and_render(pdf_path, forced_dpi=None, pages_str=None):
     pdf_path = Path(pdf_path).resolve()
     if not pdf_path.exists():
         print(f"[FAIL] Không tìm thấy file: {pdf_path}")
@@ -90,23 +111,26 @@ def setup_and_render(pdf_path, forced_dpi=None):
         print(f"[INFO] Kích thước trang: {page_size.width:.0f} x {page_size.height:.0f} pt")
     print(f"[INFO] DPI render: {render_dpi} ({dpi_source})")
 
-    # Render từng trang
+    # Render từng trang (hoặc chỉ các trang được chỉ định)
+    target_pages = _parse_pages(pages_str, total_pages)
+    if pages_str:
+        print(f"[INFO] Chỉ render {len(target_pages)} trang: {target_pages}")
     zoom = render_dpi / 72
     matrix = fitz.Matrix(zoom, zoom)
     batch_size = 50  # Memory protection: shrink cache mỗi batch
 
     image_paths = []
-    for i in range(total_pages):
-        page = doc.load_page(i)
+    for idx, page_num in enumerate(target_pages):
+        page = doc.load_page(page_num - 1)
         pix = page.get_pixmap(matrix=matrix, alpha=False)
-        output_file = input_dir / f"page_{i+1:03d}.png"
+        output_file = input_dir / f"page_{page_num:03d}.png"
         pix.save(str(output_file))
         image_paths.append(str(output_file))
 
         # Memory protection: shrink cache mỗi batch
-        if (i + 1) % batch_size == 0:
+        if (idx + 1) % batch_size == 0:
             fitz.TOOLS.store_shrink(100)
-            print(f"  ... đã render {i+1}/{total_pages} trang")
+            print(f"  ... đã render {idx+1}/{len(target_pages)} trang")
 
     doc.close()
     fitz.TOOLS.store_shrink(100)  # Clean up cuối
@@ -123,9 +147,11 @@ def main():
     parser.add_argument("pdf_path", help="Đường dẫn file PDF")
     parser.add_argument("--dpi", type=int, default=None,
                         help="Override DPI (mặc định: tự phát hiện, cap 600)")
+    parser.add_argument("--pages", default=None,
+                        help="Chỉ render các trang chỉ định (vd: 3,7,12 hoặc 1-5)")
     args = parser.parse_args()
 
-    result = setup_and_render(args.pdf_path, forced_dpi=args.dpi)
+    result = setup_and_render(args.pdf_path, forced_dpi=args.dpi, pages_str=args.pages)
     if result is None:
         sys.exit(1)
 

@@ -15,17 +15,44 @@ description: >
   'chuyển cái này ra word giúm tôi'.
 ---
 
-# Quy trình Số hóa PDF Scan Toàn diện (v3)
+# Quy trình Bóc Tách & Số hóa PDF Phân Tầng (v4)
 
 ## Khi nào kích hoạt
 
-Skill này được dùng khi user có file PDF (đặc biệt PDF scan dài) và cần:
-- Trích xuất nội dung thành Markdown
+Skill này được dùng khi user có file PDF và cần:
+- Trích xuất nội dung thành Markdown (nhanh hoặc chuẩn bố cục)
 - Chuyển đổi thành DOCX giữ nguyên format gốc
-- Bóc tách dữ liệu bảng biểu
-- Số hóa tài liệu scan
+- Bóc tách dữ liệu bảng biểu (Markdown / Excel)
+- Số hóa tài liệu scan dài
 
-Pipeline xử lý 5 module, chia thành Module Lõi (tự động) và Module Tùy chọn (hỏi user).
+## 3 Chế độ xử lý (Tiered Pipeline)
+
+| Chế độ | Cách xử lý | Dùng khi |
+|---|---|---|
+| `fast` | PyMuPDF bóc text layer trực tiếp → làm sạch Markdown | PDF có text layer, cần tốc độ cao |
+| `smart` | Thử `fast`, tự đánh giá chất lượng từng trang; chỉ OCR trang lỗi (mặc định) | Mặc định cho mọi PDF hỗn hợp/không rõ nguồn |
+| `faithful` | Render ảnh HD → tiền xử lý → Vision OCR từng trang → dựng DOCX | PDF scan 100% hoặc cần giữ bố cục tối đa |
+
+### CLI Thống nhất (`extract.py`)
+
+```bash
+# Nhanh nhất (bỏ qua render ảnh & Vision OCR)
+python <skill_dir>/scripts/extract.py input.pdf -o output.md --mode fast
+
+# Tự động chọn fast / OCR theo chất lượng từng trang (mặc định)
+python <skill_dir>/scripts/extract.py input.pdf -o output.md --mode smart
+
+# Giữ bố cục cao nhất (chuẩn bị ảnh cho Vision OCR)
+python <skill_dir>/scripts/extract.py input.pdf -o output.md --mode faithful
+
+# Chỉ xử lý các trang cụ thể
+python <skill_dir>/scripts/extract.py input.pdf -o output.md --mode faithful --pages 3,7,12
+
+# Xuất trực tiếp sang DOCX hoặc XLSX, giữ số trang đơn độc
+python <skill_dir>/scripts/extract.py input.pdf -o output.docx --mode smart --keep-page-numbers
+```
+
+> **Lưu ý cho AI Agent:** Với PDF có text layer tốt, `smart` / `fast` chạy xong trong vài giây mà **không cần** render ảnh hay gọi Vision OCR. Chỉ chuyển sang `faithful` (Module Lõi bên dưới) khi PDF là scan hoặc người dùng yêu cầu độ trung thực bố cục cao nhất.
 
 ---
 
@@ -38,6 +65,11 @@ python <skill_dir>/scripts/check_deps.py
 
 - Nếu thiếu core → chạy `pip install PyMuPDF Pillow python-docx pypandoc-binary`
 - Nếu thiếu optional → cảnh báo nhẹ, không chặn pipeline
+
+**Phương án thay thế khi thiếu thư viện (không tự chạy để rồi lỗi):**
+- **Thiếu `PyMuPDF` (`fitz`):** Với PDF chữ (in từ Word ra), `fast_extract.py` tự fallback sang CLI `pdftotext` (Poppler). Nếu cần render ảnh cho PDF scan khi thiếu `PyMuPDF`, dùng `pdftoppm -png -r 300 input.pdf page` hoặc `pypdfium2`.
+- **Thiếu `pypandoc-binary`:** `00_pandoc.py` tự fallback sang dựng DOCX cơ bản bằng `python-docx`.
+- **Tuyệt đối không** copy chữ ký tay, con dấu đỏ hoặc chữ ký số từ PDF đã ký sang file Word đầu ra.
 
 ---
 

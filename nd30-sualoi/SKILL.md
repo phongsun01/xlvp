@@ -33,6 +33,12 @@ Trước khi soạn dữ liệu, tự động nhận diện loại văn bản t�
 
 ## 4. Quy trình Thực hiện
 
+> **QUY TẮC CỨNG — BẢO TOÀN BẢNG BIỂU, PHỤ LỤC & NHIỀU SECTION:**
+> Script `generate_nd30_editor.js` chỉ dựng lại văn bản từ JSON (không giữ bảng dữ liệu, phụ lục, hay cấu trúc nhiều section/trang ngang).
+> - **Nếu văn bản gốc CÓ bảng dữ liệu (ngoài bảng header/chữ ký NĐ 30), có phụ lục, hoặc có từ 2 section trở lên:** **TUYỆT ĐỐI KHÔNG** dùng `generate_nd30_editor.js`. Hãy copy file `.docx` gốc và **sửa trực tiếp trên bản copy bằng `python-docx`** (hoặc `officecli`), giữ nguyên toàn bộ cấu trúc bảng/phụ lục/lề từng section, chỉ tô đỏ (`FF0000`) đúng các từ/cụm từ đã sửa và chuẩn hóa Unicode NFC.
+> - Chỉ dùng `generate_nd30_editor.js` cho văn bản thuần (Công văn, Quyết định, Tờ trình...) chỉ gồm text + header/chữ ký NĐ 30.
+> - **Kiểm tra bắt buộc trước khi giao:** Chuẩn hóa Unicode NFC toàn bộ text, không copy chữ ký tay/con dấu/chữ ký số từ PDF đã ký sang Word, giữ nguyên lề riêng từng section, rà lại phép tính trong bảng (tổng cộng, tỷ lệ %, thành tiền) và rà checklist NĐ 30 (khổ A4, lề, phông Times New Roman, quốc hiệu, nơi nhận, chữ ký).
+
 ### Bước 1: Tiếp nhận và Trích xuất
 - Yêu cầu User cung cấp đường dẫn file Word (.docx).
 - Chạy script trích xuất:

@@ -15,6 +15,7 @@ CORE_DEPS = [
 OPTIONAL_DEPS = [
     ("cv2", "opencv-python", "Preprocessing Tầng 2: deskew, denoise (optional)"),
     ("openpyxl", "openpyxl", "Xuất dữ liệu bảng biểu ra Excel (optional)"),
+    ("pymupdf4llm", "pymupdf4llm", "Fast extraction nâng cao (optional, đã có PyMuPDF mặc định)"),
 ]
 
 
