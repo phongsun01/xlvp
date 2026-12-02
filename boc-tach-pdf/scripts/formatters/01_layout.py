@@ -91,17 +91,23 @@ def apply_landscape_sections(docx_path, format_spec):
         for old in pPr.findall(qn('w:sectPr')):
             pPr.remove(old)
         
+        margins_pt = format_spec.get("margins_pt", {})
+        top_tw = int(round(margins_pt.get("top", 56.7) * 20))
+        bottom_tw = int(round(margins_pt.get("bottom", 56.7) * 20))
+        left_tw = int(round(margins_pt.get("left", 85.05) * 20))
+        right_tw = int(round(margins_pt.get("right", 56.7) * 20))
+
         if is_landscape:
             sectPr = parse_xml(f'''<w:sectPr {nsdecls("w")}>
                 <w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>
-                <w:pgMar w:top="1134" w:right="1701" w:bottom="1134" 
-                         w:left="1134" w:header="454" w:footer="454"/>
+                <w:pgMar w:top="{top_tw}" w:right="{left_tw}" w:bottom="{bottom_tw}" 
+                         w:left="{right_tw}" w:header="454" w:footer="454"/>
             </w:sectPr>''')
         else:
             sectPr = parse_xml(f'''<w:sectPr {nsdecls("w")}>
                 <w:pgSz w:w="11906" w:h="16838"/>
-                <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" 
-                         w:left="1701" w:header="454" w:footer="454"/>
+                <w:pgMar w:top="{top_tw}" w:right="{right_tw}" w:bottom="{bottom_tw}" 
+                         w:left="{left_tw}" w:header="454" w:footer="454"/>
             </w:sectPr>''')
         pPr.append(sectPr)
         print(f"[OK] Section break {'landscape' if is_landscape else 'portrait'} KẾT THÚC trước trang {marker_page}")

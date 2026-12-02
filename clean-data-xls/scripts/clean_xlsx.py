@@ -1,6 +1,6 @@
 """
 clean_xlsx.py - Script làm sạch dữ liệu file Excel (.xlsx) độc lập
-Skill: clean-data-xls | Workspace: d:/1_MINH DO
+Skill: clean-data-xls
 
 Cách dùng:
     python clean_xlsx.py --input path/to/file.xlsx --sheet "Sheet1" --range "A1:F200"

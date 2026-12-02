@@ -1,25 +1,35 @@
-import os
-import sys
 import json
+import os
+import shutil
+import sys
 from pathlib import Path
 
+
 def resolve_binary_path():
-    """
-    Resolve the correct OfficeCLI binary path depending on the operating system.
-    - Inside Linux container: always use /usr/local/bin/officecli
-    - On Windows Host: use resources/bin/officecli.exe relative to package root
-    """
-    if sys.platform.startswith("win"):
-        base_dir = Path(__file__).resolve().parent.parent
-        windows_bin = base_dir / "resources" / "bin" / "officecli.exe"
-        if windows_bin.exists():
-            return str(windows_bin)
-        return "officecli.exe"
-    else:
-        linux_bin = Path("/usr/local/bin/officecli")
-        if linux_bin.exists():
-            return str(linux_bin)
-        return "officecli"
+    """Resolve the OfficeCLI binary path across Windows, macOS, and Linux."""
+    env_bin = os.environ.get("OFFICECLI_PATH")
+    if env_bin and Path(env_bin).exists():
+        return env_bin
+
+    base_dir = Path(__file__).resolve().parent.parent
+    is_win = sys.platform.startswith("win")
+    exe_name = "officecli.exe" if is_win else "officecli"
+
+    candidates = []
+    if is_win:
+        candidates.append(base_dir / "resources" / "bin" / exe_name)
+    candidates.append(Path.home() / ".officecli" / "bin" / exe_name)
+    if not is_win:
+        candidates.append(Path("/usr/local/bin/officecli"))
+
+    for cand in candidates:
+        if cand.exists():
+            return str(cand)
+
+    found = shutil.which("officecli")
+    if found:
+        return found
+    return exe_name
 
 def load_nd30_spec():
     """

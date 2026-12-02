@@ -1,6 +1,6 @@
 """
 clean_vietnamese_names.py - Chuẩn hóa tên người Việt Nam trong cột Excel
-Skill: clean-data-xls | Workspace: d:/1_MINH DO
+Skill: clean-data-xls
 
 Lưu ý: Không dùng =PROPER() của Excel cho tên tiếng Việt vì
 Excel không hiểu dấu thanh điệu và sẽ sai cách viết hoa.
