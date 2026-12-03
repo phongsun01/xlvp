@@ -27,7 +27,8 @@ Dự án có thể chạy độc lập qua dòng lệnh (CLI/Script), dùng như
 
 ```text
 xlvp/
-├── SKILL.md                          # Skill chính (/xlvp) điều phối OfficeCLI & các sub-skill
+├── SKILL.md                          # Skill chính (/xlvp) điều phối OfficeCLI, Python/LibreOffice & các sub-skill
+├── skill.yaml                        # Metadata đăng ký skill cho Linux / Muse
 ├── README.md                         # Tài liệu tổng quan dự án
 ├── CHANGELOG.md                      # Lịch sử nâng cấp
 ├── NOTICE.txt                        # Thông tin bản quyền và giấy phép
@@ -36,11 +37,16 @@ xlvp/
 ├── xlvp/                             # Thư viện Python wrapper cho OfficeCLI
 │   ├── __init__.py
 │   ├── client.py                     # XLVPClient điều khiển OfficeCLI, chuyển MD -> NĐ30 DOCX
-│   └── utils.py                      # Hàm tiện ích tìm binary, nạp quy chuẩn NĐ 30
+│   └── utils.py                      # Tự động tìm binary OfficeCLI trên Windows / Linux / macOS
+│
+├── scripts/                          # Công cụ kiểm định & cài đặt đa nền tảng
+│   ├── vietnamese_office_linter.py   # Linter kiểm định DOCX chuẩn NĐ 30 / Corporate
+│   ├── qa_linux.py                   # QA đa nền tảng (linter + NFC/em-dash + LibreOffice PDF/PNG)
+│   └── install_linux.sh              # Script cài dependencies trên Linux (Debian/Ubuntu/Muse)
 │
 ├── resources/bin/                    # Binary OfficeCLI (Windows x64) & script kiểm tra/cập nhật
 ├── references/                       # Tài liệu lệnh OfficeCLI, JSON schemas & 10 sub-skills chuyên sâu
-├── standards/                        # Quy chuẩn NĐ 30 (nd30.md) & Brand Kits
+├── standards/                        # Quy chuẩn NĐ 30 (nd30.md), micro_typography_vn.md & Brand Kits
 ├── templates/                        # Mẫu văn bản hành chính
 ├── examples/                         # Ví dụ tài liệu mẫu
 ├── tests/                            # Unit tests cho XLVPClient & OOXML
@@ -144,9 +150,19 @@ python clean-data-xls/scripts/clean_vietnamese_names.py --input data.xlsx --colu
 
 ### Cài đặt & Chạy Tests
 
+**Trên Windows:**
 ```bash
-pip install PyMuPDF Pillow python-docx pypandoc-binary openpyxl
+pip install PyMuPDF Pillow python-docx pypandoc-binary openpyxl python-pptx
 python -m unittest discover -s tests -v
+```
+
+**Trên Linux (Ubuntu / Debian / Muse):**
+```bash
+# Cài nhanh dependencies Python và kiểm tra LibreOffice / Poppler / Node.js
+bash scripts/install_linux.sh
+
+# Chạy QA không cần OfficeCLI (linter NĐ 30 + NFC/em-dash + render LibreOffice PDF/PNG)
+python3 scripts/qa_linux.py output.docx --mode nd30 --render
 ```
 
 ---

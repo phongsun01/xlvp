@@ -11,18 +11,20 @@ Skill xử lý toàn diện file văn phòng (DOCX, XLSX, PPTX) bằng **OfficeC
 
 ---
 
-## 0. Cài đặt OfficeCLI (chạy một lần)
+## 0. Cài đặt & Chế độ Đa nền tảng (Windows / Linux)
 
-### Lựa chọn A: Cài đặt trực tuyến (Khuyến nghị)
+### Lựa chọn A: OfficeCLI (Windows / Linux / macOS)
 ```powershell
 # Windows (PowerShell)
 irm https://d.officecli.ai/install.ps1 | iex
 ```
+```bash
+# Linux / macOS
+curl -fsSL https://d.officecli.ai/install.sh | sh
+```
 
-### Lựa chọn B: Cài đặt ngoại tuyến (Fallback - Đã tích hợp sẵn trong Skill)
-Trong trường hợp mạng bị lỗi hoặc không tải được binary từ GitHub:
+### Lựa chọn B: Ngoại tuyến trên Windows (Đã tích hợp sẵn trong Skill)
 ```powershell
-# Chạy script PowerShell sau để copy binary từ thư mục tài nguyên của Skill vào system path:
 $dest = "$env:USERPROFILE\.officecli\bin"
 New-Item -ItemType Directory -Path $dest -Force | Out-Null
 Copy-Item -Path ".\resources\bin\officecli.exe" -Destination "$dest\officecli.exe" -Force
@@ -30,7 +32,14 @@ Copy-Item -Path ".\resources\bin\officecli.exe" -Destination "$dest\officecli.ex
 $env:Path = "$dest;$env:Path"
 ```
 
-Xác nhận: `officecli --version`. Nếu chưa nhận, mở terminal mới hoặc chỉ định đường dẫn trực tiếp: `& "$env:USERPROFILE\.officecli\bin\officecli.exe" --version`.
+Xác nhận: `officecli --version`. (Có thể chỉ định đường dẫn qua biến môi trường `OFFICECLI_PATH`).
+
+### Lựa chọn C: Chế độ Linux / Không có OfficeCLI (Python + LibreOffice Fallback)
+Nếu chạy trên **Linux** (hoặc môi trường không có binary `officecli`):
+- **DOCX / XLSX / PPTX:** Dùng `python-docx`, `openpyxl`, `python-pptx`, tuân thủ `standards/nd30.md`, `standards/micro_typography_vn.md` và `templates/`.
+- **PDF:** Dùng `boc-tach-pdf/scripts/extract.py --mode fast|smart|faithful` (tự fallback sang `pdftotext`/`pdftoppm` nếu thiếu PyMuPDF).
+- **QA trên Linux:** Chạy `python scripts/qa_linux.py <file.docx> --mode nd30 --render` (tự động chạy `vietnamese_office_linter.py`, kiểm tra Unicode NFC / em dash `—`, và render PDF qua LibreOffice + ảnh PNG để xem bằng mắt).
+- **Nguyên tắc trung thực:** Luôn nói rõ đang dùng OfficeCLI hay phương án Python/LibreOffice, tuyệt đối không báo "đã chạy officecli" khi dùng fallback.
 
 ---
 
@@ -141,9 +150,9 @@ Agent **PHẢI** chọn đúng sub-skill dựa trên nghiệp vụ và đọc SK
 ### Tầng 3: Tiêu chuẩn & Templates
 
 Tài nguyên tiêu chuẩn và mẫu được tích hợp sẵn:
-- NĐ 30: Xem [standards/nd30.md](file:///d:/Antigravity/xlvp/standards/nd30.md)
-- Brand Kits: Xem thư mục [standards/brand_kits/](file:///d:/Antigravity/xlvp/standards/brand_kits/)
-- Templates hành chính: Xem thư mục [templates/](file:///d:/Antigravity/xlvp/templates/)
+- NĐ 30: Xem [standards/nd30.md](standards/nd30.md) và [standards/micro_typography_vn.md](standards/micro_typography_vn.md)
+- Brand Kits: Xem thư mục [standards/brand_kits/](standards/brand_kits/)
+- Templates hành chính: Xem thư mục [templates/](templates/)
 
 ### Tầng 4: Examples
 

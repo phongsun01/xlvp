@@ -119,13 +119,11 @@ Hệ thống cung cấp 2 mô hình phân cấp đề mục chuẩn hóa:
 Trước khi gửi file cho người dùng, **BẮT BUỘC** chạy kiểm tra:
 1. **Đối với Word (.docx):**
    ```bash
-   python scripts/auditor/vietnamese_office_linter.py <file.docx> --mode nd30
+   python scripts/vietnamese_office_linter.py <file.docx> --mode nd30
+   # Hoặc chạy QA tổng hợp (linter + NFC/em-dash + render PDF/PNG qua LibreOffice):
+   python scripts/qa_linux.py <file.docx> --mode nd30 --render
    ```
    - Exit code 0: Đạt chuẩn.
    - Exit code 1: Có lỗi BLOCKER (Title Case, lề in, table overflow) $\rightarrow$ Sửa ngay lập tức.
 2. **Đối với Excel (.xlsx):**
-   ```bash
-   python scripts/auditor/recalc.py <file.xlsx>
-   ```
-   - Exit code 0: Không có lỗi công thức.
-   - Exit code 1: Có lỗi `#REF!`, `#VALUE!`, `#NAME?` $\rightarrow$ Sửa ngay công thức.
+   - Kiểm tra công thức bằng `openpyxl` (hoặc `python scripts/qa_linux.py <file.xlsx>`) để phát hiện `#REF!`, `#VALUE!`, `#NAME?`, `#DIV/0!`, hoặc dùng `officecli validate <file.xlsx>` nếu có OfficeCLI.

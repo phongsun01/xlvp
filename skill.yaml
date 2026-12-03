@@ -1,0 +1,5 @@
+name: "xlvp"
+title: "Xử lý văn phòng"
+description: "Tạo, sửa, phân tích và chuyển đổi file văn phòng Word, Excel, PowerPoint trên Windows và Linux theo 2 luồng: chuẩn hành chính NĐ 30 và chuẩn thẩm mỹ doanh nghiệp; gồm bóc tách PDF phân tầng fast/smart/faithful, soạn thảo NĐ 30, soát lỗi, linter văn phòng tiếng Việt và làm sạch Excel."
+category: "Work and knowledge"
+include_in_prompt: true
