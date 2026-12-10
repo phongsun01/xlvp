@@ -1,0 +1,168 @@
+﻿{
+  "$schema": "../_schema.json",
+  "format": "docx",
+  "element": "endnote",
+  "parent": "paragraph|body",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/endnote[N]"
+    ]
+  },
+  "note": "Endnotes live in EndnotesPart. Semantics mirror footnote.json. Parent must be a paragraph path (/body/p[N]); use --index N to control position within the paragraph. Run-level parent (/body/p[N]/r[M]) is not accepted -- the endnote reference is inserted as a new run.",
+  "properties": {
+    "text": {
+      "type": "string",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop text=\u0022End-of-doc reference\u0022"
+      ],
+      "readback": "concatenated text",
+      "enforcement": "report"
+    },
+    "direction": {
+      "type": "enum",
+      "values": [
+        "rtl",
+        "ltr"
+      ],
+      "aliases": [
+        "dir",
+        "bidi"
+      ],
+      "description": "Reading direction. \u0027rtl\u0027 writes \u003Cw:bidi/\u003E on the endnote content paragraph and cascades \u003Cw:rtl/\u003E to the paragraph mark.",
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop direction=rtl"
+      ],
+      "enforcement": "report"
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right",
+        "justify",
+        "both",
+        "distribute"
+      ],
+      "description": "Horizontal alignment applied to the endnote content paragraph (\u003Cw:jc/\u003E).",
+      "aliases": [
+        "alignment"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop align=right"
+      ],
+      "enforcement": "report"
+    },
+    "font.cs": {
+      "type": "string",
+      "description": "Complex-script font (rFonts/cs).",
+      "aliases": [
+        "font.complexscript",
+        "font.complex"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop font.cs=\u0022Arabic Typesetting\u0022"
+      ],
+      "enforcement": "report"
+    },
+    "font.ea": {
+      "type": "string",
+      "description": "East-Asian font slot (rFonts/eastAsia) \u2014 Chinese / Japanese / Korean typefaces.",
+      "aliases": [
+        "font.eastasia",
+        "font.eastasian"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop font.ea=\u0022\u30E1\u30A4\u30EA\u30AA\u0022"
+      ],
+      "enforcement": "report"
+    },
+    "font.latin": {
+      "type": "string",
+      "description": "Latin font slots (rFonts/ascii \u002B hAnsi) \u2014 ASCII / Western text.",
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop font.latin=Calibri"
+      ],
+      "enforcement": "report"
+    },
+    "bold.cs": {
+      "type": "bool",
+      "description": "complex-script bold for the endnote\u0027s runs (\u003Cw:bCs/\u003E). Required for Arabic / Hebrew bold rendering.",
+      "aliases": [
+        "font.bold.cs",
+        "boldcs"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop bold.cs=true"
+      ],
+      "enforcement": "report"
+    },
+    "italic.cs": {
+      "type": "bool",
+      "description": "complex-script italic (\u003Cw:iCs/\u003E) for the endnote\u0027s runs.",
+      "aliases": [
+        "font.italic.cs",
+        "italiccs"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop italic.cs=true"
+      ],
+      "enforcement": "report"
+    },
+    "size.cs": {
+      "type": "font-size",
+      "description": "complex-script font size (\u003Cw:szCs/\u003E) for the endnote\u0027s runs.",
+      "aliases": [
+        "font.size.cs",
+        "sizecs"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop size.cs=14pt"
+      ],
+      "enforcement": "report"
+    },
+    "id": {
+      "type": "number",
+      "description": "OOXML endnote id; source of @endnoteId in stable path /endnote[@endnoteId=N].",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "integer",
+      "enforcement": "report"
+    }
+  }
+}

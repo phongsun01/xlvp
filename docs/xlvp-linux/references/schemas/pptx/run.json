@@ -1,0 +1,355 @@
+﻿{
+  "$schema": "../_schema.json",
+  "element": "run",
+  "properties": {
+    "font": {
+      "type": "string",
+      "description": "bare font family \u2014 write-only convenience that sets the latin/ea/cs script slots to the same value. Get normalizes the readback to per-script canonical keys (font.latin / font.ea / font.cs) so a get\u2192set round-trip preserves divergent slot values.",
+      "aliases": [
+        "fontname",
+        "fontFamily",
+        "font.name"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop font=Calibri",
+        "--prop font=\u0022Arial\u0022",
+        "--prop font=\u0022Times New Roman\u0022"
+      ],
+      "readback": "see font.latin / font.ea / font.cs",
+      "enforcement": "strict"
+    },
+    "baseline": {
+      "type": "string",
+      "description": "vertical alignment in % of font height. Accepts \u0027super\u0027 (\u2261 \u002B30), \u0027sub\u0027 (\u2261 -25), \u0027none\u0027/\u0027false\u0027/\u00270\u0027, or a signed number. Get readback is the %-suffixed percentage.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop baseline=super",
+        "--prop baseline=sub",
+        "--prop baseline=-25"
+      ],
+      "readback": "signed percentage with % suffix (e.g. \u002230%\u0022, \u0022-25%\u0022, \u00220%\u0022)",
+      "enforcement": "strict"
+    },
+    "highlight": {
+      "type": "color",
+      "description": "text highlight color behind the glyphs (a:highlight). Unlike Word\u0027s fixed named-color list, accepts any color (hex, named, rgb(), scheme names like accent1). \u0027none\u0027/\u0027false\u0027 removes the highlight on set.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop highlight=FFFF00",
+        "--prop highlight=accent1",
+        "--prop highlight=none"
+      ],
+      "readback": "#RRGGBB hex (or scheme color name)",
+      "enforcement": "report"
+    },
+    "kern": {
+      "type": "int",
+      "description": "minimum font size (in hundredths of a point) at which character kerning is applied. ECMA-376 \u00A721.1.2.3.9 a:rPr/@kern. 0 disables; 1 enables for all sizes; e.g. 1200 = kern from 12pt up.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop kern=0",
+        "--prop kern=1200"
+      ],
+      "readback": "raw OOXML integer (hundredths of a point)",
+      "enforcement": "strict"
+    },
+    "spacing": {
+      "type": "number",
+      "description": "character spacing in points. Stored as 1/100 pt in OOXML (a:rPr/@spc); readback is the point value. Negative values tighten.",
+      "aliases": [
+        "charspacing",
+        "letterspacing",
+        "spc"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop spacing=2",
+        "--prop charspacing=-1",
+        "--prop spacing=0.5"
+      ],
+      "readback": "point value as decimal string (e.g. \u00272\u0027, \u0027-1\u0027, \u00270.5\u0027)",
+      "enforcement": "strict"
+    },
+    "lang": {
+      "type": "string",
+      "description": "BCP-47 language tag for the run (ECMA-376 \u00A721.1.2.3.9 a:rPr/@lang). DrawingML exposes a single primary-language slot \u2014 there is no per-script (latin/ea/cs) split like Word; \u0027lang.latin\u0027 is accepted as an alias on input, \u0027lang.ea\u0027/\u0027lang.cs\u0027 are rejected. Validated against a BCP-47 shape, max 35 chars.",
+      "aliases": [
+        "lang.latin"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop lang=en-US",
+        "--prop lang=zh-CN",
+        "--prop lang=ja-JP"
+      ],
+      "readback": "BCP-47 tag as written (e.g. \u0027en-US\u0027)",
+      "enforcement": "strict"
+    },
+    "textOutline": {
+      "type": "string",
+      "description": "text outline / glyph stroke (a:rPr/a:ln). Compound form \u0027width:color\u0027 (mirrors connector \u0027line=\u0027); split forms \u0027textOutline.width\u0027 and \u0027textOutline.color\u0027 allow additive Set. Pass \u0027none\u0027 or \u0027false\u0027 to clear.",
+      "aliases": [
+        "textoutline"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop textOutline=0.5pt:#FF0000",
+        "--prop textOutline=2pt",
+        "--prop textOutline=none"
+      ],
+      "readback": "width:color (e.g. \u00270.5pt:#FF0000\u0027) when both present; otherwise the part present",
+      "enforcement": "strict"
+    },
+    "textOutline.color": {
+      "type": "string",
+      "description": "text outline colour (a:rPr/a:ln/a:solidFill). Accepts #RRGGBB, named colors, rgb(...), or scheme tokens.",
+      "aliases": [
+        "textoutline.color"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop textOutline.color=#FF0000"
+      ],
+      "readback": "#-prefixed hex color",
+      "enforcement": "strict"
+    },
+    "textOutline.width": {
+      "type": "string",
+      "description": "text outline stroke width (a:rPr/a:ln/@w). Accepts pt/cm/in/emu units.",
+      "aliases": [
+        "textoutline.width"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop textOutline.width=0.5pt"
+      ],
+      "readback": "point value with \u0027pt\u0027 suffix (e.g. \u00270.5pt\u0027)",
+      "enforcement": "strict"
+    },
+    "cap": {
+      "type": "enum",
+      "values": [
+        "none",
+        "small",
+        "all"
+      ],
+      "aliases": [
+        "allCaps",
+        "allcaps",
+        "smallCaps",
+        "smallcaps"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop cap=all",
+        "--prop allCaps=true"
+      ],
+      "readback": "none | small | all",
+      "enforcement": "report"
+    },
+    "effective.font": {
+      "type": "string",
+      "description": "resolved font name inherited from placeholder\u2192layout\u2192master\u2192presentation defaults. Suppressed when \u0027font\u0027 is set directly on the run.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "font name",
+      "enforcement": "report"
+    },
+    "subscript": {
+      "type": "bool",
+      "description": "vertical alignment = subscript (sugar for baseline=sub). Mutually exclusive with superscript. Get readback uses canonical \u0027baseline\u0027 (not surfaced as \u0027subscript\u0027).",
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop subscript=true"
+      ],
+      "enforcement": "strict"
+    },
+    "superscript": {
+      "type": "bool",
+      "description": "vertical alignment = superscript (sugar for baseline=super). Mutually exclusive with subscript. Get readback uses canonical \u0027baseline\u0027 (not surfaced as \u0027superscript\u0027).",
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop superscript=true"
+      ],
+      "enforcement": "strict"
+    },
+    "effective.bold": {
+      "type": "bool",
+      "description": "resolved bold inherited from placeholder\u2192layout\u2192master\u2192presentation defaults. Suppressed when \u0027bold\u0027 is set directly on the run.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "true/false",
+      "enforcement": "report"
+    },
+    "effective.color": {
+      "type": "color",
+      "description": "resolved text color inherited from placeholder\u2192layout\u2192master\u2192presentation defaults. Suppressed when \u0027color\u0027 is set directly on the run.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "#-prefixed uppercase hex (scheme colors pass through)",
+      "enforcement": "report"
+    },
+    "effective.size": {
+      "type": "font-size",
+      "description": "inheritance-resolved font size (read-only). Surfaced when the run does not set \u0027size\u0027 directly; resolved through run style \u2192 paragraph style \u2192 docDefaults.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "unit-qualified, e.g. \u002214pt\u0022",
+      "enforcement": "report"
+    },
+    "underline": {
+      "type": "enum",
+      "description": "underline style. Common values: single, double, dotted, dash, wave, none.",
+      "values": [
+        "single",
+        "double",
+        "dotted",
+        "dash",
+        "wave",
+        "none",
+        "thick",
+        "dottedHeavy",
+        "dashLong",
+        "dashLongHeavy",
+        "dashDotHeavy",
+        "wavyHeavy",
+        "wavyDouble"
+      ],
+      "aliases": [
+        "font.underline"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop underline=single",
+        "--prop underline=double"
+      ],
+      "readback": "underline style name",
+      "enforcement": "report"
+    },
+    "bold": {
+      "type": "bool",
+      "aliases": [
+        "font.bold"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop bold=true"
+      ],
+      "readback": "true | false",
+      "enforcement": "strict"
+    },
+    "color": {
+      "type": "color",
+      "aliases": [
+        "font.color"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop color=#FF0000",
+        "--prop color=FF0000",
+        "--prop color=red"
+      ],
+      "readback": "#RRGGBB uppercase",
+      "enforcement": "strict"
+    },
+    "italic": {
+      "type": "bool",
+      "aliases": [
+        "font.italic"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop italic=true"
+      ],
+      "readback": "true | false",
+      "enforcement": "strict"
+    },
+    "size": {
+      "type": "font-size",
+      "aliases": [
+        "fontsize",
+        "fontSize",
+        "font.size"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop size=11",
+        "--prop size=14",
+        "--prop size=14pt",
+        "--prop size=10.5pt"
+      ],
+      "readback": "unit-qualified, e.g. \u002214pt\u0022",
+      "enforcement": "strict"
+    },
+    "text": {
+      "type": "string",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop text=\u0022bold word\u0022",
+        "--prop text=\u0022word\u0022",
+        "--prop text=\u0022run content\u0022"
+      ],
+      "readback": "plain text of run",
+      "enforcement": "strict"
+    }
+  },
+  "format": "pptx",
+  "elementAliases": [
+    "r"
+  ],
+  "parent": "paragraph",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/slide[N]/shape[M]/p[K]/r[L]"
+    ]
+  },
+  "note": "Appends a:r inside a:p. Font properties live on a:rPr. Colors get #-prefixed on readback via ParseHelpers.FormatHexColor. effective.* keys behave as documented in pptx/shape.json (no effective.direction on runs). Run-level formatting can also be applied by character offset without addressing individual runs: \u0060set \u003Cshape-or-paragraph-path\u003E --prop range=START:END --prop bold=true\u0060 splits the run(s) covering each span and applies the format props to just that slice \u2014 the offset-based sibling of \u0060find\u0060 (which locates the span by text). Several disjoint spans as \u0060range=6:11,20:25\u0060. Offsets are relative to the concatenated run text of the path scope: a shape path spans all its paragraphs, a /paragraph[P] path is that paragraph only. Mind the two bases: the path \u0060[N]\u0060 positions are 1-based (XPath-style, \u0060/shape[2]\u0060 = 2nd shape); range START:END are 0-based half-open (\u0060range=0:1\u0060 = first character). \u0060find\u0060 and \u0060range\u0060 are mutually exclusive on one call; \u0060range\u0060 currently applies formatting only (no text= yet)."
+}

@@ -1,0 +1,244 @@
+﻿{
+  "$schema": "../_schema.json",
+  "format": "docx",
+  "element": "field",
+  "parent": "paragraph|body",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/field[N]"
+    ]
+  },
+  "note": "Complex field (fldChar: begin/instr/separate/result/end), addressed as a whole at /field[N]; /body/p[N]/r[M] returns the inner fieldChar run, not the field. Per-type required props: mergefield/ref \u2192 name (aka fieldName/bookmarkName); seq \u2192 identifier; styleref \u2192 styleName; docproperty \u2192 propertyName; if \u2192 expression (\u002B optional trueText/falseText); date/time accept optional format.",
+  "properties": {
+    "evaluated": {
+      "type": "bool",
+      "description": "cross-handler protocol flag \u2014 true when the field has a cached result run that the opening application can display, false when the field was written without a cached value (view text substitutes #OCLI_NOTEVAL!{instr}; view issues emits subtype field_not_evaluated). For dirty cached fields the cache is still trusted by evaluated; staleness surfaces separately via subtype field_cache_stale. Read this via get --json instead of pattern-matching the sentinel, since multiple fields per paragraph and literal user content may collide.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "true|false (true \u21D2 cached result run present)",
+      "enforcement": "report"
+    },
+    "fieldType": {
+      "type": "enum",
+      "values": [
+        "page",
+        "pagenum",
+        "pagenumber",
+        "numpages",
+        "date",
+        "author",
+        "title",
+        "time",
+        "filename",
+        "section",
+        "sectionpages",
+        "mergefield",
+        "ref",
+        "pageref",
+        "noteref",
+        "seq",
+        "styleref",
+        "docproperty",
+        "if",
+        "createdate",
+        "savedate",
+        "printdate",
+        "edittime",
+        "lastsavedby",
+        "subject",
+        "numwords",
+        "numchars",
+        "revnum",
+        "template",
+        "comments",
+        "doccomments",
+        "keywords"
+      ],
+      "aliases": [
+        "fieldtype",
+        "type"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop fieldType=page"
+      ],
+      "readback": "resolved instruction",
+      "enforcement": "report"
+    },
+    "name": {
+      "type": "string",
+      "description": "Per-type identifier: mergefield \u2192 field name (e.g. CustomerName); ref/pageref/noteref \u2192 target bookmark name; styleref \u2192 style name; docproperty \u2192 property name. Aliases preserve historical naming differences (e.g. ref docs called this \u0027bookmarkName\u0027).",
+      "aliases": [
+        "fieldName",
+        "fieldname",
+        "bookmarkName",
+        "bookmarkname",
+        "bookmark",
+        "styleName",
+        "stylename",
+        "propertyName",
+        "propertyname"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop name=CustomerName",
+        "--prop bookmarkName=Section1",
+        "--prop styleName=\u0022Heading 1\u0022"
+      ],
+      "readback": "n/a (embedded in instruction)",
+      "enforcement": "report"
+    },
+    "id": {
+      "type": "string",
+      "description": "SEQ field\u0027s identifier (sequence label). Defaults to \u0027name\u0027 when \u0027id\u0027 is not supplied. Alias: identifier.",
+      "aliases": [
+        "identifier"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop id=Figure",
+        "--prop identifier=Figure"
+      ],
+      "readback": "n/a (embedded in instruction)",
+      "enforcement": "report"
+    },
+    "expression": {
+      "type": "string",
+      "description": "IF field\u0027s logical expression (e.g. \u0027MERGEFIELD Gender = \u0022Male\u0022\u0027). Add/Set only \u2014 surfaces back inside the \u0060instruction\u0060 readback, not as its own Format key.",
+      "aliases": [
+        "condition"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop expression=\u0027{ MERGEFIELD Gender } = \u0022Male\u0022\u0027"
+      ],
+      "readback": "n/a (embedded in instruction)",
+      "enforcement": "report"
+    },
+    "trueText": {
+      "type": "string",
+      "description": "IF field\u0027s text shown when expression evaluates true. Add/Set only \u2014 surfaces back inside the \u0060instruction\u0060 readback.",
+      "aliases": [
+        "truetext"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop trueText=\u0022Mr.\u0022"
+      ],
+      "readback": "n/a (embedded in instruction)",
+      "enforcement": "report"
+    },
+    "falseText": {
+      "type": "string",
+      "description": "IF field\u0027s text shown when expression evaluates false. Add/Set only \u2014 surfaces back inside the \u0060instruction\u0060 readback.",
+      "aliases": [
+        "falsetext"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop falseText=\u0022Ms.\u0022"
+      ],
+      "readback": "n/a (embedded in instruction)",
+      "enforcement": "report"
+    },
+    "hyperlink": {
+      "type": "bool",
+      "description": "REF field: append \\h switch so the inserted reference becomes a clickable hyperlink to the bookmark target. Add/Set only \u2014 surfaces back as a switch inside the \u0060instruction\u0060 readback.",
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop hyperlink=true"
+      ],
+      "readback": "n/a (embedded in instruction)",
+      "enforcement": "report"
+    },
+    "format": {
+      "type": "string",
+      "description": "field format \u2014 bare picture string (e.g. \u0027yyyy-MM-dd\u0027 for DATE, \u00270.00%\u0027 for numeric). The handler wraps it into the OOXML \u0027\\@ \u0022...\u0022\u0027 switch automatically; do NOT pass the \u0027\\@\u0027 prefix yourself.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop format=\u0022yyyy-MM-dd\u0022",
+        "--prop format=\u00220.00%\u0022"
+      ],
+      "readback": "instruction switches",
+      "enforcement": "report"
+    },
+    "instruction": {
+      "type": "string",
+      "description": "Raw field instruction text. Bypasses fieldType-specific helpers \u2014 useful for arbitrary fields not covered by the typed shortcuts.",
+      "aliases": [
+        "instr",
+        "code"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop instruction=\u0027 DATE \\@ \u0022yyyy\u5E74MM\u6708\u0022 \u0027"
+      ],
+      "readback": "instrText element text content",
+      "enforcement": "report"
+    },
+    "vertAlign": {
+      "type": "enum",
+      "values": [
+        "superscript",
+        "subscript",
+        "baseline"
+      ],
+      "description": "field-wide vertical alignment applied uniformly to every run of the field (begin/instrText/separate/result/end). Common case: a superscript cross-reference citation mark ([1],[2]\u2026). Accepts the boolean aliases superscript=true / subscript=true. Like the other run-format props the field add accepts (font/size/bold/color), this rides on the whole field rather than a single run.",
+      "aliases": [
+        "vertalign",
+        "superscript",
+        "subscript"
+      ],
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop vertAlign=superscript",
+        "--prop superscript=true"
+      ],
+      "readback": "n/a (applied to the field\u0027s run properties)",
+      "enforcement": "report"
+    },
+    "fldLock": {
+      "type": "bool",
+      "description": "field lock (w:fldChar/w:fldSimple @w:fldLock) \u2014 when true, Word does NOT update the field on F9 / Update Field / recalc; the cached result stays put. Universal across field types (rides on the begin fldChar). On a dump\u2192batch round-trip a fldSimple lock is preserved through the conversion to a complex field.",
+      "aliases": [
+        "fldlock"
+      ],
+      "add": true,
+      "set": false,
+      "get": true,
+      "examples": [
+        "--prop fldLock=true"
+      ],
+      "readback": "true (only emitted when the field is locked)",
+      "enforcement": "report"
+    }
+  }
+}

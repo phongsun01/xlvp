@@ -1,0 +1,25 @@
+﻿{
+  "$schema": "../_schema.json",
+  "format": "pptx",
+  "element": "linebreak",
+  "elementAliases": [
+    "br",
+    "line-break"
+  ],
+  "parent": "paragraph",
+  "operations": {
+    "add": true,
+    "set": false,
+    "get": true,
+    "query": false,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/slide[N]/shape[M]/paragraph[K]/br[B]",
+      "/slide[N]/placeholder[X]/paragraph[K]/br[B]"
+    ]
+  },
+  "note": "Soft line break (\u003Ca:br/\u003E) inside a paragraph\u0027s text body \u2014 a new line within the same paragraph, not a new paragraph. Add to a shape/placeholder or a specific paragraph: \u0060add /slide[1]/shape[2] --type br\u0060 (appends to the last paragraph) or target \u0060/slide[1]/shape[2]/paragraph[1]\u0060. The break inherits the run formatting at its position; there are no properties to set. Aliases: br, line-break.",
+  "properties": {}
+}

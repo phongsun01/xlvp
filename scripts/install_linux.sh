@@ -16,6 +16,10 @@ python3 -m pip install $PIP_FLAGS \
     openpyxl \
     python-pptx
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+echo "=== Cài đặt gói xlvp (editable + CLI xlvp) ==="
+python3 -m pip install $PIP_FLAGS -e "$SCRIPT_DIR/.."
+
 echo "=== Kiểm tra công cụ hệ thống (LibreOffice, Poppler, Node.js) ==="
 for cmd in soffice pdftotext pdftoppm node npm; do
     if command -v "$cmd" >/dev/null 2>&1; then

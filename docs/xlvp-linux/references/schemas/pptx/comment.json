@@ -1,0 +1,122 @@
+﻿{
+  "$schema": "../_schema.json",
+  "element": "comment",
+  "properties": {
+    "index": {
+      "type": "int",
+      "description": "Per-author monotonic index, assigned by the engine.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "comment index",
+      "enforcement": "report"
+    },
+    "x": {
+      "type": "length",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop x=2cm"
+      ],
+      "readback": "length in cm (e.g. \u00222cm\u0022)",
+      "enforcement": "report"
+    },
+    "y": {
+      "type": "length",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop y=2cm"
+      ],
+      "readback": "length in cm (e.g. \u00222cm\u0022)",
+      "enforcement": "report"
+    },
+    "direction": {
+      "type": "string",
+      "aliases": [
+        "dir",
+        "rtl"
+      ],
+      "description": "Reading direction for the comment text. rtl prepends U\u002B200F (RIGHT-TO-LEFT MARK) so Arabic / Hebrew comments render with proper bidi context. p:cm has no native rtl attribute, so this is the standard pure-text convention.",
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop direction=rtl"
+      ],
+      "readback": "rtl|ltr",
+      "enforcement": "report"
+    },
+    "date": {
+      "type": "string",
+      "description": "ISO-8601 timestamp. Defaults to DateTime.UtcNow.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop date=2025-01-15T10:30:00Z",
+        "--prop date=2025-01-15T10:00:00Z"
+      ],
+      "readback": "Date attribute",
+      "enforcement": "report"
+    },
+    "initials": {
+      "type": "string",
+      "description": "author initials. Defaults to derived from author name when omitted.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop initials=AT",
+        "--prop initials=AW"
+      ],
+      "readback": "initials",
+      "enforcement": "report"
+    },
+    "author": {
+      "type": "string",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop author=\u0022Alice\u0022"
+      ],
+      "readback": "Author attribute",
+      "enforcement": "report"
+    },
+    "text": {
+      "type": "string",
+      "description": "comment body. Required.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop text=\u0022Check formula\u0022",
+        "--prop text=\u0022Reword this bullet\u0022",
+        "--prop text=\u0022Review this\u0022"
+      ],
+      "readback": "concatenated text",
+      "enforcement": "report"
+    }
+  },
+  "format": "pptx",
+  "elementAliases": [
+    "note-comment"
+  ],
+  "parent": "slide",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/slide[N]/comment[M]"
+    ]
+  },
+  "note": "Comments live in CommentsPart with an author list. Anchored at x/y EMU on the slide."
+}

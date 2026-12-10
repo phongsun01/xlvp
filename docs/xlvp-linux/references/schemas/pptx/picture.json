@@ -1,0 +1,381 @@
+﻿{
+  "$schema": "../_schema.json",
+  "element": "picture",
+  "properties": {
+    "id": {
+      "type": "number",
+      "description": "cNvPr picture id; @id in /picture[@id=ID]. add honors a caller-supplied id so dump-replay keeps it stable for spTgt animation refs; immutable after creation.",
+      "add": true,
+      "set": false,
+      "get": true,
+      "readback": "integer shape id (cNvPr)",
+      "enforcement": "report"
+    },
+    "mediaType": {
+      "type": "string",
+      "description": "logical media kind derived from VideoFromFile / AudioFromFile presence under the picture. One of \u0060picture\u0060, \u0060video\u0060, \u0060audio\u0060. Surfaces only via the \u0060image\u0060/\u0060video\u0060/\u0060audio\u0060/\u0060media\u0060 selectors.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "\u0060picture\u0060 | \u0060video\u0060 | \u0060audio\u0060",
+      "enforcement": "report"
+    },
+    "x": {
+      "type": "length",
+      "description": "x offset in EMU/length form (e.g. 2cm). pptx absolute positioning.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop x=0",
+        "--prop x=1in"
+      ],
+      "readback": "length string (FormatEmu)",
+      "enforcement": "report"
+    },
+    "y": {
+      "type": "length",
+      "description": "y offset in EMU/length form (e.g. 2cm). pptx absolute positioning.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop y=0",
+        "--prop y=1in"
+      ],
+      "readback": "length string (FormatEmu)",
+      "enforcement": "report"
+    },
+    "width": {
+      "type": "length",
+      "description": "width \u2014 EMU/length form (e.g. 1.5cm). Required if not inferred from native ratio.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop width=5",
+        "--prop width=3in"
+      ],
+      "readback": "length string",
+      "enforcement": "report"
+    },
+    "height": {
+      "type": "length",
+      "description": "height \u2014 EMU/length form (e.g. 1.5cm). Required if not inferred from native ratio.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop height=5",
+        "--prop height=2in"
+      ],
+      "readback": "length string",
+      "enforcement": "report"
+    },
+    "rotation": {
+      "type": "number",
+      "description": "clockwise rotation in degrees. Mirrors shape/connector/group rotation \u2014 stored on the same a:xfrm rot attribute (degrees * 60000). Alias: rotate.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "aliases": [
+        "rotate"
+      ],
+      "examples": [
+        "--prop rotation=45",
+        "--prop rotation=-90"
+      ],
+      "readback": "decimal degrees (e.g. 45 or 22.5)",
+      "enforcement": "report"
+    },
+    "flipH": {
+      "type": "boolean",
+      "description": "mirror the picture horizontally (left-right). Mirrors shape/connector flip \u2014 stored on the same a:xfrm @flipH attribute. Pass false to clear.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop flipH=true",
+        "--prop flipH=false"
+      ],
+      "readback": "true when @flipH is set (omitted otherwise)",
+      "enforcement": "report"
+    },
+    "flipV": {
+      "type": "boolean",
+      "description": "mirror the picture vertically (top-bottom). Mirrors shape/connector flip \u2014 stored on the same a:xfrm @flipV attribute. Pass false to clear.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop flipV=true",
+        "--prop flipV=false"
+      ],
+      "readback": "true when @flipV is set (omitted otherwise)",
+      "enforcement": "report"
+    },
+    "link": {
+      "type": "string",
+      "description": "click-hyperlink target attached to the picture\u0027s cNvPr (so the whole image is clickable). Accepts absolute URI (https://, mailto:), slide[N] for in-deck jumps, or named actions (firstslide, lastslide, nextslide, previousslide). Pass \u0027none\u0027 or empty to clear.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop link=https://example.com",
+        "--prop link=\u0027slide[3]\u0027",
+        "--prop link=nextslide"
+      ],
+      "readback": "URL, slide[N], or named action",
+      "enforcement": "report"
+    },
+    "tooltip": {
+      "type": "string",
+      "description": "hover tooltip text for the click-hyperlink. Applied together with \u0060link\u0060 in a single set/add call; standalone tooltip change without link is not supported.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop link=https://example.com --prop tooltip=\u0022Open homepage\u0022"
+      ],
+      "readback": "string",
+      "enforcement": "report"
+    },
+    "opacity": {
+      "type": "number",
+      "description": "picture opacity. Input as a decimal 0.0-1.0 or a percent 2-100. Stored on the blip as a:alphaModFix @amt (value * 100000); readback emits the decimal 0.0-1.0 form.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop opacity=0.5",
+        "--prop opacity=80"
+      ],
+      "readback": "decimal in [0.0, 1.0]",
+      "enforcement": "report"
+    },
+    "brightness": {
+      "type": "number",
+      "description": "luminance brightness in [-100, 100]. Stored on the blip as a:lum @bright (value * 1000). Combine with \u0060contrast\u0060 to mirror PowerPoint\u0027s Picture Format \u2192 Corrections.",
+      "add": false,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop brightness=40",
+        "--prop brightness=-20"
+      ],
+      "readback": "decimal in [-100, 100]",
+      "enforcement": "report"
+    },
+    "contrast": {
+      "type": "number",
+      "description": "luminance contrast in [-100, 100]. Stored on the blip as a:lum @contrast (value * 1000). Combine with \u0060brightness\u0060.",
+      "add": false,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop contrast=-30",
+        "--prop contrast=20"
+      ],
+      "readback": "decimal in [-100, 100]",
+      "enforcement": "report"
+    },
+    "shadow": {
+      "type": "string",
+      "description": "outer shadow as \u0060color-blur-angle-dist-opacity\u0060 (mirrors shape \u0060shadow\u0060). Input color is hex (with or without \u0060#\u0060, 6- or 8-digit \u0060RRGGBBAA\u0060) or a scheme name; blur/dist in points; angle in degrees; opacity 0-100. Readback emits \u0060#RRGGBB-blur-angle-dist-opacity\u0060 (always \u0060#\u0060-prefixed 6-digit color; the alpha is carried solely by the trailing opacity field, never double-encoded as an alpha byte).",
+      "add": false,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop shadow=000000-10-45-6-50",
+        "--prop shadow=accent1-8-90-4-60"
+      ],
+      "readback": "\u0060#RRGGBB-blur-angle-dist-opacity\u0060",
+      "enforcement": "report"
+    },
+    "glow": {
+      "type": "string",
+      "description": "outer glow as \u0060color-radius-opacity\u0060 (mirrors shape \u0060glow\u0060). color is hex (no \u0060#\u0060) or scheme; radius in points; opacity 0-100.",
+      "add": false,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop glow=FF0000-12-75",
+        "--prop glow=accent2-8-50"
+      ],
+      "readback": "\u0060color-radius-opacity\u0060",
+      "enforcement": "report"
+    },
+    "compressionState": {
+      "type": "string",
+      "description": "blip compression target (a:blip cstate attribute). PowerPoint\u0027s Picture Format \u2192 Compress Pictures \u2192 target use. Accepted values: email, print, hqprint, screen, none. \u0060none\u0060 (the schema default) is suppressed on readback.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop compressionState=email",
+        "--prop compressionState=hqprint"
+      ],
+      "readback": "email | print | hqprint | screen",
+      "enforcement": "report"
+    },
+    "crop": {
+      "type": "string",
+      "description": "Crop in percent (0-100). 1 value = symmetric, 2 values = vertical,horizontal, 4 values = left,top,right,bottom.",
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop crop=10",
+        "--prop crop=5,10",
+        "--prop crop=10,5,10,5"
+      ],
+      "enforcement": "report",
+      "get": true,
+      "readback": "as emitted by handler (per-format details vary)"
+    },
+    "cropBottom": {
+      "type": "string",
+      "description": "Crop from bottom edge as percent (0-100). Aliases: cropbottom.",
+      "aliases": [
+        "cropbottom"
+      ],
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop cropBottom=10"
+      ],
+      "enforcement": "report"
+    },
+    "cropLeft": {
+      "type": "string",
+      "description": "Crop from left as fraction (\u003C=1) or percent (\u003E1). E.g. cropLeft=0.1 or cropLeft=10 both mean 10%.",
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop cropLeft=0.1",
+        "--prop cropLeft=10"
+      ],
+      "enforcement": "report",
+      "aliases": [
+        "cropleft"
+      ]
+    },
+    "cropRight": {
+      "type": "string",
+      "description": "Crop from right edge as percent (0-100). Aliases: cropright.",
+      "aliases": [
+        "cropright"
+      ],
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop cropRight=10"
+      ],
+      "enforcement": "report"
+    },
+    "cropTop": {
+      "type": "string",
+      "description": "Crop from top edge as percent (0-100). Aliases: croptop.",
+      "aliases": [
+        "croptop"
+      ],
+      "add": true,
+      "set": true,
+      "examples": [
+        "--prop cropTop=10"
+      ],
+      "enforcement": "report"
+    },
+    "name": {
+      "type": "string",
+      "description": "Override the auto-generated \u0027Picture {id}\u0027 label on cNvPr @name.",
+      "add": true,
+      "set": false,
+      "examples": [
+        "--prop name=\u0022hero-image\u0022",
+        "--prop name=\u0022Hero Image\u0022"
+      ],
+      "enforcement": "report",
+      "get": true,
+      "readback": "shape name string"
+    },
+    "alt": {
+      "type": "string",
+      "description": "alternative text (DocProperties.Description). When omitted, no description is written (intentional: an auto-filled filename is worse than none for screen readers). Aliases: alttext, description.",
+      "aliases": [
+        "altText",
+        "alttext",
+        "description"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop alt=\u0022Logo\u0022",
+        "--prop alt=\u0022Company logo\u0022"
+      ],
+      "readback": "string",
+      "enforcement": "report"
+    },
+    "contentType": {
+      "type": "string",
+      "description": "OOXML content-type of the embedded image part (e.g. \u0060image/png\u0060, \u0060image/jpeg\u0060). Read from the package part referenced by the BlipFill embed relationship.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "MIME-style content-type string from the image part",
+      "enforcement": "report"
+    },
+    "fileSize": {
+      "type": "number",
+      "description": "embedded image file size in bytes (length of the image part stream).",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "byte length of the embedded image part",
+      "enforcement": "report"
+    },
+    "relId": {
+      "type": "string",
+      "description": "relationship id of the embedded image part (rId-style token). Required input for \u0060get --save \u003Cpath\u003E\u0060 binary extraction.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "relationship id token",
+      "enforcement": "report"
+    },
+    "src": {
+      "type": "string",
+      "description": "image source (file path, URL, data-URI); accepted on add/set only. Get does NOT surface this key; the embedded relationship id is exposed under a separate Format[\u0022relId\u0022] key.",
+      "aliases": [
+        "path"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop src=/path/to/image.png"
+      ],
+      "readback": "add/set-only input; not echoed by Get. Use Format[\u0022relId\u0022] to inspect the embedded image relationship.",
+      "enforcement": "report"
+    }
+  },
+  "format": "pptx",
+  "elementAliases": [
+    "image",
+    "img"
+  ],
+  "parent": "slide",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/slide[N]/picture[M]"
+    ]
+  },
+  "note": "Aliases: image, img. \u0027src\u0027 (alias \u0027path\u0027) required. Source resolved by ImageSource \u2014 file path, URL, data-URI, raw bytes."
+}

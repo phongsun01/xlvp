@@ -1,0 +1,47 @@
+# Nhật Ký Thay Đổi (Changelog) - Bộ Công Cụ XLVP
+
+Toàn bộ lịch sử nâng cấp, sửa lỗi và cải tiến của dự án.
+
+## [2.2.0] - 2026-10-22
+
+### 📌 Cải tiến Tài liệu & Đồng bộ Hệ sinh thái
+* **Viết lại toàn diện README.md**: Trình bày chi tiết kiến trúc dự án, hướng dẫn tích hợp Dual-Track (Chuẩn NĐ 30 & Chuẩn Thẩm mỹ Doanh nghiệp), tài liệu hóa 5 phân hệ cốt lõi (`xlvp`, `boc-tach-pdf`, `nd30-document-drafter`, `nd30-sualoi`, `clean-data-xls`), cẩm nang OfficeCLI và hướng dẫn tích hợp AI Agent.
+* **Đồng bộ hóa phiên bản thư viện Python**: Cập nhật `pyproject.toml` lên phiên bản `2.2.0`.
+
+## [2.1.1] - 2026-08-10
+
+### 🛠️ Sửa lỗi (Bug Fixes)
+* **Khắc phục lỗi chạy tự động không tương tác**: Bổ sung cờ `--non-interactive` (hoặc `-y`) cho các script trong `clean-data-xls` (`clean_xlsx.py`, `clean_vietnamese_names.py`) để tránh treo khi chạy nền qua Agent.
+* Chuẩn hóa tham số CLI đầu vào và dọn dẹp các tệp ảnh tạm.
+
+## [2.1.0] - 2026-08-10
+
+### 📌 Nâng cấp & Tính năng Mới (Features)
+* **Tích hợp Sub-skill `clean-data-xls`**: Bổ sung bộ công cụ làm sạch và chuẩn hóa dữ liệu bảng tính Excel. Hỗ trợ tự động phát hiện và sửa 9 loại lỗi phổ biến (khoảng trắng thừa, số dạng text, lỗi định dạng ngày tiếng Việt...).
+* Đăng ký slash command mới `/cc donxls <đường_dẫn>` trong lõi Agent giúp gọi nhanh bộ công cụ chuẩn hóa Excel thông qua dynamic skill routing.
+
+## [2.0.0] - 2026-07-23
+
+### 📌 Nâng cấp & Đồng bộ Kiến trúc
+* **Hội quân các Engine**: Di chuyển toàn bộ mã nguồn của bộ **Bóc tách PDF (boc-tach-pdf)** từ repository Hermes sang `D:\Antigravity\xlvp` để quản lý tập trung và giải phóng cấu hình volume mount trong docker-compose.
+* **Đồng bộ hóa Layout NĐ 30**: Chuẩn hóa cách thức xử lý loại văn bản "Công văn" (trích yếu nằm bên trái dưới Số/Ký hiệu) và các loại văn bản khác (trích yếu căn giữa) trên tất cả các công cụ soạn thảo và hiệu đính.
+* **Tự động đánh số trang**: Bổ sung cơ chế tự động chèn số trang `PAGE` chân trang (Times New Roman, 13pt) cho cả script soạn thảo lẫn script hiệu đính.
+
+### 🛠️ Vá lỗi quan trọng (Bug Fixes)
+* **`extract_docx.js`**: Sửa lỗi nghiêm trọng chỉ đọc các thẻ `w:p` cấp ngoài làm mất sạch dữ liệu trong bảng (`w:tbl`) (như Quốc hiệu, Địa danh, Nơi nhận, Chức danh ký). Đã đệ quy sâu vào `w:tbl` để bóc tách 100% dữ liệu chính xác kèm cờ `in_table`.
+* **`extract_images.py`**: Sửa lỗi đường dẫn `"input"` sai làm hỏng tính năng crop ảnh dự phòng (đổi thành `"01.input"`). Sửa lỗi scale ảnh do đọc sai biến `page_width_pt`. Vá lỗi khử trùng lặp ảnh nhúng (như logo/con dấu lặp lại giữa các trang) làm mất ảnh ở các trang sau.
+* **`00_pandoc.py`**: Sửa lỗi xử lý `image_map.json` khiến ảnh minh họa không bao giờ được chèn vào văn bản Word đầu ra. Vá lỗi thụt lề thụt dòng gây NameError crash khi không có ảnh.
+* **`01_layout.py`**: Sửa lỗi crash khi paragraph đầu tiên chứa page marker, tối ưu hóa cơ chế thiết lập section break an toàn cho trang dọc/ngang xen kẽ.
+* **`02_structure.py`**: Vá lỗi số ký hiệu bị cắt mất chữ Đ, sửa đổi vị trí "V/v" của Công văn in trong cùng ô với số ký hiệu, và cập nhật regex nhận dạng viết tắt "V/v".
+* **`04_typography.py`**: Tự động bỏ qua bảng header NĐ30 khi ép font toàn cục để giữ nguyên các định dạng tinh chỉnh ở Layer 2.
+* **`analyze_format.py`**: Sửa lỗi logic gán sai vị trí reset biến `prev_span_bottom` khiến `line_spacing` luôn bị đưa về mặc định 1.5.
+* **`core_merge_md.py`**: Tích hợp chuẩn hóa Unicode NFC tại điểm hợp nhất để tránh sai lệch khớp regex tiếng Việt; bổ sung cảnh báo trang thiếu file `.md`.
+* **`check_deps.py`**: Cải tiến cơ chế kiểm tra dependency để chạy thử thực tế và lấy phiên bản binary của Pandoc thay vì chỉ import thư viện.
+* **`optional_export_xlsx.py`**: Sửa lỗi hàm đổi tên cột Excel bị tràn/hỏng khi bảng dữ liệu có hơn 26 cột (hỗ trợ định dạng AA, AB...). Vá lỗi quét gom nhầm dữ liệu của các bảng phía sau và bổ sung cảnh báo khi bỏ qua các bảng phụ.
+* **`generate_reference.py`**: Vá lỗi tính toán kích cỡ font Heading 1 bị phóng to hơn giá trị thực tế đo từ PDF gốc.
+* **Segment Highlight**: Nâng cấp bộ hiệu đính `generate_nd30_editor.js` để chỉ tô đỏ (highlight) chính xác các từ/cụm từ bị sửa lỗi chính tả hoặc nâng cấp thay vì bôi đỏ cả đoạn văn dài.
+
+---
+
+## [1.0.0] - 2026-06-01
+* Phát hành phiên bản đầu tiên của bộ công cụ soạn thảo tài liệu chuẩn NĐ 30 và hiệu đính văn bản hành chính cơ bản.

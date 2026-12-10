@@ -1,0 +1,154 @@
+﻿{
+  "$schema": "../_schema.json",
+  "element": "row",
+  "properties": {
+    "height.exact": {
+      "type": "length",
+      "description": "row height in twips (Exact rule, cannot grow). Add/Set only \u2014 Get does not surface a separate exact-height key; inspect \u0060height.rule=exact\u0060 paired with \u0060height\u0060 instead.",
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop height.exact=500"
+      ],
+      "readback": "n/a (inspect height \u002B height.rule)",
+      "enforcement": "report"
+    },
+    "header": {
+      "type": "bool",
+      "description": "repeat row as table header on every page.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop header=true"
+      ],
+      "readback": "true when header, key absent otherwise",
+      "enforcement": "report"
+    },
+    "cantSplit": {
+      "type": "bool",
+      "description": "w:cantSplit \u2014 keep the row on one page (no break across pages). Row-scoped: apply per row, not on the table (Word stores it per-row too).",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop cantSplit=true"
+      ],
+      "readback": "true when set, key absent otherwise",
+      "enforcement": "report"
+    },
+    "height.rule": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "row height rule readback \u2014 \u0060exact\u0060 when the row enforces a fixed height, otherwise absent (auto/atLeast).",
+      "readback": "\u0060exact\u0060 when set",
+      "enforcement": "report"
+    },
+    "cnfStyle": {
+      "type": "string",
+      "description": "conditional-formatting bitmask (ST_Cnf @val) on the row (trPr). A 12-digit binary string \u2014 each \u00270\u0027/\u00271\u0027 flags one region in order: firstRow, lastRow, firstColumn, lastColumn, oddVBand, evenVBand, oddHBand, evenHBand, firstRowFirstColumn, firstRowLastColumn, lastRowFirstColumn, lastRowLastColumn. Short binary input is right-padded to 12. Not a hex number.",
+      "add": false,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop cnfStyle=100000000000"
+      ],
+      "readback": "12-digit binary bitmask string",
+      "enforcement": "report"
+    },
+    "gridBefore": {
+      "type": "int",
+      "description": "number of leading grid columns this row skips (w:gridBefore @val). Pairs with wBefore (the preferred width reserved for the skipped span) to indent the row\u0027s left edge \u2014 produces a ragged/indented table edge.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop gridBefore=2"
+      ],
+      "readback": "integer column count",
+      "enforcement": "report"
+    },
+    "wBefore": {
+      "type": "string",
+      "description": "preferred width of the leading skipped-column span (w:wBefore w:w/w:type). Same unit-qualified form as cell width: \u0027Ndxa\u0027, \u0027N%\u0027, \u0027auto\u0027, or \u0027nil\u0027.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop wBefore=100dxa"
+      ],
+      "readback": "\u0027Ndxa\u0027 | \u0027N%\u0027 | \u0027auto\u0027 | \u0027nil\u0027",
+      "enforcement": "report"
+    },
+    "gridAfter": {
+      "type": "int",
+      "description": "number of trailing grid columns this row skips (w:gridAfter @val). Pairs with wAfter (the preferred width reserved for the skipped span) to shorten the row\u0027s right edge \u2014 produces a ragged/indented table edge.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop gridAfter=1"
+      ],
+      "readback": "integer column count",
+      "enforcement": "report"
+    },
+    "wAfter": {
+      "type": "string",
+      "description": "preferred width of the trailing skipped-column span (w:wAfter w:w/w:type). Same unit-qualified form as cell width: \u0027Ndxa\u0027, \u0027N%\u0027, \u0027auto\u0027, or \u0027nil\u0027.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop wAfter=14dxa"
+      ],
+      "readback": "\u0027Ndxa\u0027 | \u0027N%\u0027 | \u0027auto\u0027 | \u0027nil\u0027",
+      "enforcement": "report"
+    },
+    "cols": {
+      "type": "int",
+      "description": "asserts the new row\u0027s cell count matches the table grid. The row is structurally locked to the existing \u003Ca:tblGrid\u003E \u2014 to widen, add a column first (or set gridSpan on cell 1 to merge into a wider span). Defaults to the existing grid column count when omitted.",
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop cols=2"
+      ],
+      "readback": "n/a (structural \u2014 cell count surfaces via DocumentNode.Children, not Format)",
+      "enforcement": "strict"
+    },
+    "height": {
+      "type": "length",
+      "description": "row height in EMU-parseable length. Defaults to first-row height or ~1cm.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop height=1cm",
+        "--prop height=500"
+      ],
+      "readback": "length in cm (e.g. \u00222cm\u0022)",
+      "enforcement": "report"
+    }
+  },
+  "format": "docx",
+  "elementAliases": [
+    "tr"
+  ],
+  "parent": "table",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/body/tbl[N]/tr[R]"
+    ]
+  },
+  "note": "Row column count defaults to the parent table grid. height uses AtLeast rule; height.exact forces Exact rule."
+}

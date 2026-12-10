@@ -1,0 +1,11 @@
+{
+  "name": "xu-ly-van-phong",
+  "version": "3.0.0",
+  "description": "Enterprise Office Document Engine 3.0",
+  "dependencies": {
+    "docx": "^9.8.1",
+    "exceljs": "^4.4.0",
+    "pptxgenjs": "^4.0.1",
+    "fast-xml-parser": "^4.3.0"
+  }
+}

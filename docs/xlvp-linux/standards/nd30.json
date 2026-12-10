@@ -1,0 +1,116 @@
+{
+  "page": {
+    "size": "A4",
+    "width": "210mm",
+    "height": "297mm",
+    "margin_top": 1134,
+    "margin_bottom": 1134,
+    "margin_left": 1701,
+    "margin_right": 850
+  },
+  "typography": {
+    "font_family": "Times New Roman",
+    "font_color": "000000",
+    "default_font_size": "13pt",
+    "line_spacing": "1.3",
+    "paragraph_spacing_after": "6pt"
+  },
+  "header": {
+    "col_left_width": "6.0cm",
+    "col_right_width": "10.0cm",
+    "character_scale": "95"
+  },
+  "elements": {
+    "co_quan_chu_quan": {
+      "font_size": "12pt",
+      "bold": false,
+      "italic": false,
+      "uppercase": true,
+      "alignment": "center"
+    },
+    "co_quan_ban_hanh": {
+      "font_size": "12pt",
+      "bold": true,
+      "italic": false,
+      "uppercase": true,
+      "alignment": "center"
+    },
+    "quoc_hieu": {
+      "font_size": "12pt",
+      "bold": true,
+      "italic": false,
+      "uppercase": true,
+      "alignment": "center"
+    },
+    "tieu_ngu": {
+      "font_size": "13pt",
+      "bold": true,
+      "italic": false,
+      "uppercase": false,
+      "alignment": "center"
+    },
+    "so_ky_hieu": {
+      "font_size": "13pt",
+      "bold": false,
+      "italic": false,
+      "uppercase": false,
+      "alignment": "center"
+    },
+    "dia_danh_thoi_gian": {
+      "font_size": "13pt",
+      "bold": false,
+      "italic": true,
+      "uppercase": false,
+      "alignment": "center"
+    },
+    "ten_loai_van_ban": {
+      "font_size": "13pt",
+      "bold": true,
+      "italic": false,
+      "uppercase": true,
+      "alignment": "center"
+    },
+    "trich_yeu": {
+      "font_size": "13pt",
+      "bold": true,
+      "italic": false,
+      "uppercase": false,
+      "alignment": "center"
+    },
+    "kinh_gui": {
+      "font_size": "13pt",
+      "bold": false,
+      "italic": false,
+      "uppercase": false,
+      "alignment": "left"
+    },
+    "noi_dung": {
+      "font_size": "13pt",
+      "bold": false,
+      "italic": false,
+      "alignment": "justify",
+      "first_line_indent": "1.25cm",
+      "line_spacing": "1.3"
+    },
+    "chuc_vu_nguoi_ky": {
+      "font_size": "13pt",
+      "bold": true,
+      "italic": false,
+      "uppercase": true,
+      "alignment": "center"
+    },
+    "ten_nguoi_ky": {
+      "font_size": "13pt",
+      "bold": true,
+      "italic": false,
+      "uppercase": false,
+      "alignment": "center"
+    },
+    "noi_nhan": {
+      "font_size": "11pt",
+      "bold": false,
+      "italic": false,
+      "alignment": "left"
+    }
+  }
+}

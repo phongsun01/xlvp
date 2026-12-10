@@ -1,0 +1,181 @@
+﻿{
+  "$schema": "../_schema.json",
+  "format": "docx",
+  "element": "footer",
+  "parent": "/",
+  "addParent": "/",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/footer[N]"
+    ]
+  },
+  "note": "Mirror of header.json \u2014 same surface, stored in FooterParts. Duplicate type per section rejected at Add. A single Add supports at most one text \u002B one field pair. For composite footers like \u0027Page X of Y\u0027 (two fields \u002B literal text), create the footer first, then Add additional runs/fields to its paragraph (/footer[N]/p[1]) one by one \u2014 see examples.",
+  "examples": [
+    "Simple page-number footer: officecli add file.docx / --type footer --prop field=page --prop align=center",
+    "\u0027Page X of Y\u0027 \u2014 must be built in steps after creating the footer:",
+    "  1) officecli add file.docx / --type footer --prop text=\u0022Page \u0022 --prop align=center",
+    "  2) officecli add file.docx \u0022/footer[1]/p[1]\u0022 --type field --prop fieldType=page",
+    "  3) officecli add file.docx \u0022/footer[1]/p[1]\u0022 --type run --prop text=\u0022 of \u0022",
+    "  4) officecli add file.docx \u0022/footer[1]/p[1]\u0022 --type field --prop fieldType=numpages"
+  ],
+  "properties": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "default",
+        "first",
+        "even"
+      ],
+      "aliases": [
+        "kind",
+        "ref"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop type=default"
+      ],
+      "readback": "innerText of HeaderFooterValues",
+      "enforcement": "strict"
+    },
+    "text": {
+      "type": "string",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop text=\u0022My Footer\u0022"
+      ],
+      "readback": "concatenated Text.Descendants",
+      "enforcement": "strict"
+    },
+    "align": {
+      "type": "enum",
+      "values": [
+        "left",
+        "center",
+        "right",
+        "justify",
+        "both",
+        "distribute"
+      ],
+      "aliases": [
+        "alignment"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop align=center"
+      ],
+      "readback": "first-paragraph Justification.Val.InnerText",
+      "enforcement": "strict"
+    },
+    "direction": {
+      "type": "enum",
+      "values": [
+        "rtl",
+        "ltr"
+      ],
+      "aliases": [
+        "dir",
+        "bidi"
+      ],
+      "description": "Reading direction. \u0027rtl\u0027 writes \u003Cw:bidi/\u003E on the footer paragraph, \u003Cw:rtl/\u003E on the paragraph mark, and \u003Cw:rtl/\u003E on every run (text \u002B field runs alike) so Arabic / Hebrew character order reverses end-to-end. \u0027ltr\u0027 clears all three.",
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop direction=rtl"
+      ],
+      "enforcement": "strict"
+    },
+    "font": {
+      "type": "string",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop font=\u0022Arial\u0022"
+      ],
+      "readback": "Ascii or HighAnsi font name",
+      "enforcement": "strict"
+    },
+    "size": {
+      "type": "font-size",
+      "description": "font size. Accepts bare number or pt-suffixed.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop size=12"
+      ],
+      "readback": "unit-qualified pt",
+      "enforcement": "strict"
+    },
+    "bold": {
+      "type": "bool",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop bold=true"
+      ],
+      "readback": "true when bold, key absent otherwise",
+      "enforcement": "strict"
+    },
+    "italic": {
+      "type": "bool",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop italic=true"
+      ],
+      "readback": "true when italic, key absent otherwise",
+      "enforcement": "strict"
+    },
+    "color": {
+      "type": "color",
+      "description": "font color. Accepts #RRGGBB, RRGGBB, named colors (red, blue\u2026), rgb(r,g,b), or 3-char shorthand (F00).",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop color=#FF0000"
+      ],
+      "readback": "#-prefixed uppercase hex",
+      "enforcement": "strict"
+    },
+    "field": {
+      "type": "enum",
+      "values": [
+        "page",
+        "pagenum",
+        "pagenumber",
+        "numpages",
+        "date",
+        "author",
+        "title",
+        "time",
+        "filename"
+      ],
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop field=page"
+      ],
+      "readback": "not surfaced as a distinct key",
+      "enforcement": "strict"
+    }
+  }
+}

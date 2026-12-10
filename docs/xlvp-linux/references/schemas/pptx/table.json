@@ -1,0 +1,408 @@
+﻿{
+  "$schema": "../_schema.json",
+  "element": "table",
+  "properties": {
+    "id": {
+      "type": "number",
+      "add": true,
+      "set": false,
+      "get": true,
+      "description": "cNvPr graphic-frame id; @id in /table[@id=ID]. add honors a caller-supplied id so dump-replay keeps it stable for spTgt animation refs; immutable after creation.",
+      "readback": "integer (cNvPr graphic frame id)",
+      "enforcement": "report"
+    },
+    "zorder": {
+      "type": "number",
+      "description": "z-order in slide shape tree. On add, positions the table (1 = back). On set, re-stacks it: front/back/forward/backward, \u002B1/-1, or a 1-based absolute index.",
+      "aliases": [
+        "z-order",
+        "order"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop zorder=1",
+        "--prop zorder=front"
+      ],
+      "readback": "1-based integer (1 = back)",
+      "enforcement": "report"
+    },
+    "x": {
+      "type": "length",
+      "description": "left offset in EMU-parseable length.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop x=1in"
+      ],
+      "readback": "cm-formatted length",
+      "enforcement": "report"
+    },
+    "y": {
+      "type": "length",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop y=1in"
+      ],
+      "readback": "cm-formatted length",
+      "enforcement": "report"
+    },
+    "height": {
+      "type": "length",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop height=5cm"
+      ],
+      "readback": "cm-formatted length",
+      "enforcement": "report"
+    },
+    "rowHeight": {
+      "type": "length",
+      "description": "uniform row height (EMU). On add, if unspecified it\u0027s derived from \u0027height\u0027 / rows. On set, applies the given height to EVERY row (a convenience for \u0060tr[R] --prop height\u0060 on each); read individual heights back per-row via \u0060tr[R]\u0060.",
+      "aliases": [
+        "rowheight"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop rowHeight=1cm"
+      ],
+      "readback": "not surfaced at table level",
+      "enforcement": "strict"
+    },
+    "colWidths": {
+      "type": "string",
+      "description": "per-column widths as comma- or semicolon-separated lengths (EMU/cm/in/pt). Length must match \u0027cols\u0027; extra/missing entries fall back to the uniform default. Get readback is comma-separated FormatEmu output.",
+      "aliases": [
+        "colwidths"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop colWidths=2cm,3cm,2cm",
+        "--prop colWidths=\u00221in;2in;1in\u0022"
+      ],
+      "readback": "comma-separated length list (e.g. \u00222cm,3cm,2cm\u0022)",
+      "enforcement": "strict"
+    },
+    "headerFill": {
+      "type": "color",
+      "description": "solid fill color applied to row 0 (header).",
+      "aliases": [
+        "headerfill"
+      ],
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop headerFill=#4472C4"
+      ],
+      "readback": "per-cell fill, not aggregated at table level",
+      "enforcement": "strict"
+    },
+    "bodyFill": {
+      "type": "color",
+      "description": "solid fill color applied to rows 1..N (body).",
+      "aliases": [
+        "bodyfill"
+      ],
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop bodyFill=#EEECE1"
+      ],
+      "readback": "per-cell fill, not aggregated at table level",
+      "enforcement": "strict"
+    },
+    "firstRow": {
+      "type": "bool",
+      "add": true,
+      "set": true,
+      "get": true,
+      "description": "tblPr @firstRow flag \u2014 header-row styling enabled.",
+      "readback": "true|false",
+      "enforcement": "report"
+    },
+    "lastRow": {
+      "type": "bool",
+      "add": true,
+      "set": true,
+      "get": true,
+      "description": "tblPr @lastRow flag \u2014 total-row styling enabled.",
+      "readback": "true|false",
+      "enforcement": "report"
+    },
+    "firstCol": {
+      "type": "bool",
+      "add": true,
+      "set": true,
+      "get": true,
+      "description": "tblPr @firstCol flag \u2014 first-column styling enabled.",
+      "readback": "true|false",
+      "enforcement": "report"
+    },
+    "lastCol": {
+      "type": "bool",
+      "add": true,
+      "set": true,
+      "get": true,
+      "description": "tblPr @lastCol flag \u2014 last-column styling enabled.",
+      "readback": "true|false",
+      "enforcement": "report"
+    },
+    "bandedRows": {
+      "type": "bool",
+      "add": true,
+      "set": true,
+      "get": true,
+      "description": "tblPr @bandRow flag \u2014 alternating row banding from the table style.",
+      "readback": "true|false",
+      "enforcement": "report"
+    },
+    "bandedCols": {
+      "type": "bool",
+      "add": true,
+      "set": true,
+      "get": true,
+      "description": "tblPr @bandCol flag \u2014 alternating column banding from the table style.",
+      "readback": "true|false",
+      "enforcement": "report"
+    },
+    "border.all": {
+      "type": "string",
+      "description": "shorthand: applies the border to every edge of every cell. PPT OOXML has no table-level border element \u2014 this fans out to per-cell a:lnL/lnR/lnT/lnB. Format: \u0027WIDTH[ DASH][ COLOR]\u0027 space-separated (e.g. \u00271pt solid FF0000\u0027) or \u0027STYLE;WIDTH;COLOR[;DASH]\u0027 semicolon form (style is ignored \u2014 kept for docx parity). DASH \u2208 solid|dot|dash|lgDash|dashDot|sysDot|sysDash. Use \u0027none\u0027 to clear. Alias: border. Cross-format note: docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 \u2014 pptx is more lenient.",
+      "aliases": [
+        "border"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop border.all=\u00221pt solid FF0000\u0022",
+        "--prop border=\u0022single;1pt;000000\u0022",
+        "--prop border.all=none",
+        "--prop border.all=\u0022single;4;FF0000\u0022"
+      ],
+      "enforcement": "report",
+      "readback": "edge descriptor"
+    },
+    "border.bottom": {
+      "type": "string",
+      "description": "outer bottom border. Format: STYLE[;SIZE[;COLOR[;SPACE]]]. Cross-format note: pptx accepts a space-separated \u0027WIDTH DASH COLOR\u0027 form; docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027. Add/Set only \u2014 read per-cell.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop border.bottom=\u00222pt solid 000000\u0022",
+        "--prop border.bottom=\u0022double;6;0000FF\u0022"
+      ],
+      "enforcement": "report",
+      "readback": "edge descriptor"
+    },
+    "border.horizontal": {
+      "type": "string",
+      "description": "inside-horizontal dividers (between rows). Fans out to bottom of rows 1..N-1 plus top of rows 2..N. PPT has no native inside-border element. Alias: border.insideH. Cross-format note: docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 \u2014 pptx is more lenient.",
+      "aliases": [
+        "border.insideh",
+        "border.insideH"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop border.horizontal=\u00221pt solid CCCCCC\u0022",
+        "--prop border.horizontal=\u0022single;4;CCCCCC\u0022"
+      ],
+      "enforcement": "report",
+      "readback": "n/a (PPT has no native inside-border emit on Get)"
+    },
+    "border.left": {
+      "type": "string",
+      "description": "outer left edge: applies to the left of column-1 cells in every row only. Format same as border.all. Cross-format note: docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 \u2014 pptx is more lenient.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop border.left=\u00221pt solid 808080\u0022",
+        "--prop border.left=\u0022single;4\u0022"
+      ],
+      "enforcement": "report",
+      "readback": "edge descriptor"
+    },
+    "border.right": {
+      "type": "string",
+      "description": "outer right edge: applies to the right of last-column cells in every row only. Format same as border.all. Cross-format note: docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 \u2014 pptx is more lenient.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop border.right=\u00221pt solid 808080\u0022",
+        "--prop border.right=\u0022single;4\u0022"
+      ],
+      "enforcement": "report",
+      "readback": "edge descriptor"
+    },
+    "border.top": {
+      "type": "string",
+      "description": "outer top border. Format: STYLE[;SIZE[;COLOR[;SPACE]]]. Cross-format note: pptx accepts a space-separated \u0027WIDTH DASH COLOR\u0027 form; docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 (SIZE is in 1/8 pt units). Add/Set only \u2014 table-level border readback is not surfaced today; inspect per-cell border.top instead.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop border.top=\u00222pt solid 000000\u0022",
+        "--prop border.top=\u0022single;4;000000\u0022"
+      ],
+      "enforcement": "report",
+      "readback": "edge descriptor"
+    },
+    "border.vertical": {
+      "type": "string",
+      "description": "inside-vertical dividers (between columns). Fans out to right of cols 1..M-1 plus left of cols 2..M. Alias: border.insideV. Cross-format note: docx only accepts the semicolon form \u0027STYLE;SIZE;COLOR\u0027 \u2014 pptx is more lenient.",
+      "aliases": [
+        "border.insidev",
+        "border.insideV"
+      ],
+      "add": true,
+      "set": true,
+      "get": false,
+      "examples": [
+        "--prop border.vertical=\u00221pt solid CCCCCC\u0022",
+        "--prop border.vertical=\u0022single;4;CCCCCC\u0022"
+      ],
+      "enforcement": "report",
+      "readback": "n/a (PPT has no native inside-border emit on Get)"
+    },
+    "name": {
+      "type": "string",
+      "description": "NonVisualDrawingProperties Name (used for stable @name addressing).",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop name=SalesData",
+        "--prop name=Summary"
+      ],
+      "readback": "name string",
+      "enforcement": "strict"
+    },
+    "cols": {
+      "type": "int",
+      "description": "number of columns (ignored if \u0027data\u0027 is supplied).",
+      "add": true,
+      "set": false,
+      "get": true,
+      "examples": [
+        "--prop cols=3"
+      ],
+      "readback": "integer column count from first row",
+      "enforcement": "strict"
+    },
+    "data": {
+      "type": "string",
+      "description": "inline CSV-ish data (\u0027H1,H2;R1C1,R1C2\u0027) or CSV file/URL/data-URI resolvable by FileSource.",
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop data=\u0022A,B;1,2\u0022"
+      ],
+      "readback": "n/a (seeds cells at Add time)",
+      "enforcement": "strict"
+    },
+    "rows": {
+      "type": "int",
+      "description": "number of rows (ignored if \u0027data\u0027 is supplied).",
+      "add": true,
+      "set": false,
+      "get": true,
+      "examples": [
+        "--prop rows=3"
+      ],
+      "readback": "integer row count",
+      "enforcement": "strict"
+    },
+    "width": {
+      "type": "string",
+      "description": "table width in twips (Dxa) or percent (\u002750%\u0027 \u2192 Pct).",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop width=10cm",
+        "--prop width=9000"
+      ],
+      "readback": "Dxa twips or pct50ths",
+      "enforcement": "report"
+    },
+    "style": {
+      "type": "string",
+      "description": "table style name or GUID (accepted aliases: tableStyle, tableStyleId). Valid names: medium1..4, light1..3, dark1..2, none, or a direct {GUID}.",
+      "values": [
+        "medium1",
+        "medium2",
+        "medium3",
+        "medium4",
+        "light1",
+        "light2",
+        "light3",
+        "dark1",
+        "dark2",
+        "none"
+      ],
+      "aliases": [
+        "tableStyle",
+        "tableStyleId"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop style=medium2",
+        "--prop style=light1",
+        "--prop style=dark1"
+      ],
+      "readback": "style name when resolvable, else GUID",
+      "enforcement": "strict"
+    }
+  },
+  "format": "pptx",
+  "parent": "slide",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "stable": [
+      "/slide[N]/table[@id=ID]",
+      "/slide[N]/table[@name=NAME]"
+    ],
+    "positional": [
+      "/slide[N]/table[M]"
+    ]
+  },
+  "note": "GraphicFrame wrapping Drawing.Table. Seed data inline via \u0060data\u0060 (semicolons split rows, commas split cells) or per-cell via \u0060r{R}c{C}\u0060 props. \u0060get /slide[N]/table[K]\u0060 defaults to --depth=1 (table \u002B row stubs only; large tables at depth=2 dominate the response). Use --depth 2 or address cells directly via \u0060/slide[N]/table[K]/row[R]/cell[C]\u0060. A table-level \u0060fill=COLOR\u0060 fans the fill out to every cell (there is no separate table-level fill readback \u2014 read the per-cell fill).",
+  "children": [
+    {
+      "element": "row",
+      "pathSegment": "tr",
+      "cardinality": "1..n"
+    },
+    {
+      "element": "column",
+      "pathSegment": "col",
+      "cardinality": "1..n"
+    }
+  ]
+}

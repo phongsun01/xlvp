@@ -1,0 +1,13 @@
+*.update
+*.log
+*.lock
+.system_generated/
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.idea/
+.vscode/
+.DS_Store
+tests/

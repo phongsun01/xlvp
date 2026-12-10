@@ -10,4 +10,6 @@ venv/
 .idea/
 .vscode/
 .DS_Store
-tests/
+tests/*.docx
+tests/*.md
+tests/generate_test_doc.py

@@ -2,6 +2,17 @@
 
 Toàn bộ lịch sử nâng cấp, sửa lỗi và cải tiến của dự án.
 
+## [2.3.0] - 2026-12-10
+
+### 📌 Tính năng Mới (Features)
+* **Hệ thống `Checkpoint / Undo` đa nền tảng (`xlvp/checkpoint.py`)**: Tự động chụp snapshot trước khi sửa tài liệu (`.docx`, `.xlsx`, `.pptx`) vào `tempfile.gettempdir()/xlvp_checkpoints`, chuẩn hóa đường dẫn bằng `Path.resolve()` (tương thích symlink và case-sensitive trên Linux), kiểm tra toàn vẹn bằng SHA-256 và giới hạn mặc định 20 bước gần nhất.
+* **CLI `xlvp` (`xlvp/cli.py`)**: Bổ sung `[project.scripts]` trong `pyproject.toml` với các lệnh `xlvp undo <file> [--steps N]`, `xlvp history <file>`, `xlvp clear-history <file>`.
+* **Tích hợp Dual-Path**: Gắn checkpoint tự động vào `XLVPClient.execute_batch()` / `convert_markdown_to_docx()` (kèm `client.undo()` / `client.history()`) và đường Python fallback trong `clean-data-xls/scripts/clean_xlsx.py` khi chạy trên Linux hoặc không có `officecli`.
+
+### 🛠️ Cải tiến & Kiểm thử
+* **Cập nhật `scripts/install_linux.sh`**: Tự động chạy `pip install -e .` để kích hoạt lệnh CLI `xlvp` trên Linux.
+* **Khôi phục `tests/`**: Bổ sung `tests/test_checkpoint.py` (8 unit test đa nền tảng dùng `tempfile.TemporaryDirectory`) và cập nhật kế hoạch nâng cấp tại `docs/ke-hoach-nang-cap-tu-rainyai.md`.
+
 ## [2.2.0] - 2026-10-22
 
 ### 📌 Cải tiến Tài liệu & Đồng bộ Hệ sinh thái

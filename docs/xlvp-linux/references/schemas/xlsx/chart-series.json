@@ -1,0 +1,327 @@
+﻿{
+  "$schema": "../_schema.json",
+  "element": "chart-series",
+  "properties": {
+    "valuesRef": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "A1 cell range backing the series values.",
+      "readback": "A1 range string",
+      "enforcement": "report"
+    },
+    "trendline.dispEq": {
+      "type": "bool",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "trendline displayEquation flag.",
+      "readback": "true when shown",
+      "enforcement": "report"
+    },
+    "trendline.dispRSqr": {
+      "type": "bool",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "trendline displayRSquaredValue flag.",
+      "readback": "true when shown",
+      "enforcement": "report"
+    },
+    "alpha": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "series fill alpha readback in OOXML units (0..100000 = 0..100%). Distinct from chart-level \u0060transparency\u0060 which is the percent input on Add/Set.",
+      "readback": "integer 0..100000 (OOXML alpha units)",
+      "enforcement": "report"
+    },
+    "outlineColor": {
+      "type": "color",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "per-series outline color readback.",
+      "readback": "#RRGGBB or scheme reference",
+      "enforcement": "report"
+    },
+    "categories": {
+      "type": "string",
+      "description": "per-series category override; range reference only.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop series1.categories=\u0022Sheet1!$A$2:$A$5\u0022"
+      ],
+      "enforcement": "report",
+      "readback": "as emitted by handler (per-format details vary)"
+    },
+    "categoriesRef": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "A1 cell range backing the category labels.",
+      "readback": "A1 range string",
+      "enforcement": "report"
+    },
+    "color": {
+      "type": "color",
+      "description": "series fill color.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop series1.color=#4472C4",
+        "--prop series1.color=4472C4"
+      ],
+      "readback": "#-prefixed uppercase hex",
+      "enforcement": "report"
+    },
+    "dataLabels.numFmt": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "per-series data label number format readback.",
+      "readback": "format code",
+      "enforcement": "report"
+    },
+    "dataLabels.separator": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "per-series data label separator string readback.",
+      "readback": "separator string",
+      "enforcement": "report"
+    },
+    "errBars": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "error bar value type (fixed, percent, stddev, stderr); accepted aliases: fixedValue, percentage/pct, standardDeviation, standardError. Pass \u0027none\u0027 to clear. Silently ignored on series types that don\u0027t support error bars.",
+      "readback": "OOXML errValType token",
+      "enforcement": "lenient"
+    },
+    "invertIfNeg": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "invert color for negative values. Bar/column/area/pie series only; line/scatter silently ignore.",
+      "readback": "true | false",
+      "enforcement": "lenient"
+    },
+    "lineDash": {
+      "type": "enum",
+      "values": [
+        "solid",
+        "sysDash",
+        "sysDot",
+        "sysDashDot",
+        "lgDash",
+        "lgDashDot",
+        "lgDashDotDot",
+        "dash",
+        "dashDot",
+        "dot",
+        "longDash"
+      ],
+      "set": true,
+      "get": true,
+      "aliases": [
+        "dash"
+      ],
+      "description": "series line dash style. Set accepts user-friendly aliases (dash/dot/dashDot/longDash); Get returns OOXML token (sysDash/sysDot/sysDashDot/lgDash). \u0027dashDotDot\u0027 has no native enum member and is accepted as an alias for sysDashDotDot \u2014 Get readback will return sysDashDotDot. \u0027solid\u0027 is the only round-trip-stable value.",
+      "examples": [
+        "--prop lineDash=dash",
+        "--prop lineDash=solid"
+      ],
+      "readback": "OOXML preset dash token",
+      "enforcement": "report"
+    },
+    "lineWidth": {
+      "type": "number",
+      "set": true,
+      "get": true,
+      "description": "series line width in points (e.g. 1.5).",
+      "examples": [
+        "--prop lineWidth=1.5"
+      ],
+      "readback": "numeric width in points",
+      "enforcement": "report"
+    },
+    "marker": {
+      "type": "string",
+      "set": true,
+      "get": true,
+      "description": "per-series marker symbol. Values: circle, dash, diamond, dot, plus, square, star, triangle, x, none, auto. Supports \u0027symbol:size:COLOR\u0027 compound form (e.g. \u0027circle:8:FF0000\u0027). Applies to line/scatter/radar series. (picture markers are not implemented.)",
+      "examples": [
+        "--prop marker=circle",
+        "--prop marker=\u0022circle:8:FF0000\u0022"
+      ],
+      "readback": "marker symbol name",
+      "enforcement": "report"
+    },
+    "markerSize": {
+      "type": "number",
+      "set": true,
+      "get": true,
+      "description": "marker size in points (2\u201372). Applies when marker is not \u0027none\u0027.",
+      "examples": [
+        "--prop markerSize=8"
+      ],
+      "readback": "integer",
+      "enforcement": "report"
+    },
+    "markerColor": {
+      "type": "string",
+      "aliases": [
+        "marker.color"
+      ],
+      "set": true,
+      "get": true,
+      "description": "per-series marker fill color (line/scatter/radar). Preserves existing symbol and size \u2014 pair with marker=/markerSize= to set the triplet independently. Round-trips via Reader\u0027s spPr/solidFill probe.",
+      "examples": [
+        "--prop markerColor=FF0000"
+      ],
+      "readback": "hex color, e.g. #FF0000",
+      "enforcement": "report"
+    },
+    "name": {
+      "type": "string",
+      "description": "series name shown in legend and data labels.",
+      "aliases": [
+        "title"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop name=\u0022Q1\u0022",
+        "--prop series1.name=\u0022Q1\u0022",
+        "--prop name=\u0022Product A\u0022",
+        "--prop series1.name=\u0022Product A\u0022",
+        "--prop name=\u0022Revenue\u0022",
+        "--prop series1.name=\u0022Revenue\u0022"
+      ],
+      "readback": "series name string",
+      "enforcement": "report"
+    },
+    "nameRef": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "A1 cell reference backing the series name.",
+      "readback": "A1 cell reference",
+      "enforcement": "report"
+    },
+    "scatterStyle": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "scatter sub-style (line/lineMarker/marker/smooth/smoothMarker/none).",
+      "readback": "OOXML scatterStyle token",
+      "enforcement": "report"
+    },
+    "secondaryAxis": {
+      "type": "bool",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "true when the chart has more than one value axis (this series uses the secondary).",
+      "readback": "true | false",
+      "enforcement": "report"
+    },
+    "smooth": {
+      "type": "string",
+      "description": "smooth line interpolation for line/scatter series (true|false).",
+      "appliesWhen": {
+        "parent.chartType": [
+          "line",
+          "scatter"
+        ]
+      },
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop smooth=true"
+      ],
+      "readback": "true | false",
+      "enforcement": "report"
+    },
+    "values": {
+      "type": "string",
+      "description": "comma-separated numbers, OR a cell range reference (Sheet1!B2:B13)",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop series1.values=\u0022120,150,180\u0022",
+        "--prop series1.values=\u0022Sheet1!$B$2:$B$5\u0022",
+        "--prop series1.values=\u0022120,150,180,210\u0022"
+      ],
+      "enforcement": "strict"
+    },
+    "bubbleSize": {
+      "type": "string",
+      "description": "bubble chart per-point sizes; comma-separated numbers OR a cell range reference. Defaults to the y-values when omitted.",
+      "appliesWhen": {
+        "parent.chartType": [
+          "bubble"
+        ]
+      },
+      "add": true,
+      "set": false,
+      "get": true,
+      "examples": [
+        "--prop series1.bubbleSize=\u002210,20,30\u0022",
+        "--prop series1.bubbleSize=\u0022Sheet1!$D$1:$D$3\u0022"
+      ],
+      "readback": "comma-separated numeric list (cached values)",
+      "enforcement": "report"
+    },
+    "bubbleSizeRef": {
+      "type": "string",
+      "description": "A1 cell range backing bubble per-point sizes. Coexists with bubbleSize (the literal becomes the numCache).",
+      "appliesWhen": {
+        "parent.chartType": [
+          "bubble"
+        ]
+      },
+      "add": true,
+      "set": false,
+      "get": true,
+      "examples": [
+        "--prop series1.bubbleSizeRef=\u0022Sheet1!$D$1:$D$3\u0022"
+      ],
+      "readback": "A1 range string",
+      "enforcement": "report"
+    }
+  },
+  "format": "xlsx",
+  "elementAliases": [
+    "series",
+    "chartseries"
+  ],
+  "parent": "chart",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "remove": false
+  },
+  "paths": {
+    "positional": [
+      "/SheetName/chart[N]/series[K]"
+    ]
+  },
+  "note": "At chart-Add time, series pass as dotted props on the parent chart (series1.name, series1.values, series1.color, series1.categories); afterwards \u0060add --type chart-series\u0060 on the chart parent (/SheetName/chart[N]) appends a series \u2014 values/categories accept cell ranges (resolved to refs with cached snapshots) or literal comma-separated data; the chart must already have at least one series to derive structure from. Combo charts (mixed chartType / secondary axis) are unsupported \u2014 create separate charts. \u0060lineStyle\u0060 is not a key (rejected as UNSUPPORTED \u2014 use lineWidth \u002B lineDash). remove is NOT supported on this element: recreate the chart with the full series list instead."
+}

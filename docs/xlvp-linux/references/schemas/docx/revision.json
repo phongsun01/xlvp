@@ -1,0 +1,286 @@
+﻿{
+  "$schema": "../_schema.json",
+  "format": "docx",
+  "element": "revision",
+  "elementAliases": [
+    "ins",
+    "del",
+    "moveto",
+    "movefrom"
+  ],
+  "parent": "paragraph|run|table|row|cell|section",
+  "operations": {
+    "add": false,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": false,
+    "note": "\u0060set: true\u0060 covers the action verb (revision.action on a /revision selector or native path). \u0060add: false\u0060 here means the *revision element itself* has no Add surface \u2014 tracked changes are created indirectly via \u0060revision.type\u0060 / \u0060revision.author\u0060 / \u0060revision.date\u0060 / \u0060revision.id\u0060 on the host run/paragraph/table/row/cell/section, where they read as \u0060add: true\u0060 / \u0060set: true\u0060. Per-property add/set flags below describe behavior on the synthetic /revision node, not on the host."
+  },
+  "paths": {
+    "positional": [
+      "/revision[N]",
+      "/body/p[N]/ins[M]",
+      "/body/p[N]/del[M]"
+    ],
+    "selector": [
+      "/revision",
+      "/revision[@id=N]",
+      "/revision[@id=N][@type=moveFrom|moveTo]",
+      "/revision[@author=NAME]",
+      "/revision[@type=ins|del|format|moveFrom|moveTo]",
+      "/revision[@author=NAME][@type=TYPE]"
+    ]
+  },
+  "note": "Tracked-change marker. \u0060query revision\u0060 enumerates every w:ins / w:del / w:moveFrom / w:moveTo / w:*PrChange in the document. The synthetic Path is \u0060/revision[@id=N]\u0060 when the marker carries a stable w:id (true for everything Word/WPS writes), falling back to positional \u0060/revision[N]\u0060 only for markers without an id \u2014 same precedence as paragraphs (\u0060p[@paraId=\u2026]\u0060 \u2192 \u0060p[N]\u0060). When the same w:id is shared by more than one marker (canonical case: a moveFrom/moveTo pair binds via shared id), the Path is disambiguated as \u0060/revision[@id=N][@type=moveFrom]\u0060 / \u0060[@type=moveTo]\u0060 so single-end addressing stays unique. \u0060set /revision[@id=N]\u0060 without the type segment still acts on both ends together (pair-wise accept/reject, the usual move-revision intent). Use the @id= form in scripts; positional indexes shift after accept/reject. Both \u0060get /revision[@id=N]\u0060 and \u0060set /revision[@id=N] --prop revision.action=\u2026\u0060 accept the same path. Two disjoint property namespaces: \u0060revision.type=ins|del|format|moveFrom|moveTo\u0060 creates a tracked change (used with add/set on the host run/paragraph/table/row/cell/section), while \u0060revision.action=accept|reject\u0060 acts on existing markers via /revision selectors or native paths (/body/p[N], /body/p[N]/r[M], etc.). The two namespaces are mutually exclusive \u2014 mixing revision.action with any revision.type/.author/.date/.id key is rejected as ambiguous. Bare \u0060revision=\u2026\u0060 is no longer accepted. **Find \u002B revision** (matches Word\u0027s Find\u0026Replace with Track Changes on): \u0060set \u003Cpath\u003E --prop find=PATTERN [--prop regex=true] --prop revision.author=NAME\u0060 infers the marker shape from the operation \u2014 \u0060--prop replace=NEW\u0060 produces a w:del(old) \u002B w:ins(new) pair, \u0060--prop replace=\u0060 (empty) produces w:del only, format props (bold, font.color, \u2026) produce one w:rPrChange per matched run, and paragraph-scope props (align, indent, \u2026) produce one w:pPrChange per matched paragraph. The handler auto-allocates a fresh revision.id per marker, so \u0060--prop revision.id=\u2026\u0060 is rejected on find (would collide across markers). \u0060revision.type=ins|del|moveFrom|moveTo\u0060 and \u0060revision.action=\u2026\u0060 are also rejected on find \u2014 the shape is inferred and the action verb belongs on the selector, not the creation context. \u0060find\u0060 / \u0060replace\u0060 / \u0060regex\u0060 themselves are cross-cutting Set keywords (not revision-specific properties; not listed below) \u2014 pairing any of them with \u0060revision.author\u0060 routes the find pass through the track-changes pipeline. Separate from \u0060revisionNumber\u0060 on / (document save counter) and \u0060trackChanges\u0060 on /settings (track-mode toggle).",
+  "properties": {
+    "type": {
+      "type": "enum",
+      "values": [
+        "ins",
+        "del",
+        "moveTo",
+        "moveFrom",
+        "format"
+      ],
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [
+        "query revision[@type=ins]"
+      ],
+      "readback": "revision type (read-only on the revision node; create with --prop revision.type=\u2026 on the host element)",
+      "enforcement": "report"
+    },
+    "text": {
+      "type": "string",
+      "description": "text content for ins / content marker for del (read-only).",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "concatenated text (read-only)",
+      "enforcement": "report"
+    },
+    "author": {
+      "type": "string",
+      "description": "Author of the revision. Surfaced on \u0060query revision\u0060 nodes and on host elements (run/paragraph/\u2026) that carry an ins/del/*PrChange ancestor. Supply via --prop revision.author=\u2026 on the host element to create. **Run host is stricter:** \u0060set \u003Crun\u003E --prop revision.author=X\u0060 alone is rejected \u2014 without an action to attribute, the legacy fallback wrote an empty-snapshot rPrChange (recording no change). Either pair revision.author with a real format prop (\u0060--prop bold=true\u0060), or pass \u0060--prop revision.type=ins|del|moveFrom|moveTo\u0060 so the wrap itself is the action. The same strictness applies to bare \u0060revision.type=format\u0060 on Run. Non-Run hosts (paragraph/table/row/cell/section) still accept bare attribution and emit an empty-snapshot *PrChange \u2014 needed for dump\u2192batch round-trip of table-level markers whose pre-change baseline can\u0027t be reconstructed. Also accepted alongside \u0060find\u0060 (and \u0060replace\u0060 / format / paragraph props) \u2014 the find dispatch wraps each match in the matching marker shape and attributes it to this author.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [
+        "query revision[@author=Alice]",
+        "set /body --prop find=fox --prop replace=cat --prop revision.author=Alice",
+        "set /body --prop find=red --prop bold=true --prop revision.author=Bob",
+        "set /body --prop find=BAD --prop replace= --prop revision.author=Carol",
+        "set /body --prop \u0027find=\\$\\d\u002B\u0027 --prop regex=true --prop bold=true --prop revision.author=Dave"
+      ],
+      "readback": "revision author (read-only on the revision node)",
+      "enforcement": "report"
+    },
+    "date": {
+      "type": "string",
+      "description": "ISO-8601 timestamp (read-only on the revision node). Supply via --prop revision.date=\u2026 on the host element to create.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "Date attribute (read-only)",
+      "enforcement": "report"
+    },
+    "id": {
+      "type": "integer",
+      "description": "w:id attribute. Stable across save; pair moveFrom/moveTo by reusing the same id. Supply via --prop revision.id=\u2026 on the host element.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "revision id (read-only on the revision node)",
+      "enforcement": "report"
+    },
+    "nativePath": {
+      "type": "string",
+      "description": "Path to the underlying w:ins/w:del/w:moveFrom/w:moveTo/w:*PrChange element in document DOM terms (e.g. /body/p[2]/ins[1]). Use it to address the revision via the action native-path form: \u0060set \u003CnativePath\u003E --prop revision.action=accept|reject\u0060. Emitted on \u0060query revision\u0060 synthetic nodes only.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [
+        "set /body/p[2]/ins[1] --prop revision.action=accept"
+      ],
+      "readback": "DOM path to the revision element (read-only)",
+      "enforcement": "report"
+    },
+    "action": {
+      "type": "enum",
+      "values": [
+        "accept",
+        "reject"
+      ],
+      "description": "Accept / reject verb. Lives in a disjoint namespace from the creation keys above; mixing with revision.type/.author/.date/.id throws. Walks matching elements in reverse document order so /revision[N] paths don\u0027t shift mid-batch.",
+      "add": false,
+      "set": true,
+      "get": false,
+      "examples": [
+        "set /revision --prop revision.action=accept",
+        "set \u0027/revision[@author=Alice]\u0027 --prop revision.action=reject",
+        "set \u0027/revision[@type=ins]\u0027 --prop revision.action=accept",
+        "set /revision[@id=42] --prop revision.action=accept",
+        "set \u0027/revision[@id=42][@type=moveTo]\u0027 --prop revision.action=reject",
+        "set /revision[3] --prop revision.action=accept",
+        "set /body/p[1]/r[2] --prop revision.action=reject"
+      ],
+      "readback": "(action is a verb \u2014 not surfaced on get)",
+      "enforcement": "strict"
+    },
+    "paraMarkIns.author": {
+      "type": "string",
+      "description": "Author of a paragraph-mark-only insertion (w:rPr/w:ins inside the paragraph\u0027s pPr/rPr \u2014 the \u00B6 mark itself is part of the inserted change, distinct from a run-level w:ins wrapping content). Surfaced on paragraph nodes via get/query; on dump\u2192batch the emitter rewrites it to bare revision.author on the synthetic paragraph \u002B strips revision.type so the bare-attribution path defaults the type to ins.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "paragraph-mark insertion author (read-only)",
+      "enforcement": "report"
+    },
+    "paraMarkIns.date": {
+      "type": "string",
+      "description": "ISO-8601 timestamp companion to paraMarkIns.author.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "paragraph-mark insertion date (read-only)",
+      "enforcement": "report"
+    },
+    "paraMarkIns.id": {
+      "type": "int",
+      "description": "w:id of the paragraph-mark insertion. Get-only companion to paraMarkIns.author/.date.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "enforcement": "report"
+    },
+    "paraMarkDel.author": {
+      "type": "string",
+      "description": "Author of a paragraph-mark deletion (w:rPr/w:del in pPr/rPr \u2014 the \u00B6 join is tracked as a deletion). Deletion counterpart of paraMarkIns.author. Get-only.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "enforcement": "report"
+    },
+    "paraMarkDel.date": {
+      "type": "string",
+      "description": "ISO-8601 timestamp companion to paraMarkDel.author.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "enforcement": "report"
+    },
+    "paraMarkDel.id": {
+      "type": "int",
+      "description": "w:id of the paragraph-mark deletion. Get-only.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "enforcement": "report"
+    },
+    "revision.beforeLost": {
+      "type": "bool",
+      "description": "Get-only signal: true when a *PrChange \u0027before\u0027 property snapshot cannot round-trip through dump\u2192batch (the prior-formatting baseline is lost on replay). Lets the batch emitter warn rather than silently drop it.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "enforcement": "report"
+    },
+    "sectPrChange.author": {
+      "type": "string",
+      "description": "Author of a w:sectPrChange on a section (revision.type=format equivalent at section scope; surfaced as a distinct key because the snapshot lives in a different OOXML wrapper than rPrChange/pPrChange).",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "section property-change author (read-only)",
+      "enforcement": "report"
+    },
+    "sectPrChange.date": {
+      "type": "string",
+      "description": "ISO-8601 timestamp companion to sectPrChange.author.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "section property-change date (read-only)",
+      "enforcement": "report"
+    },
+    "sectPrChange.id": {
+      "type": "string",
+      "description": "Stable w:id companion to sectPrChange.author; preserved across dump\u2192batch so the marker\u0027s identity survives the round-trip.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "section property-change id (read-only)",
+      "enforcement": "report"
+    },
+    "tblPrChange.author": {
+      "type": "string",
+      "description": "Author of a w:tblPrChange on a table (table-properties revision \u2014 borders/style/layout snapshot).",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "table property-change author (read-only)",
+      "enforcement": "report"
+    },
+    "tblPrChange.date": {
+      "type": "string",
+      "description": "ISO-8601 timestamp companion to tblPrChange.author.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "table property-change date (read-only)",
+      "enforcement": "report"
+    },
+    "trPrChange.author": {
+      "type": "string",
+      "description": "Author of a w:trPrChange on a table row (row-properties revision \u2014 row height/header/cantSplit snapshot). Separate from w:trPr/w:ins (= row insertion as tracked change).",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "row property-change author (read-only)",
+      "enforcement": "report"
+    },
+    "trPrChange.date": {
+      "type": "string",
+      "description": "ISO-8601 timestamp companion to trPrChange.author.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "row property-change date (read-only)",
+      "enforcement": "report"
+    },
+    "tcPrChange.author": {
+      "type": "string",
+      "description": "Author of a w:tcPrChange on a table cell (cell-properties revision \u2014 borders/shading/width snapshot). Separate from w:tcPr/w:cellIns/w:cellDel (= cell insertion/deletion).",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "cell property-change author (read-only)",
+      "enforcement": "report"
+    },
+    "tcPrChange.date": {
+      "type": "string",
+      "description": "ISO-8601 timestamp companion to tcPrChange.author.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "examples": [],
+      "readback": "cell property-change date (read-only)",
+      "enforcement": "report"
+    }
+  }
+}

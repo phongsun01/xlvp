@@ -196,9 +196,15 @@ def main():
             return
 
     print("\n[INFO] Đang áp dụng sửa chữa...")
-    # Lưu file output
+    # Lưu file output (tạo checkpoint nếu xlvp có sẵn để hỗ trợ undo trên cả Linux/Windows)
     output_path = args.output or args.input.replace(".xlsx", "_cleaned.xlsx")
-    wb.save(output_path)
+    try:
+        from xlvp.checkpoint import CheckpointManager
+        cp_mgr = CheckpointManager()
+        with cp_mgr.checkpoint(output_path, label="clean_xlsx"):
+            wb.save(output_path)
+    except ImportError:
+        wb.save(output_path)
     print(f"[DONE] Đã lưu file sạch tại: {output_path}")
 
 

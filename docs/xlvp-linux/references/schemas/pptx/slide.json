@@ -1,0 +1,252 @@
+﻿{
+  "$schema": "../_schema.json",
+  "format": "pptx",
+  "element": "slide",
+  "parent": "presentation",
+  "operations": {
+    "add": true,
+    "set": true,
+    "get": true,
+    "query": true,
+    "remove": true
+  },
+  "paths": {
+    "positional": [
+      "/slide[N]"
+    ]
+  },
+  "note": "Layouts are resolved by name (ResolveSlideLayout). \u0027title\u0027/\u0027text\u0027 shorthand inserts title/content text shapes at Add. Transition \u0060morph\u2026\u0060 auto-prefixes shape names. Newly added slides have no placeholders \u2014 populate via title/text shorthand, \u0060--type placeholder --prop phType=title\u0060, or \u0060--type shape|textbox\u0060.",
+  "properties": {
+    "layout": {
+      "type": "string",
+      "description": "slide layout name (e.g. \u0027Title Slide\u0027, \u0027Title and Content\u0027). Resolved against the presentation\u0027s slide masters. The \u0060layout\u0060 property is metadata only \u2014 placeholder slots defined in the layout are NOT auto-materialized on the slide. To populate slots: pass \u0060--prop title=\u2026\u0060 to auto-emit a title placeholder shape (phType=title); pass \u0060--prop text=\u2026\u0060 to auto-emit a body placeholder shape (phType=body); or add placeholders explicitly with \u0060--type placeholder --prop phType=\u003Crole\u003E\u0060.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop layout=\u0022Title Slide\u0022"
+      ],
+      "readback": "layout name string",
+      "enforcement": "report"
+    },
+    "title": {
+      "type": "string",
+      "description": "title text. Creates a Title shape at Add time, carrying \u003Cp:ph type=\u0022title\u0022/\u003E. To modify or read the title text after creation, target the title shape directly (e.g. /slide[N]/shape[@phType=title]).",
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop title=\u0022Introduction\u0022"
+      ],
+      "readback": "not surfaced at slide level; descend into the title shape",
+      "enforcement": "report"
+    },
+    "text": {
+      "type": "string",
+      "description": "content body text. Creates a Content text shape at Add time, carrying \u003Cp:ph type=\u0022body\u0022 idx=\u00221\u0022/\u003E so it binds to the layout\u0027s body slot.",
+      "add": true,
+      "set": false,
+      "get": false,
+      "examples": [
+        "--prop text=\u0022Body text\u0022"
+      ],
+      "readback": "not surfaced at slide level",
+      "enforcement": "report"
+    },
+    "background": {
+      "type": "color",
+      "description": "slide background. Accepts: hex color (\u0060#RGB\u0060, \u0060#RRGGBB\u0060, \u0060#RRGGBBAA\u0060 for solid\u002Balpha), scheme color (\u0060accent1\u0060..\u0060accent6\u0060, \u0060dark1\u0060, \u0060dark2\u0060, \u0060light1\u0060, \u0060light2\u0060, \u0060hyperlink\u0060, \u0060followedHyperlink\u0060), \u0060transparent\u0060 (or \u0060none\u0060/\u0060clear\u0060), linear gradient \u0060C1-C2[-C3][-angle]\u0060 (angle in degrees, also accepts \u0060LINEAR;C1;C2[;angle]\u0060), radial gradient \u0060radial:C1-C2[-focus]\u0060 (focus: \u0060tl\u0060/\u0060tr\u0060/\u0060bl\u0060/\u0060br\u0060/\u0060center\u0060), path gradient \u0060path:C1-C2[-focus]\u0060, and image fill \u0060image:/path/to/file\u0060 (local path; pair with \u0060background.mode\u0060/\u0060background.alpha\u0060/\u0060background.scale\u0060).",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop background=#FFFFFF"
+      ],
+      "readback": "resolved background descriptor",
+      "enforcement": "report"
+    },
+    "transition": {
+      "type": "string",
+      "description": "transition name (fade, push, wipe, morph, etc.). \u0027morph...\u0027 triggers auto-prefixing of shape names.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop transition=fade"
+      ],
+      "readback": "transition name",
+      "enforcement": "report"
+    },
+    "advanceTime": {
+      "type": "number",
+      "description": "auto-advance time in milliseconds (integer). e.g. 5000 = 5 seconds.",
+      "aliases": [
+        "advancetime"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop advanceTime=5000"
+      ],
+      "readback": "milliseconds (integer)",
+      "enforcement": "report"
+    },
+    "advanceClick": {
+      "type": "bool",
+      "description": "advance on click.",
+      "aliases": [
+        "advanceclick"
+      ],
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop advanceClick=true"
+      ],
+      "readback": "true/false",
+      "enforcement": "report"
+    },
+    "notes": {
+      "type": "string",
+      "description": "slide notes text. Set-only at creation time.",
+      "add": false,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop notes=\u0022Speaker notes here\u0022"
+      ],
+      "readback": "notes text when present",
+      "enforcement": "report"
+    },
+    "hidden": {
+      "type": "bool",
+      "description": "true when the slide is hidden from slideshow (Slide/@show=false).",
+      "add": true,
+      "set": true,
+      "get": true,
+      "readback": "true if slide is hidden in slideshow",
+      "enforcement": "report"
+    },
+    "name": {
+      "type": "string",
+      "description": "slide name (cSld/@name) \u2014 shown by PowerPoint accessibility/VBA tooling and preserved on round-trip.",
+      "add": true,
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop name=\u0022Agenda\u0022"
+      ],
+      "readback": "slide name when present",
+      "enforcement": "report"
+    },
+    "layoutType": {
+      "type": "string",
+      "description": "slide layout type name as encoded on the underlying SlideLayout (e.g. blank, title, titleOnly, twoContent, obj, txAndObj). Distinct from \u0060layout\u0060, which is the user-facing layout display name.",
+      "add": false,
+      "set": false,
+      "get": true,
+      "readback": "layout type token from SlideLayout/@type",
+      "enforcement": "report"
+    },
+    "background.alpha": {
+      "type": "number",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "slide background fill alpha as percent (0..100). Settable on existing solid or image backgrounds: on solid, rewrites the color with the given alpha (equivalent to \u0060background=RRGGBBAA\u0060); on image, emits \u0060\u003Ca:alphaModFix/\u003E\u0060. Surfaces on get when the resolved fill carries an alpha channel.",
+      "readback": "integer percent 0..100",
+      "enforcement": "report"
+    },
+    "background.crop": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "slide background image crop quad in \u0060l,t,r,b\u0060 percent units (CT_RelativeRect).",
+      "readback": "comma-separated \u0060l,t,r,b\u0060 quad",
+      "enforcement": "report"
+    },
+    "background.mode": {
+      "type": "string",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "slide background image fill mode \u2014 \u0060stretch\u0060 (default), \u0060tile\u0060, or \u0060center\u0060. Settable on an existing image background; emitted on get only when non-default.",
+      "readback": "\u0060tile\u0060 | \u0060center\u0060",
+      "enforcement": "report"
+    },
+    "background.ref": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "theme background reference index \u2014 bgRef/@idx (1001/1002/1003 etc.) when the slide inherits from the theme.",
+      "readback": "integer theme bg ref id",
+      "enforcement": "report"
+    },
+    "background.scale": {
+      "type": "number",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "tile-fill scale percent (sx, both axes), 1..500. Settable on an existing image background with background.mode=tile; surfaces on get with background.mode=tile.",
+      "readback": "integer percent",
+      "enforcement": "report"
+    },
+    "matchedShapes": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "morph transition: number of shapes from the previous slide that matched on the current slide.",
+      "readback": "integer match count",
+      "enforcement": "report"
+    },
+    "morphMode": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "morph transition mode (byObject default, or other p:morph @option token).",
+      "readback": "morph mode token",
+      "enforcement": "report"
+    },
+    "morphShapes": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "morph transition: number of candidate shapes considered for matching on this slide.",
+      "readback": "integer candidate count",
+      "enforcement": "report"
+    }
+  },
+  "children": [
+    {
+      "element": "shape",
+      "pathSegment": "shape",
+      "cardinality": "0..n"
+    },
+    {
+      "element": "table",
+      "pathSegment": "table",
+      "cardinality": "0..n"
+    },
+    {
+      "element": "chart",
+      "pathSegment": "chart",
+      "cardinality": "0..n"
+    },
+    {
+      "element": "picture",
+      "pathSegment": "picture",
+      "cardinality": "0..n"
+    },
+    {
+      "element": "placeholder",
+      "pathSegment": "placeholder",
+      "cardinality": "0..n"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import subprocess
 import json
 import re
 from pathlib import Path
+from .checkpoint import CheckpointManager
 from .utils import resolve_binary_path, load_nd30_spec
 
 def _margin_to_mm(val, fallback_mm="20mm"):
@@ -19,11 +20,12 @@ def _margin_to_mm(val, fallback_mm="20mm"):
     return fallback_mm
 
 class XLVPClient:
-    def __init__(self, binary_path=None):
+    def __init__(self, binary_path=None, checkpoint_dir=None):
         self.binary_path = binary_path or resolve_binary_path()
         if not os.path.exists(self.binary_path) and self.binary_path != "officecli" and self.binary_path != "officecli.exe":
             # If specified path doesn't exist, try resolving dynamically
             self.binary_path = resolve_binary_path()
+        self.checkpoints = CheckpointManager(checkpoint_dir=checkpoint_dir)
 
     def execute(self, cmd_args):
         """
@@ -48,17 +50,34 @@ class XLVPClient:
             raise RuntimeError(f"OfficeCLI error (exit {result.returncode}): {result.stderr or result.stdout}")
         return result.stdout
 
-    def execute_batch(self, file_path, commands):
+    def execute_batch(self, file_path, commands, checkpoint=True, label="officecli.batch"):
         """
         Execute multiple commands using OfficeCLI batch mode.
         """
         commands_json = json.dumps(commands, ensure_ascii=False)
+        if checkpoint:
+            with self.checkpoints.checkpoint(file_path, label=label):
+                return self.execute(["batch", str(file_path), "--commands", commands_json])
         return self.execute(["batch", str(file_path), "--commands", commands_json])
 
-    def convert_markdown_to_docx(self, md_path, docx_path, standard="nd30"):
+    def undo(self, file_path, steps=1):
+        """Restore ``file_path`` back ``steps`` checkpoints."""
+        return self.checkpoints.undo(file_path, steps=steps)
+
+    def history(self, file_path):
+        """Return checkpoint history entries for ``file_path``."""
+        return self.checkpoints.history(file_path)
+
+    def convert_markdown_to_docx(self, md_path, docx_path, standard="nd30", checkpoint=True):
         """
         Convert Markdown file to DOCX using OfficeCLI batch mode and NĐ 30 specifications.
         """
+        if checkpoint:
+            with self.checkpoints.checkpoint(docx_path, label="convert_markdown_to_docx"):
+                return self._convert_markdown_to_docx_impl(md_path, docx_path, standard=standard)
+        return self._convert_markdown_to_docx_impl(md_path, docx_path, standard=standard)
+
+    def _convert_markdown_to_docx_impl(self, md_path, docx_path, standard="nd30"):
         if not os.path.exists(md_path):
             raise FileNotFoundError(f"Markdown file not found: {md_path}")
 
@@ -719,7 +738,7 @@ class XLVPClient:
         # batch_cmds.append({"command": "save", "path": "/"})
         
         # Run the batch command
-        self.execute_batch(docx_path, batch_cmds)
+        self.execute_batch(docx_path, batch_cmds, checkpoint=False)
         
         # 6. QA Loop: Validate OOXML schema and check formatting issues
         try:

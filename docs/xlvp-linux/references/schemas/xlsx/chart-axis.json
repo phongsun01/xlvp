@@ -1,0 +1,265 @@
+﻿{
+  "$schema": "../_schema.json",
+  "element": "chart-axis",
+  "properties": {
+    "role": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "axis role token \u2014 value, value2, category, series. Surfaces on Get to identify which axis this node represents.",
+      "readback": "axis role token (lowercase)",
+      "enforcement": "report"
+    },
+    "dispUnits": {
+      "type": "enum",
+      "values": [
+        "hundreds",
+        "thousands",
+        "tenThousands",
+        "hundredThousands",
+        "millions",
+        "tenMillions",
+        "hundredMillions",
+        "billions",
+        "trillions"
+      ],
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "display units for value axis labels. Applies to role=value|value2.",
+      "readback": "display unit token",
+      "examples": [
+        "--prop dispUnits=thousands"
+      ],
+      "enforcement": "report"
+    },
+    "majorUnit": {
+      "type": "number",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "major tick interval on the value axis. Applies to role=value|value2.",
+      "readback": "numeric interval",
+      "examples": [
+        "--prop majorUnit=20"
+      ],
+      "enforcement": "report"
+    },
+    "minorUnit": {
+      "type": "number",
+      "add": false,
+      "set": true,
+      "get": true,
+      "description": "minor tick interval on the value axis. Applies to role=value|value2.",
+      "readback": "numeric interval",
+      "examples": [
+        "--prop minorUnit=5"
+      ],
+      "enforcement": "report"
+    },
+    "axisFont": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "axis text font readback.",
+      "readback": "font name string",
+      "enforcement": "report"
+    },
+    "axisMax": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "value-axis maximum readback (also surfaced via max on axis-by-role path).",
+      "readback": "numeric value",
+      "enforcement": "report"
+    },
+    "axisMin": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "value-axis minimum readback (also surfaced via min on axis-by-role path).",
+      "readback": "numeric value",
+      "enforcement": "report"
+    },
+    "axisNumFmt": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "axis number format string.",
+      "readback": "format code",
+      "enforcement": "report"
+    },
+    "axisOrientation": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "axis scaling orientation (e.g. maxMin when reversed).",
+      "readback": "orientation token",
+      "enforcement": "report"
+    },
+    "axisTitle": {
+      "type": "string",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "value-axis title readback (chart-level convenience; axis-by-role uses \u0027title\u0027).",
+      "readback": "title string",
+      "enforcement": "report"
+    },
+    "format": {
+      "type": "string",
+      "description": "number format string",
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop format=\u0022#,##0\u0022",
+        "--prop format=\u0022#,##0.00\u0022"
+      ],
+      "enforcement": "report"
+    },
+    "labelOffset": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "category axis label offset (% of default 100).",
+      "readback": "integer percentage",
+      "enforcement": "report"
+    },
+    "labelRotation": {
+      "type": "number",
+      "description": "tick label rotation in degrees",
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop labelRotation=-45"
+      ],
+      "enforcement": "report"
+    },
+    "logBase": {
+      "type": "number",
+      "description": "logarithmic base for value axis scale. Only valid for role=value or role=value2; ignored on category axes.",
+      "set": true,
+      "get": true,
+      "appliesWhen": {
+        "role": [
+          "value",
+          "value2"
+        ]
+      },
+      "examples": [
+        "--prop logBase=10"
+      ],
+      "readback": "number (e.g. 10)",
+      "enforcement": "report"
+    },
+    "majorGridlines": {
+      "type": "bool",
+      "description": "show or hide major gridlines. Applies to all roles.",
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop majorGridlines=true"
+      ],
+      "enforcement": "report"
+    },
+    "max": {
+      "type": "number",
+      "description": "maximum scale of the value axis. Only valid for role=value or role=value2; ignored on category axes.",
+      "set": true,
+      "get": true,
+      "appliesWhen": {
+        "role": [
+          "value",
+          "value2"
+        ]
+      },
+      "examples": [
+        "--prop max=1000",
+        "--prop max=250"
+      ],
+      "enforcement": "report"
+    },
+    "min": {
+      "type": "number",
+      "description": "minimum scale of the value axis. Only valid for role=value or role=value2; ignored on category axes.",
+      "set": true,
+      "get": true,
+      "appliesWhen": {
+        "role": [
+          "value",
+          "value2"
+        ]
+      },
+      "examples": [
+        "--prop min=0"
+      ],
+      "enforcement": "report"
+    },
+    "minorGridlines": {
+      "type": "bool",
+      "description": "show or hide minor gridlines. Applies to all roles.",
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop minorGridlines=false"
+      ],
+      "enforcement": "report"
+    },
+    "tickLabelSkip": {
+      "type": "number",
+      "add": false,
+      "set": false,
+      "get": true,
+      "description": "category axis label skip interval (\u003E1 means tick labels are sparser).",
+      "readback": "integer interval",
+      "enforcement": "report"
+    },
+    "title": {
+      "type": "string",
+      "description": "axis title text. Applies to all roles (category, value). Pass \u0027none\u0027 to remove.",
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop title=\u0022Revenue\u0022",
+        "--prop title=\u0022Quarter\u0022"
+      ],
+      "enforcement": "report"
+    },
+    "visible": {
+      "type": "bool",
+      "description": "show or hide the axis. Applies to all roles.",
+      "set": true,
+      "get": true,
+      "examples": [
+        "--prop visible=false"
+      ],
+      "enforcement": "report"
+    }
+  },
+  "format": "xlsx",
+  "parent": "chart",
+  "operations": {
+    "add": false,
+    "set": true,
+    "get": true,
+    "remove": false
+  },
+  "note": "Axes are created/destroyed implicitly by chartType changes \u2014 no direct Add/Remove. Extended charts (funnel/treemap/sunburst/boxWhisker/histogram) reject axis paths; use chart-level Set. At chart-creation time, configure axes via the chart\u0027s axis* props (axismin/axismax/axistitle/axisfont/\u2026); chart-axis covers post-creation only. Known gaps: \u0060labelFont\u0060 writes the title run (not tick labels); \u0060lineWidth\u0060/\u0060lineDash\u0060 Set on an axis path applies to all plot-area series \u2014 use chart-series for series-specific line styling.",
+  "addressing": {
+    "key": "role",
+    "pathForm": "/SheetName/chart[N]/axis[@role=ROLE]",
+    "keyValues": [
+      "category",
+      "value",
+      "value2",
+      "series"
+    ]
+  }
+}
