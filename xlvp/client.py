@@ -5,6 +5,17 @@ import json
 import re
 from pathlib import Path
 from .checkpoint import CheckpointManager
+from .live_com import detect_live_office
+from .patch import excel_apply_patch, word_apply_patch
+from .script_runner import run_excel_script
+from .structure import (
+    get_document_outline,
+    get_structure_map,
+    get_workbook_overview,
+    read_paragraphs,
+    read_range,
+    read_tables,
+)
 from .utils import resolve_binary_path, load_nd30_spec
 
 def _margin_to_mm(val, fallback_mm="20mm"):
@@ -67,6 +78,55 @@ class XLVPClient:
     def history(self, file_path):
         """Return checkpoint history entries for ``file_path``."""
         return self.checkpoints.history(file_path)
+
+    def get_outline(self, docx_path):
+        return get_document_outline(docx_path)
+
+    def get_structure_map(self, docx_path, preview_chars=80):
+        return get_structure_map(docx_path, preview_chars=preview_chars)
+
+    def read_paragraphs(self, docx_path, start=0, count=20):
+        return read_paragraphs(docx_path, start=start, count=count)
+
+    def read_tables(self, docx_path, table_index=0, max_rows=50):
+        return read_tables(docx_path, table_index=table_index, max_rows=max_rows)
+
+    def get_workbook_overview(self, xlsx_path):
+        return get_workbook_overview(xlsx_path)
+
+    def read_range(self, xlsx_path, sheet=None, range_addr="A1:Z50"):
+        return read_range(xlsx_path, sheet=sheet, range_addr=range_addr)
+
+    def word_apply_patch(self, docx_path, patches, checkpoint=True):
+        return word_apply_patch(
+            docx_path,
+            patches,
+            checkpoint=checkpoint,
+            checkpoint_dir=self.checkpoints.root_dir,
+        )
+
+    def excel_apply_patch(self, xlsx_path, patches, sheet=None, checkpoint=True):
+        return excel_apply_patch(
+            xlsx_path,
+            patches,
+            sheet=sheet,
+            checkpoint=checkpoint,
+            checkpoint_dir=self.checkpoints.root_dir,
+            client=self,
+        )
+
+    def run_excel_script(self, xlsx_path, code, read_only=False, timeout_sec=10, checkpoint=True):
+        return run_excel_script(
+            xlsx_path,
+            code,
+            read_only=read_only,
+            timeout_sec=timeout_sec,
+            checkpoint=checkpoint,
+            checkpoint_dir=self.checkpoints.root_dir,
+        )
+
+    def detect_live_office(self):
+        return detect_live_office()
 
     def convert_markdown_to_docx(self, md_path, docx_path, standard="nd30", checkpoint=True):
         """

@@ -51,7 +51,8 @@ Mọi tài liệu đi qua hệ thống phân tách rõ **Tầng Đọc** và **T
 
 | Nghiệp vụ | Lệnh OfficeCLI |
 |---|---|
-| Xem cấu trúc tài liệu | `officecli view <file> outline` |
+| Xem cấu trúc tài liệu | `officecli view <file> outline` (Windows) / `xlvp map <file>` & `xlvp outline <file>` (Windows + Linux stdlib) |
+| Đọc từng đoạn / bảng / range gọn | `xlvp read <file> --start 0 --count 20` / `--table 0` / `--range A1:D20` (thuần stdlib, tiết kiệm token) |
 | Thống kê (trang, từ, shapes) | `officecli view <file> stats` |
 | Trích text thuần | `officecli view <file> text` |
 | Phát hiện lỗi format | `officecli view <file> issues` |

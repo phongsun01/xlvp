@@ -99,5 +99,6 @@ Kết thúc bằng bảng tóm tắt: số ô đã sửa theo từng loại lỗ
 
 - Script xử lý file .xlsx: `/opt/xlvp/clean-data-xls/scripts/clean_xlsx.py`
 - Script xử lý tên tiếng Việt: `/opt/xlvp/clean-data-xls/scripts/clean_vietnamese_names.py`
+- Chạy biến đổi bảng tính tùy biến (sandbox + checkpoint): `xlvp run-script <file.xlsx> --code "..." [--read-only]`
 - Template báo cáo kết quả: `resources/report_template.md`
 - Tài liệu phân tích gốc từ Anthropic: `references/anthropic-skill-analysis.md`

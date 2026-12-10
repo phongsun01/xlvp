@@ -34,11 +34,15 @@ xlvp/
 ├── NOTICE.txt                        # Thông tin bản quyền và giấy phép
 ├── pyproject.toml                    # Cấu hình gói Python xlvp
 │
-├── xlvp/                             # Thư viện Python wrapper cho OfficeCLI & Checkpoint/Undo
+├── xlvp/                             # Thư viện Python wrapper cho OfficeCLI & công cụ đa nền tảng
 │   ├── __init__.py
 │   ├── checkpoint.py                 # Quản lý snapshot & hoàn tác đa nền tảng (SHA-256)
-│   ├── cli.py                        # CLI `xlvp undo`, `xlvp history`, `xlvp clear-history`
+│   ├── cli.py                        # CLI `xlvp` (undo, history, outline, map, read, run-script, live-status)
 │   ├── client.py                     # XLVPClient điều khiển OfficeCLI, chuyển MD -> NĐ30 DOCX
+│   ├── live_com.py                   # Live COM tùy chọn trên Windows (fallback sạch trên Linux)
+│   ├── patch.py                      # word_apply_patch & excel_apply_patch (Dual Backend + Checkpoint)
+│   ├── script_runner.py              # Sandbox subprocess chạy script biến đổi XLSX
+│   ├── structure.py                  # Đọc cấu trúc gọn DOCX/XLSX thuần stdlib (tiết kiệm token)
 │   └── utils.py                      # Tự động tìm binary OfficeCLI trên Windows / Linux / macOS
 │
 ├── scripts/                          # Công cụ kiểm định & cài đặt đa nền tảng
@@ -105,6 +109,13 @@ client.undo("van_ban.docx", steps=1)
 # Cài đặt gói xlvp ở chế độ editable để dùng lệnh CLI `xlvp`
 pip install -e .
 
+# Xem cấu trúc gọn, mục lục NĐ 30, đọc đoạn/range & chạy script Excel
+xlvp map van_ban.docx
+xlvp outline van_ban.docx
+xlvp read van_ban.docx --start 0 --count 20
+xlvp run-script data.xlsx --code 'write_range("Sheet1", "C1:C1", [["OK"]])' --read-only
+xlvp live-status --json
+
 # Xem lịch sử checkpoint và hoàn tác trực tiếp từ dòng lệnh
 xlvp history van_ban.docx
 xlvp undo van_ban.docx --steps 1
@@ -167,8 +178,8 @@ python clean-data-xls/scripts/clean_vietnamese_names.py --input data.xlsx --colu
 **Trên Windows:**
 ```bash
 pip install PyMuPDF Pillow python-docx pypandoc-binary openpyxl python-pptx
-pip install -e .
-python -m unittest tests/test_checkpoint.py -v
+pip install -e ".[windows-com]"   # Tùy chọn thêm pywin32 cho Live COM với MS Office
+python -m unittest discover -s tests -v
 ```
 
 **Trên Linux (Ubuntu / Debian / Muse):**

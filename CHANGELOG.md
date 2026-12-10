@@ -2,6 +2,22 @@
 
 Toàn bộ lịch sử nâng cấp, sửa lỗi và cải tiến của dự án.
 
+## [2.4.0] - 2026-12-10
+
+### 📌 Tính năng Mới (Features)
+* **Structure Map, Outline & Dual-Backend Patch (`xlvp/structure.py`, `xlvp/patch.py`)**:
+  * Đọc mục lục/cấu trúc NĐ 30 (`get_document_outline`, `get_structure_map`, `read_paragraphs`, `read_tables`, `get_workbook_overview`, `read_range`) hoàn toàn bằng Python stdlib (`zipfile` + `ElementTree`), thống nhất 1 định nghĩa `paragraphIndex` (0-based `<w:p>` cấp 1 trong `<w:body>`) khớp 1-1 với `python-docx`.
+  * `word_apply_patch` và `excel_apply_patch` tự động tạo checkpoint trước khi sửa; ưu tiên `officecli` khi có sẵn trên Windows và tự động fallback sang `python-docx` / `openpyxl` trên Linux.
+* **Script Runner Sandbox cho Excel (`xlvp/script_runner.py`)**:
+  * Chạy script biến đổi bảng tính trong subprocess cô lập với Workbook Bridge API (`list_sheets`, `get_used_range`, `read_range`, `write_range`, `create_sheet`, `from_serial_date`, `to_serial_date`), chế độ `read_only=True` (preview), lọc AST sơ bộ, giới hạn `resource.setrlimit` + `killpg` trên Linux và `taskkill /F /T` trên Windows.
+* **Chế độ Live COM tùy chọn trên Windows (`xlvp/live_com.py`)**:
+  * Bổ sung extra `windows-com` (`pywin32>=306`) trong `pyproject.toml`, dùng lazy import theo `sys.platform == "win32"` và luồng STA riêng để đọc `Selection`, tạo Chart/PivotTable và xuất PDF từ Excel/Word đang mở; trả trạng thái fallback sạch trên Linux.
+* **CLI mở rộng (`xlvp/cli.py`)**: Bổ sung các lệnh `xlvp outline`, `xlvp map`, `xlvp read`, `xlvp run-script`, `xlvp live-status`.
+
+### 🛠️ Kiểm thử & Tài liệu
+* Bổ sung `tests/test_structure_patch.py`, `tests/test_script_runner.py`, `tests/test_live_com_fallback.py`, `tests/test_live_com_windows.py` (**25/25 unit test pass** trên Windows có MS Office).
+* Cập nhật `SKILL.md`, `nd30-sualoi/SKILL.md`, `clean-data-xls/SKILL.md`, `README.md` và chốt hướng Tauri cho Mục 5 trong `docs/ke-hoach-nang-cap-tu-rainyai.md`.
+
 ## [2.3.0] - 2026-12-10
 
 ### 📌 Tính năng Mới (Features)

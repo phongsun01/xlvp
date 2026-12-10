@@ -4,9 +4,20 @@ import argparse
 import json
 import sys
 from datetime import datetime
+from pathlib import Path
 from typing import List, Optional
 
 from .checkpoint import CheckpointManager
+from .live_com import detect_live_office
+from .script_runner import run_excel_script
+from .structure import (
+    get_document_outline,
+    get_structure_map,
+    get_workbook_overview,
+    read_paragraphs,
+    read_range,
+    read_tables,
+)
 
 
 def _format_ts(ts: float) -> str:
@@ -35,13 +46,42 @@ def build_parser() -> argparse.ArgumentParser:
     p_clear.add_argument("file", help="Đường dẫn file tài liệu")
     p_clear.add_argument("--checkpoint-dir", default=None, help="Thư mục lưu checkpoint tùy chỉnh")
 
+    p_outline = sub.add_parser("outline", help="Xem mục lục / cấu trúc NĐ 30 của file DOCX")
+    p_outline.add_argument("file", help="Đường dẫn file .docx")
+    p_outline.add_argument("--json", action="store_true", help="Xuất kết quả dạng JSON")
+
+    p_map = sub.add_parser("map", help="Xem bản đồ cấu trúc gọn (DOCX hoặc XLSX)")
+    p_map.add_argument("file", help="Đường dẫn file .docx hoặc .xlsx")
+    p_map.add_argument("--json", action="store_true", help="Xuất kết quả dạng JSON")
+
+    p_read = sub.add_parser("read", help="Đọc đoạn/bảng DOCX hoặc dải ô XLSX")
+    p_read.add_argument("file", help="Đường dẫn file .docx hoặc .xlsx")
+    p_read.add_argument("--start", type=int, default=0, help="paragraphIndex bắt đầu (DOCX)")
+    p_read.add_argument("--count", type=int, default=20, help="Số đoạn cần đọc (DOCX)")
+    p_read.add_argument("--table", type=int, default=None, help="tableIndex cần đọc (DOCX)")
+    p_read.add_argument("--sheet", default=None, help="Tên sheet (XLSX)")
+    p_read.add_argument("--range", dest="range_addr", default="A1:Z50", help="Dải ô (XLSX)")
+    p_read.add_argument("--json", action="store_true", help="Xuất kết quả dạng JSON")
+
+    p_script = sub.add_parser("run-script", help="Chạy script biến đổi bảng tính XLSX trong sandbox")
+    p_script.add_argument("file", help="Đường dẫn file .xlsx")
+    grp = p_script.add_mutually_exclusive_group(required=True)
+    grp.add_argument("--code", help="Đoạn mã Python chạy trên bridge")
+    grp.add_argument("--script", help="Đường dẫn file script .py")
+    p_script.add_argument("--read-only", action="store_true", help="Chạy thử không ghi xuống đĩa")
+    p_script.add_argument("--timeout", type=int, default=10, help="Giới hạn thời gian (giây, mặc định 10)")
+    p_script.add_argument("--checkpoint-dir", default=None, help="Thư mục lưu checkpoint tùy chỉnh")
+
+    p_live = sub.add_parser("live-status", help="Kiểm tra trạng thái Live COM (Windows) hoặc Direct OOXML")
+    p_live.add_argument("--json", action="store_true", help="Xuất kết quả dạng JSON")
+
     return parser
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    mgr = CheckpointManager(checkpoint_dir=args.checkpoint_dir)
+    mgr = CheckpointManager(checkpoint_dir=getattr(args, "checkpoint_dir", None))
 
     try:
         if args.command == "undo":
@@ -76,6 +116,68 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.command == "clear-history":
             mgr.clear_history(args.file)
             print(f"Đã xóa lịch sử checkpoint cho: {args.file}")
+            return 0
+
+        if args.command == "outline":
+            data = get_document_outline(args.file)
+            if args.json:
+                print(json.dumps(data, ensure_ascii=False, indent=2))
+            else:
+                print(f"Outline ({len(data['outline'])} mục / {data['total_paragraphs']} đoạn):")
+                for item in data["outline"]:
+                    indent = "  " * (item["level"] - 1)
+                    print(f"  {indent}[p:{item['paragraphIndex']}] {item['text']}")
+            return 0
+
+        if args.command == "map":
+            ext = Path(args.file).suffix.lower()
+            data = get_workbook_overview(args.file) if ext == ".xlsx" else get_structure_map(args.file)
+            print(json.dumps(data, ensure_ascii=False, indent=2))
+            return 0
+
+        if args.command == "run-script":
+            code = args.code if args.code is not None else Path(args.script).read_text(encoding="utf-8")
+            result = run_excel_script(
+                args.file,
+                code,
+                read_only=args.read_only,
+                timeout_sec=args.timeout,
+                checkpoint_dir=args.checkpoint_dir,
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result.get("ok") else 1
+
+        if args.command == "live-status":
+            status = detect_live_office()
+            print(json.dumps(status, ensure_ascii=False, indent=2))
+            return 0
+
+        if args.command == "read":
+            ext = Path(args.file).suffix.lower()
+            if ext == ".xlsx":
+                data = read_range(args.file, sheet=args.sheet, range_addr=args.range_addr)
+            elif args.table is not None:
+                data = read_tables(args.file, table_index=args.table)
+            else:
+                data = read_paragraphs(args.file, start=args.start, count=args.count)
+            print(json.dumps(data, ensure_ascii=False, indent=2))
+            return 0
+
+        if args.command == "run-script":
+            code = args.code if args.code is not None else Path(args.script).read_text(encoding="utf-8")
+            result = run_excel_script(
+                args.file,
+                code,
+                read_only=args.read_only,
+                timeout_sec=args.timeout,
+                checkpoint_dir=args.checkpoint_dir,
+            )
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0 if result.get("ok") else 1
+
+        if args.command == "live-status":
+            status = detect_live_office()
+            print(json.dumps(status, ensure_ascii=False, indent=2))
             return 0
 
     except Exception as exc:

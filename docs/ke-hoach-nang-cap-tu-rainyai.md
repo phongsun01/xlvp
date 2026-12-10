@@ -18,10 +18,10 @@ Nguồn tham khảo: [Báo cáo dịch ngược RainyAI 2.0.0.0](file:///D:/Anti
 | Giai đoạn | Hạng mục chính | Hỗ trợ OS | Ưu tiên | Trạng thái |
 |---|---|---|---|---|
 | **Mục 1** | Cơ chế `Checkpoint / Undo` theo lượt & CLI `xlvp undo` | Windows + Linux | Cao (Nền tảng an toàn) | [x] Hoàn thành lõi & test (chờ Mục 2 để bump 2.3.0) |
-| **Mục 2** | `Structure Map / Outline` & `Apply Patch` (Dual Backend) | Windows + Linux | Cao (Tối ưu LLM/NĐ 30) | [ ] Chưa bắt đầu |
-| **Mục 3** | Sandbox chạy script bảng tính (`run_script`) | Windows + Linux | Trung bình (`clean-data-xls`) | [ ] Chưa bắt đầu |
-| **Mục 4** | Chế độ **Live COM** tùy chọn (Fallback sạch trên Linux) | Windows-only (Linux fallback Direct) | Trung bình (`Selection`, Chart, Pivot) | [ ] Chưa bắt đầu |
-| **Mục 5** | Đóng gói Desktop App (Tauri đa nền tảng vs. WPF Windows) | Chốt kiến trúc trước khi code | Thấp / Mở rộng dài hạn | [ ] Chưa bắt đầu |
+| **Mục 2** | `Structure Map / Outline` & `Apply Patch` (Dual Backend) | Windows + Linux | Cao (Tối ưu LLM/NĐ 30) | [x] Hoàn thành & đã test |
+| **Mục 3** | Sandbox chạy script bảng tính (`run_script`) | Windows + Linux | Trung bình (`clean-data-xls`) | [x] Hoàn thành & đã test |
+| **Mục 4** | Chế độ **Live COM** tùy chọn (Fallback sạch trên Linux) | Windows-only (Linux fallback Direct) | Trung bình (`Selection`, Chart, Pivot) | [x] Hoàn thành & đã test Live COM thật |
+| **Mục 5** | Đóng gói Desktop App (**Đã chốt Tauri**, chưa triển khai) | Windows + Linux | Thấp / Mở rộng dài hạn | [ ] Đã chốt Tauri (chờ làm rõ trước khi code) |
 
 ---
 
@@ -67,19 +67,19 @@ Nguồn tham khảo: [Báo cáo dịch ngược RainyAI 2.0.0.0](file:///D:/Anti
   - Linux (hoặc khi thiếu `officecli`): tự động fallback sang `python-docx` (Word) và `openpyxl` (Excel).
 
 ### Danh sách công việc
-- [ ] **2.1. Xây dựng `xlvp/structure.py` (thuần stdlib)**
-  - [ ] `get_document_outline(docx_path)`: trích xuất cấu trúc Heading, Chương/Mục/Điều/Khoản, số La Mã, Quốc hiệu/Tiêu ngữ NĐ 30 kèm `paragraphIndex`.
-  - [ ] `get_structure_map(docx_path)`: trả về JSON gọn gồm các block cấp 1 (`paragraph`, `table`, `section_break`) kèm index và tóm tắt thuộc tính.
-  - [ ] `read_paragraphs(docx_path, start, count)` và `read_tables(docx_path, table_index, max_rows)`.
-  - [ ] `get_workbook_overview(xlsx_path)` & `read_range(xlsx_path, sheet, range_addr)` (dùng `zipfile` + `ElementTree` hoặc `openpyxl` trên Linux).
-- [ ] **2.2. Xây dựng `apply_patch` với Dual Backend**
-  - [ ] `word_apply_patch(docx_path, patches)`: sửa theo `paragraphIndex` giữ nguyên run style, font Times New Roman và lề section (Windows ưu tiên `officecli`, Linux dùng `python-docx`).
-  - [ ] `excel_apply_patch(xlsx_path, sheet, patches)`: cập nhật danh sách ô/công thức (Windows ưu tiên `officecli`, Linux dùng `openpyxl`).
-  - [ ] Bắt buộc gắn `Checkpoint` (Mục 1) trước khi ghi.
-- [ ] **2.3. Cập nhật `SKILL.md` và `nd30-sualoi`**
-  - [ ] Ghi rõ trong `SKILL.md` (theo cấu trúc Mục 0) đường đi của Windows (`officecli`) vs Linux (`python-docx` / `openpyxl`) và quy tắc luôn gọi `get_structure_map` trước khi sửa tài liệu dài.
-- [ ] **2.4. Kiểm thử**
-  - [ ] Viết `tests/test_structure_patch.py` dùng `tmp_path` kiểm tra: `paragraphIndex` khớp giữa stdlib parser và `python-docx`, patch đoạn giữa văn bản có bảng và nhiều section mà không hỏng bố cục, chạy qua `scripts/qa_linux.py`.
+- [x] **2.1. Xây dựng `xlvp/structure.py` (thuần stdlib)**
+  - [x] `get_document_outline(docx_path)`: trích xuất cấu trúc Heading, Chương/Mục/Điều/Khoản, số La Mã, Quốc hiệu/Tiêu ngữ NĐ 30 kèm `paragraphIndex`.
+  - [x] `get_structure_map(docx_path)`: trả về JSON gọn gồm các block cấp 1 (`paragraph`, `table`, `section_break`) kèm index và tóm tắt thuộc tính.
+  - [x] `read_paragraphs(docx_path, start, count)` và `read_tables(docx_path, table_index, max_rows)`.
+  - [x] `get_workbook_overview(xlsx_path)` & `read_range(xlsx_path, sheet, range_addr)` (dùng `zipfile` + `ElementTree` hoặc `openpyxl` trên Linux).
+- [x] **2.2. Xây dựng `apply_patch` với Dual Backend**
+  - [x] `word_apply_patch(docx_path, patches)`: sửa theo `paragraphIndex` giữ nguyên run style, font Times New Roman và lề section (Windows ưu tiên `officecli`, Linux dùng `python-docx`).
+  - [x] `excel_apply_patch(xlsx_path, sheet, patches)`: cập nhật danh sách ô/công thức (Windows ưu tiên `officecli`, Linux dùng `openpyxl`).
+  - [x] Bắt buộc gắn `Checkpoint` (Mục 1) trước khi ghi.
+- [x] **2.3. Cập nhật `SKILL.md` và `nd30-sualoi`**
+  - [x] Ghi rõ trong `SKILL.md` (theo cấu trúc Mục 0) đường đi của Windows (`officecli`) vs Linux (`python-docx` / `openpyxl`) và quy tắc luôn gọi `get_structure_map` trước khi sửa tài liệu dài.
+- [x] **2.4. Kiểm thử**
+  - [x] Viết `tests/test_structure_patch.py` dùng `tmp_path` kiểm tra: `paragraphIndex` khớp giữa stdlib parser và `python-docx`, patch đoạn giữa văn bản có bảng và nhiều section mà không hỏng bố cục, chạy qua `scripts/qa_linux.py`.
 
 ---
 
@@ -97,17 +97,17 @@ Nguồn tham khảo: [Báo cáo dịch ngược RainyAI 2.0.0.0](file:///D:/Anti
 - **Phạm vi an toàn của AST check**: AST whitelist chỉ đóng vai trò **lớp lọc sơ bộ** (ngăn lỗi vô ý/import trực tiếp `os`, `subprocess`, `socket`, `open`), **không phải sandbox bảo mật tuyệt đối** (Python vẫn có thể lách qua `getattr`, `__class__`, `__subclasses__`). Bảo vệ thực tế dựa vào subprocess timeout, `read_only=True` (dry-run trong bộ nhớ), `Checkpoint` (Mục 1) và `setrlimit` trên Linux.
 
 ### Danh sách công việc
-- [ ] **3.1. Xây dựng Workbook Bridge API (`xlvp/script_runner.py`)**
-  - [ ] Cung cấp các hàm: `list_sheets()`, `get_used_range()`, `read_range()`, `write_range()`, `create_sheet()`, `from_serial_date()`, `to_serial_date()`.
-  - [ ] Hỗ trợ `read_only=True` (mọi lệnh ghi chỉ lưu vào buffer để preview thay đổi) và trả về `{elapsedMs, readOnly, errorType, message, line, reads, writes, logs}`.
-- [ ] **3.2. Thực thi subprocess đa nền tảng**
-  - [ ] Cài đặt nhánh timeout + kill process tree riêng cho Linux (`start_new_session` + `killpg` + `resource.setrlimit`) và Windows (`taskkill /F /T`).
-  - [ ] Cài đặt AST pre-check lọc `Import` / `ImportFrom` và builtin nguy hiểm (`eval`, `exec`, `open`, `__import__`).
-- [ ] **3.3. Tích hợp `clean-data-xls` & Linux setup**
-  - [ ] Đảm bảo `openpyxl` có mặt trong `scripts/install_linux.sh`.
-  - [ ] Tích hợp `run_script` vào `clean-data-xls` cho các bài toán làm sạch/tổng hợp ngoài 9 rule có sẵn.
-- [ ] **3.4. Kiểm thử**
-  - [ ] Viết `tests/test_script_runner.py` (dùng `tmp_path`): test script hợp lệ, test chế độ `read_only=True`, test vòng lặp vô tận bị diệt đúng timeout (xác nhận không còn tiến trình con sót lại), và test AST từ chối `import os`.
+- [x] **3.1. Xây dựng Workbook Bridge API (`xlvp/script_runner.py`)**
+  - [x] Cung cấp các hàm: `list_sheets()`, `get_used_range()`, `read_range()`, `write_range()`, `create_sheet()`, `from_serial_date()`, `to_serial_date()`.
+  - [x] Hỗ trợ `read_only=True` (mọi lệnh ghi chỉ lưu vào buffer để preview thay đổi) và trả về `{elapsedMs, readOnly, errorType, message, line, reads, writes, logs}`.
+- [x] **3.2. Thực thi subprocess đa nền tảng**
+  - [x] Cài đặt nhánh timeout + kill process tree riêng cho Linux (`start_new_session` + `killpg` + `resource.setrlimit`) và Windows (`taskkill /F /T`).
+  - [x] Cài đặt AST pre-check lọc `Import` / `ImportFrom` và builtin nguy hiểm (`eval`, `exec`, `open`, `__import__`).
+- [x] **3.3. Tích hợp `clean-data-xls` & Linux setup**
+  - [x] Đảm bảo `openpyxl` có mặt trong `scripts/install_linux.sh`.
+  - [x] Tích hợp `run_script` vào `clean-data-xls` cho các bài toán làm sạch/tổng hợp ngoài 9 rule có sẵn.
+- [x] **3.4. Kiểm thử**
+  - [x] Viết `tests/test_script_runner.py` (dùng `tmp_path`): test script hợp lệ, test chế độ `read_only=True`, test vòng lặp vô tận bị diệt đúng timeout (xác nhận không còn tiến trình con sót lại), và test AST từ chối `import os`.
 
 ---
 
@@ -125,15 +125,15 @@ Nguồn tham khảo: [Báo cáo dịch ngược RainyAI 2.0.0.0](file:///D:/Anti
 - **Hàm `detect_live_office()`**: Trên Linux (hoặc khi Windows chưa cài `pywin32`), trả về dict trạng thái rõ ràng `{"supported": False, "reason": "Live COM chỉ hỗ trợ trên Windows, tự động dùng chế độ Direct OOXML"}`, **không ném exception**.
 
 ### Danh sách công việc
-- [ ] **4.1. Khung `xlvp/live_com.py` an toàn đa nền tảng**
-  - [ ] Viết `detect_live_office()` với guard `sys.platform == "win32"` và lazy import `win32com.client` / `pythoncom`.
-  - [ ] Khởi tạo luồng STA riêng (`pythoncom.CoInitialize()`) khi gọi COM trên Windows.
-- [ ] **4.2. Cài đặt `LiveExcelComAdapter` & `LiveWordComAdapter`**
-  - [ ] Excel: `get_selection()`, `read_range()`, `write_range()`, `create_chart()`, `create_pivot_table()`, `export_pdf()`.
-  - [ ] Word: `get_selection()`, `insert_content()`, `replace_selection()`, `export_pdf()`.
-- [ ] **4.3. Kiểm thử tách biệt theo môi trường**
-  - [ ] Test chạy được trên Linux (`tests/test_live_com_fallback.py`): kiểm tra `import xlvp.live_com` không lỗi, `detect_live_office()` trả `supported=False`, và luồng xử lý tự rơi về Direct OOXML sạch sẽ.
-  - [ ] Test Live COM thật trên Windows: chỉ chạy trong phiên desktop Windows có cài Microsoft Office (không chạy qua SSH headless).
+- [x] **4.1. Khung `xlvp/live_com.py` an toàn đa nền tảng**
+  - [x] Viết `detect_live_office()` với guard `sys.platform == "win32"` và lazy import `win32com.client` / `pythoncom`.
+  - [x] Khởi tạo luồng STA riêng (`pythoncom.CoInitialize()`) khi gọi COM trên Windows.
+- [x] **4.2. Cài đặt `LiveExcelComAdapter` & `LiveWordComAdapter`**
+  - [x] Excel: `get_selection()`, `read_range()`, `write_range()`, `create_chart()`, `create_pivot_table()`, `export_pdf()`.
+  - [x] Word: `get_selection()`, `insert_content()`, `replace_selection()`, `export_pdf()`.
+- [x] **4.3. Kiểm thử tách biệt theo môi trường**
+  - [x] Test chạy được trên Linux (`tests/test_live_com_fallback.py`): kiểm tra `import xlvp.live_com` không lỗi, `detect_live_office()` trả `supported=False`, và luồng xử lý tự rơi về Direct OOXML sạch sẽ.
+  - [x] Test Live COM thật trên Windows: chỉ chạy trong phiên desktop Windows có cài Microsoft Office (không chạy qua SSH headless).
 
 ---
 
@@ -142,9 +142,9 @@ Nguồn tham khảo: [Báo cáo dịch ngược RainyAI 2.0.0.0](file:///D:/Anti
 **Mục tiêu**: Chuẩn bị phương án đóng gói GUI cho người dùng văn phòng không rành CLI.
 
 ### Quyết định kiến trúc bắt buộc trước khi triển khai
-- [ ] **5.0. Chốt nền tảng GUI**:
-  - **Phương án A — Tauri (Khuyên dùng nếu giữ đa nền tảng Windows + Linux)**: Dùng WebView2 trên Windows và WebKitGTK trên Linux; Tauri có sẵn custom protocol (`tauri://`), không cần tự dựng virtual host như RainyAI.
-  - **Phương án B — .NET 8 WPF + WebView2 (Giống RainyAI)**: Chỉ chọn nếu chấp nhận **bỏ hoàn toàn Linux** (Windows-only).
+- [x] **5.0. Chốt nền tảng GUI**:
+  - **Đã chốt: Phương án A — Tauri (đa nền tảng Windows + Linux)**: Dùng WebView2 trên Windows và WebKitGTK trên Linux; Tauri có sẵn custom protocol (`tauri://`), không cần tự dựng virtual host như RainyAI. Gọi xuống lõi Python `xlvp` qua sidecar/IPC.
+  - *(Loại bỏ Phương án B — .NET 8 WPF vì chỉ chạy Windows).*
 
 ### Danh sách công việc (theo hướng đa nền tảng)
 - [ ] **5.1. Bảo vệ API Key đa nền tảng (`xlvp/vault.py`)**

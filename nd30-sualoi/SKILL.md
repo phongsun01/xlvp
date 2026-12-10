@@ -41,7 +41,8 @@ Trước khi soạn dữ liệu, tự động nhận diện loại văn bản t�
 
 ### Bước 1: Tiếp nhận và Trích xuất
 - Yêu cầu User cung cấp đường dẫn file Word (.docx).
-- Chạy script trích xuất:
+- Với văn bản dài hoặc có bảng/nhiều section, chạy `xlvp map <input.docx>` và `xlvp outline <input.docx>` trước để nắm `paragraphIndex` / `tableIndex` (tiết kiệm token, chạy được trên cả Windows & Linux bằng Python stdlib), sau đó mới sửa cục bộ bằng `word_apply_patch` hoặc `python-docx`.
+- Với văn bản thuần đơn giản, chạy script trích xuất:
   `node ./scripts/extract_docx.js <path_to_input_docx> ./temp_input.json`
 - File JSON trả về gồm `paragraphs` (danh sách text phẳng) và `paragraphs_detail` (kèm cờ `in_table: true/false`). Các đoạn có `in_table: true` gần như luôn là phần **cơ quan ban hành, quốc hiệu, số ký hiệu, ngày tháng, nơi nhận, chữ ký** (vì các phần này luôn nằm trong bảng không viền theo chuẩn NĐ30) — dùng cờ này để ánh xạ đúng vào các trường JSON tương ứng, không phải đoạn thân bài.
 - **Không tự bịa** các trường quan trọng (số ký hiệu, cơ quan ban hành, chức danh/tên người ký...) nếu không thấy trong dữ liệu trích xuất. Nếu thiếu hoặc không rõ, hỏi lại User thay vì đoán.
