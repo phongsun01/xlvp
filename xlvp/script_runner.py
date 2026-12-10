@@ -1,15 +1,22 @@
 from __future__ import annotations
 
 import ast
+import collections as _collections
 import datetime as _dt
+import decimal as _decimal
+import itertools as _itertools
 import json
+import math as _math
 import os
+import re as _re
 import signal
+import statistics as _statistics
 import subprocess
 import sys
 import time
 import traceback
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from .checkpoint import CheckpointManager
@@ -73,12 +80,13 @@ class ScriptValidationError(ValueError):
 
 
 def validate_script_ast(code: str) -> None:
-    """Preliminary AST filter rejecting disallowed imports and builtins.
+    """Preliminary AST filter rejecting disallowed imports, builtins, and private attrs.
 
-    NOTE: AST filtering is a convenience pre-check (catching accidental os/open
-    calls), NOT a hard security sandbox; real isolation relies on the child
-    subprocess timeout, process-tree kill, ``read_only`` mode, ``Checkpoint``,
-    and ``resource.setrlimit`` on Linux.
+    NOTE: This runner is designed for trusted/user-authored or agent-generated
+    spreadsheet scripts (defense-in-depth via AST filter, allowlisted module
+    proxies without ``_sys``/``codecs``, subprocess timeout, ``read_only`` mode,
+    ``Checkpoint``, and ``resource.setrlimit`` on Linux). It is NOT a hardened
+    OS-level VM for untrusted hostile code.
     """
     try:
         tree = ast.parse(code, mode="exec")
@@ -103,9 +111,9 @@ def validate_script_ast(code: str) -> None:
             raise ScriptValidationError(
                 f"Disallowed builtin/name '{node.id}' at line {node.lineno}"
             )
-        elif isinstance(node, ast.Attribute) and node.attr.startswith("__"):
+        elif isinstance(node, ast.Attribute) and node.attr.startswith("_"):
             raise ScriptValidationError(
-                f"Disallowed dunder attribute '{node.attr}' at line {node.lineno}"
+                f"Disallowed private/dunder attribute '{node.attr}' at line {node.lineno}"
             )
 
 
@@ -204,11 +212,93 @@ class _WorkbookBridge:
         return name
 
 
+def _build_safe_modules() -> Dict[str, SimpleNamespace]:
+    """Expose only explicit pure functions/types per allowed module (no _sys/codecs)."""
+    return {
+        "math": SimpleNamespace(
+            ceil=_math.ceil,
+            floor=_math.floor,
+            fabs=_math.fabs,
+            sqrt=_math.sqrt,
+            pow=_math.pow,
+            log=_math.log,
+            log10=_math.log10,
+            exp=_math.exp,
+            sin=_math.sin,
+            cos=_math.cos,
+            tan=_math.tan,
+            isfinite=_math.isfinite,
+            isnan=_math.isnan,
+            isinf=_math.isinf,
+            pi=_math.pi,
+            e=_math.e,
+        ),
+        "re": SimpleNamespace(
+            match=_re.match,
+            search=_re.search,
+            findall=_re.findall,
+            finditer=_re.finditer,
+            sub=_re.sub,
+            subn=_re.subn,
+            split=_re.split,
+            compile=_re.compile,
+            escape=_re.escape,
+            IGNORECASE=_re.IGNORECASE,
+            MULTILINE=_re.MULTILINE,
+            UNICODE=_re.UNICODE,
+        ),
+        "datetime": SimpleNamespace(
+            date=_dt.date,
+            datetime=_dt.datetime,
+            time=_dt.time,
+            timedelta=_dt.timedelta,
+            timezone=_dt.timezone,
+        ),
+        "json": SimpleNamespace(
+            loads=json.loads,
+            dumps=json.dumps,
+        ),
+        "statistics": SimpleNamespace(
+            mean=_statistics.mean,
+            median=_statistics.median,
+            mode=_statistics.mode,
+            stdev=_statistics.stdev,
+            variance=_statistics.variance,
+            pstdev=_statistics.pstdev,
+            pvariance=_statistics.pvariance,
+        ),
+        "collections": SimpleNamespace(
+            Counter=_collections.Counter,
+            defaultdict=_collections.defaultdict,
+            OrderedDict=_collections.OrderedDict,
+            deque=_collections.deque,
+        ),
+        "itertools": SimpleNamespace(
+            chain=_itertools.chain,
+            islice=_itertools.islice,
+            groupby=_itertools.groupby,
+            product=_itertools.product,
+            combinations=_itertools.combinations,
+            permutations=_itertools.permutations,
+            accumulate=_itertools.accumulate,
+        ),
+        "decimal": SimpleNamespace(
+            Decimal=_decimal.Decimal,
+            ROUND_HALF_UP=_decimal.ROUND_HALF_UP,
+            ROUND_DOWN=_decimal.ROUND_DOWN,
+            ROUND_UP=_decimal.ROUND_UP,
+        ),
+    }
+
+
+_SAFE_MODULES = _build_safe_modules()
+
+
 def _safe_import(name: str, globals=None, locals=None, fromlist=(), level=0):
     root_mod = name.split(".")[0]
-    if root_mod not in _ALLOWED_IMPORTS:
+    if root_mod not in _SAFE_MODULES:
         raise ImportError(f"Import '{name}' is not allowed in script sandbox")
-    return __import__(name, globals, locals, fromlist, level)
+    return _SAFE_MODULES[root_mod]
 
 
 def _worker_main() -> int:
@@ -358,12 +448,19 @@ def run_excel_script(
             },
             ensure_ascii=False,
         )
+        repo_root = str(Path(__file__).resolve().parent.parent)
+        child_env = os.environ.copy()
+        existing_pp = child_env.get("PYTHONPATH", "")
+        child_env["PYTHONPATH"] = (
+            f"{repo_root}{os.pathsep}{existing_pp}" if existing_pp else repo_root
+        )
         popen_kwargs: Dict[str, Any] = {
             "stdin": subprocess.PIPE,
             "stdout": subprocess.PIPE,
             "stderr": subprocess.PIPE,
             "text": True,
             "encoding": "utf-8",
+            "env": child_env,
         }
         if sys.platform == "win32":
             popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0)

@@ -9,6 +9,7 @@ from typing import List, Optional
 
 from .checkpoint import CheckpointManager
 from .live_com import detect_live_office
+from .patch import excel_apply_patch, word_apply_patch
 from .script_runner import run_excel_script
 from .structure import (
     get_document_outline,
@@ -75,6 +76,21 @@ def build_parser() -> argparse.ArgumentParser:
     p_live = sub.add_parser("live-status", help="Kiểm tra trạng thái Live COM (Windows) hoặc Direct OOXML")
     p_live.add_argument("--json", action="store_true", help="Xuất kết quả dạng JSON")
 
+    p_pw = sub.add_parser("patch-word", help="Áp dụng patch cục bộ lên file DOCX theo paragraphIndex")
+    p_pw.add_argument("file", help="Đường dẫn file .docx")
+    pw_grp = p_pw.add_mutually_exclusive_group(required=True)
+    pw_grp.add_argument("--patch-json", help="Chuỗi JSON mảng các patch")
+    pw_grp.add_argument("--patch-file", help="Đường dẫn file JSON mảng các patch")
+    p_pw.add_argument("--checkpoint-dir", default=None, help="Thư mục lưu checkpoint tùy chỉnh")
+
+    p_pe = sub.add_parser("patch-excel", help="Áp dụng patch cục bộ lên file XLSX/XLSM")
+    p_pe.add_argument("file", help="Đường dẫn file .xlsx/.xlsm")
+    pe_grp = p_pe.add_mutually_exclusive_group(required=True)
+    pe_grp.add_argument("--patch-json", help="Chuỗi JSON mảng các patch")
+    pe_grp.add_argument("--patch-file", help="Đường dẫn file JSON mảng các patch")
+    p_pe.add_argument("--sheet", default=None, help="Tên sheet đích")
+    p_pe.add_argument("--checkpoint-dir", default=None, help="Thư mục lưu checkpoint tùy chỉnh")
+
     return parser
 
 
@@ -135,23 +151,6 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(json.dumps(data, ensure_ascii=False, indent=2))
             return 0
 
-        if args.command == "run-script":
-            code = args.code if args.code is not None else Path(args.script).read_text(encoding="utf-8")
-            result = run_excel_script(
-                args.file,
-                code,
-                read_only=args.read_only,
-                timeout_sec=args.timeout,
-                checkpoint_dir=args.checkpoint_dir,
-            )
-            print(json.dumps(result, ensure_ascii=False, indent=2))
-            return 0 if result.get("ok") else 1
-
-        if args.command == "live-status":
-            status = detect_live_office()
-            print(json.dumps(status, ensure_ascii=False, indent=2))
-            return 0
-
         if args.command == "read":
             ext = Path(args.file).suffix.lower()
             if ext == ".xlsx":
@@ -178,6 +177,20 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.command == "live-status":
             status = detect_live_office()
             print(json.dumps(status, ensure_ascii=False, indent=2))
+            return 0
+
+        if args.command == "patch-word":
+            raw = args.patch_json if args.patch_json is not None else Path(args.patch_file).read_text(encoding="utf-8")
+            patches = json.loads(raw)
+            result = word_apply_patch(args.file, patches, checkpoint_dir=args.checkpoint_dir)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
+            return 0
+
+        if args.command == "patch-excel":
+            raw = args.patch_json if args.patch_json is not None else Path(args.patch_file).read_text(encoding="utf-8")
+            patches = json.loads(raw)
+            result = excel_apply_patch(args.file, patches, sheet=args.sheet, checkpoint_dir=args.checkpoint_dir)
+            print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
 
     except Exception as exc:

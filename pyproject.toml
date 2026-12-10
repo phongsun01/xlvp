@@ -4,11 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "xlvp"
-version = "2.4.0"
+version = "2.4.1"
 description = "Python library wrapper for OfficeCLI (xlvp)"
 readme = "README.md"
 requires-python = ">=3.8"
-dependencies = []
+dependencies = [
+    "python-docx>=1.0.0",
+    "openpyxl>=3.1.0",
+]
 
 [project.optional-dependencies]
 windows-com = ["pywin32>=306; sys_platform == 'win32'"]

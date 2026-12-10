@@ -50,13 +50,19 @@ class XLVPClient:
             startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
             startupinfo.wShowWindow = 0 # SW_HIDE
 
-        result = subprocess.run(
-            args, 
-            capture_output=True, 
-            text=True, 
-            encoding="utf-8",
-            startupinfo=startupinfo
-        )
+        try:
+            result = subprocess.run(
+                args, 
+                capture_output=True, 
+                text=True, 
+                encoding="utf-8",
+                startupinfo=startupinfo
+            )
+        except FileNotFoundError as exc:
+            raise FileNotFoundError(
+                f"OfficeCLI binary not found: {self.binary_path!r}. "
+                "Install OfficeCLI or use Python fallback (python-docx / openpyxl)."
+            ) from exc
         if result.returncode != 0:
             raise RuntimeError(f"OfficeCLI error (exit {result.returncode}): {result.stderr or result.stdout}")
         return result.stdout
@@ -192,15 +198,15 @@ class XLVPClient:
             }
         })
 
-        # Set section margins — chuyển từ twips (nd30.json) sang mm string (OfficeCLI)
+        # Set section margins — OfficeCLI /body/sectPr expects numeric twips
         batch_cmds.append({
             "command": "set",
             "path": "/body/sectPr",
             "props": {
-                "marginTop": _margin_to_mm(page_margins.get("margin_top"), "20mm"),
-                "marginBottom": _margin_to_mm(page_margins.get("margin_bottom"), "20mm"),
-                "marginLeft": _margin_to_mm(page_margins.get("margin_left"), "30mm"),
-                "marginRight": _margin_to_mm(page_margins.get("margin_right"), "15mm")
+                "marginTop": int(page_margins.get("margin_top", 1134)),
+                "marginBottom": int(page_margins.get("margin_bottom", 1134)),
+                "marginLeft": int(page_margins.get("margin_left", 1701)),
+                "marginRight": int(page_margins.get("margin_right", 850)),
             }
         })
 

@@ -59,6 +59,15 @@ class TestLiveComFallback(unittest.TestCase):
         self.assertIn("supported", parsed)
         self.assertFalse(parsed["supported"])
 
+    def test_sta_runner_times_out_cleanly(self) -> None:
+        import time
+        from types import SimpleNamespace
+
+        fake_com = SimpleNamespace(CoInitialize=lambda: None, CoUninitialize=lambda: None)
+        with patch.object(live_com, "_import_com_modules", return_value=(fake_com, None)):
+            with self.assertRaises(TimeoutError):
+                live_com._run_in_sta(lambda: time.sleep(0.5), timeout_sec=0.05)
+
 
 if __name__ == "__main__":
     unittest.main()

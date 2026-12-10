@@ -1,11 +1,12 @@
 from __future__ import annotations
 
+import datetime as _dt
 import os
 import re
 import zipfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Set, Tuple, Union
 
 
 PathLike = Union[str, os.PathLike]
@@ -32,15 +33,20 @@ _ND30_STRUCT_RE = re.compile(
     r")",
     re.UNICODE,
 )
+_ND30_TITLE_RE = re.compile(
+    r"^(?:QUYẾT ĐỊNH|NGHỊ QUYẾT|CHỈ THỊ|THÔNG BÁO|TỜ TRÌNH|BÁO CÁO|KẾ HOẠCH|CÔNG VĂN|BIÊN BẢN)$",
+    re.UNICODE,
+)
 _CELL_REF_RE = re.compile(r"^([A-Z]+)(\d+)$", re.IGNORECASE)
+_BUILTIN_DATE_FMT_IDS = frozenset({14, 15, 16, 17, 18, 19, 20, 21, 22, 45, 46, 47})
 
 
 def _w_text(elem: ET.Element) -> str:
-    """Extract concatenated text from a WordprocessingML element."""
+    """Extract concatenated live text from a WordprocessingML element (excluding w:delText)."""
     parts: List[str] = []
     for node in elem.iter():
         tag = node.tag
-        if tag == f"{W}t" or tag == f"{W}delText":
+        if tag == f"{W}t":
             if node.text:
                 parts.append(node.text)
         elif tag == f"{W}tab":
@@ -203,7 +209,10 @@ def get_document_outline(docx_path: PathLike) -> Dict[str, Any]:
                 level = 1 if style.lower() == "title" else 2
 
         if level is None and text and len(text) <= 200:
-            if _ND30_STRUCT_RE.match(text):
+            if _ND30_TITLE_RE.match(text):
+                kind = "nd30_title"
+                level = 1
+            elif _ND30_STRUCT_RE.match(text):
                 kind = "nd30_section"
                 if re.match(r"^(?:PHẦN|CHƯƠNG)\s+", text):
                     level = 1
@@ -377,7 +386,47 @@ def _workbook_sheet_entries(zf: zipfile.ZipFile) -> List[Dict[str, str]]:
     return sheets
 
 
-def _read_cell_value(c: ET.Element, shared_strings: List[str]) -> Tuple[Any, Optional[str]]:
+def _read_date_style_indices(zf: zipfile.ZipFile) -> Set[int]:
+    """Return 0-based cellXfs style indices that represent Excel date/time formats."""
+    if "xl/styles.xml" not in zf.namelist():
+        return set()
+    try:
+        root = ET.fromstring(zf.read("xl/styles.xml"))
+    except ET.ParseError:
+        return set()
+
+    custom_date_ids: Set[int] = set()
+    num_fmts = root.find(f"{S}numFmts")
+    if num_fmts is not None:
+        for nf in num_fmts.findall(f"{S}numFmt"):
+            fmt_id_str = nf.attrib.get("numFmtId")
+            code = (nf.attrib.get("formatCode") or "").lower()
+            if fmt_id_str and any(tok in code for tok in ("yy", "dd", "mm")):
+                try:
+                    custom_date_ids.add(int(fmt_id_str))
+                except ValueError:
+                    pass
+
+    date_xf_indices: Set[int] = set()
+    cell_xfs = root.find(f"{S}cellXfs")
+    if cell_xfs is not None:
+        for idx, xf in enumerate(cell_xfs.findall(f"{S}xf")):
+            nf_id_str = xf.attrib.get("numFmtId")
+            if nf_id_str:
+                try:
+                    nf_id = int(nf_id_str)
+                    if nf_id in _BUILTIN_DATE_FMT_IDS or nf_id in custom_date_ids:
+                        date_xf_indices.add(idx)
+                except ValueError:
+                    pass
+    return date_xf_indices
+
+
+def _read_cell_value(
+    c: ET.Element,
+    shared_strings: List[str],
+    date_style_indices: Optional[Set[int]] = None,
+) -> Tuple[Any, Optional[str]]:
     ctype = c.attrib.get("t")
     f_el = c.find(f"{S}f")
     formula = f"={f_el.text}" if f_el is not None and f_el.text else None
@@ -404,6 +453,14 @@ def _read_cell_value(c: ET.Element, shared_strings: List[str]) -> Tuple[Any, Opt
         return raw, formula
     try:
         num = float(raw)
+        style_str = c.attrib.get("s")
+        if date_style_indices and style_str is not None:
+            try:
+                if int(style_str) in date_style_indices and num >= 1:
+                    base = _dt.date(1899, 12, 30)
+                    return (base + _dt.timedelta(days=int(num))).isoformat(), formula
+            except ValueError:
+                pass
         return int(num) if num.is_integer() else num, formula
     except ValueError:
         return raw, formula
@@ -417,6 +474,7 @@ def get_workbook_overview(xlsx_path: PathLike) -> Dict[str, Any]:
 
     with zipfile.ZipFile(path, "r") as zf:
         shared_strings = _read_shared_strings(zf)
+        date_styles = _read_date_style_indices(zf)
         sheet_defs = _workbook_sheet_entries(zf)
         sheets_out: List[Dict[str, Any]] = []
 
@@ -442,7 +500,7 @@ def get_workbook_overview(xlsx_path: PathLike) -> Dict[str, Any]:
                         max_row = max(max_row, r_num)
                         max_col = max(max_col, c_num)
                         if r_num == 1 and c_num <= 12:
-                            val, _ = _read_cell_value(c_el, shared_strings)
+                            val, _ = _read_cell_value(c_el, shared_strings, date_styles)
                             first_row_cells[c_num] = val
 
             if not used_range and max_row > 0 and max_col > 0:
@@ -481,6 +539,7 @@ def read_range(
     r1, c1, r2, c2 = _parse_range_addr(range_addr)
     with zipfile.ZipFile(path, "r") as zf:
         shared_strings = _read_shared_strings(zf)
+        date_styles = _read_date_style_indices(zf)
         sheet_defs = _workbook_sheet_entries(zf)
         if not sheet_defs:
             raise ValueError(f"Workbook has no sheets: {path}")
@@ -504,7 +563,7 @@ def read_range(
                         continue
                     rn, cn = _parse_cell_ref(ref)
                     if r1 <= rn <= r2 and c1 <= cn <= c2:
-                        val, formula = _read_cell_value(c_el, shared_strings)
+                        val, formula = _read_cell_value(c_el, shared_strings, date_styles)
                         cell_values[(rn, cn)] = val
                         if formula:
                             formulas[ref] = formula

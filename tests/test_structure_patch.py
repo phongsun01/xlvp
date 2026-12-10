@@ -182,6 +182,73 @@ class TestStructureAndPatch(unittest.TestCase):
         parsed = json.loads(buf.getvalue())
         self.assertEqual(parsed["summary"]["total_tables"], 1)
 
+    def test_word_apply_patch_insert_then_replace_uses_original_indices(self) -> None:
+        docx_path = self.tmp_path / "shift.docx"
+        doc = Document()
+        for i in range(5):
+            doc.add_paragraph(f"P{i}")
+        doc.save(str(docx_path))
+
+        res = word_apply_patch(
+            docx_path,
+            [
+                {"action": "insert_after", "paragraphIndex": 1, "text": "INSERTED"},
+                {"action": "replace_text", "paragraphIndex": 3, "text": "P3-UPDATED"},
+            ],
+            checkpoint=False,
+        )
+        self.assertEqual(res["applied"], 2)
+        texts = [p.text for p in Document(str(docx_path)).paragraphs]
+        self.assertEqual(texts, ["P0", "P1", "INSERTED", "P2", "P3-UPDATED", "P4"])
+
+    def test_outline_recognizes_quyet_dinh_and_skips_deltext(self) -> None:
+        import zipfile
+        import xml.etree.ElementTree as ET
+
+        docx_path = self.tmp_path / "qd.docx"
+        doc = Document()
+        doc.add_paragraph("QUYẾT ĐỊNH")
+        doc.add_paragraph("Live text")
+        doc.save(str(docx_path))
+
+        # Inject a Track-Changes w:del/w:delText into paragraph 1
+        with zipfile.ZipFile(docx_path, "r") as zin:
+            xml_bytes = zin.read("word/document.xml")
+            other_files = {n: zin.read(n) for n in zin.namelist() if n != "word/document.xml"}
+
+        ns = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+        ET.register_namespace("w", ns)
+        root = ET.fromstring(xml_bytes)
+        body = root.find(f"{{{ns}}}body")
+        ps = body.findall(f"{{{ns}}}p")
+        del_el = ET.SubElement(ps[1], f"{{{ns}}}del")
+        r_el = ET.SubElement(del_el, f"{{{ns}}}r")
+        dt_el = ET.SubElement(r_el, f"{{{ns}}}delText")
+        dt_el.text = "DELETED_TRACK_CHANGE"
+
+        with zipfile.ZipFile(docx_path, "w") as zout:
+            for name, data in other_files.items():
+                zout.writestr(name, data)
+            zout.writestr("word/document.xml", ET.tostring(root, encoding="utf-8", xml_declaration=True))
+
+        outline = get_document_outline(docx_path)
+        self.assertTrue(any(o["text"] == "QUYẾT ĐỊNH" and o["level"] == 1 for o in outline["outline"]))
+        paras = read_paragraphs(docx_path, start=1, count=1)
+        self.assertEqual(paras["paragraphs"][0]["text"], "Live text")
+
+    def test_xlsx_date_cell_returns_iso_date(self) -> None:
+        import datetime as dt
+
+        xlsx_path = self.tmp_path / "dates.xlsx"
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws["A1"] = dt.date(2026, 12, 10)
+        ws["A1"].number_format = "dd/mm/yyyy"
+        wb.save(str(xlsx_path))
+
+        rng = read_range(xlsx_path, range_addr="A1:A1")
+        self.assertEqual(rng["rows"][0][0], "2026-12-10")
+
 
 if __name__ == "__main__":
     unittest.main()

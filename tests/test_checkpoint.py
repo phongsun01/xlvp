@@ -144,6 +144,20 @@ class TestCheckpointManager(unittest.TestCase):
         self.assertEqual(rc2, 0)
         self.assertEqual(doc.read_bytes(), b"cli-v1")
 
+    def test_corrupted_manifest_does_not_crash(self) -> None:
+        doc = self.tmp_path / "corrupt.docx"
+        doc.write_bytes(b"v1")
+        with self.mgr.checkpoint(doc, label="ok"):
+            doc.write_bytes(b"v2")
+
+        # Corrupt manifest.json on disk
+        for mf in self.cp_dir.rglob("manifest.json"):
+            mf.write_text("{broken-json", encoding="utf-8")
+
+        self.assertEqual(self.mgr.history(doc), [])
+        with self.assertRaises(FileNotFoundError):
+            self.mgr.undo(doc)
+
 
 if __name__ == "__main__":
     unittest.main()

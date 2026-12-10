@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 import tempfile
 import time
 import uuid
@@ -25,8 +26,11 @@ def _sha256_file(path: Path) -> str:
 
 
 def _normalize_target(target_path: PathLike) -> Path:
-    """Resolve target path (handles symlinks and relative segments cross-platform)."""
-    return Path(target_path).expanduser().resolve(strict=False)
+    """Resolve target path (handles symlinks, relative segments, and win32 case)."""
+    resolved = Path(target_path).expanduser().resolve(strict=False)
+    if sys.platform == "win32":
+        return Path(os.path.normcase(str(resolved)))
+    return resolved
 
 
 class CheckpointManager:
@@ -62,10 +66,16 @@ class CheckpointManager:
     def _load_manifest(self, bucket: Path, resolved_target: Path) -> Dict[str, Any]:
         mf = self._manifest_path(bucket)
         if mf.exists():
-            with mf.open("r", encoding="utf-8") as f:
-                data = json.load(f)
-            if isinstance(data, dict) and isinstance(data.get("entries"), list):
-                return data
+            try:
+                with mf.open("r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, dict) and isinstance(data.get("entries"), list):
+                    return data
+            except (json.JSONDecodeError, OSError, ValueError) as exc:
+                print(
+                    f"[xlvp.checkpoint] Warning: corrupted manifest {mf} ({exc}); resetting.",
+                    file=sys.stderr,
+                )
         return {
             "target_path": str(resolved_target),
             "entries": [],
@@ -150,8 +160,14 @@ class CheckpointManager:
         if not existed_before:
             deleted = False
             if resolved.exists():
-                resolved.unlink()
-                deleted = True
+                try:
+                    resolved.unlink()
+                    deleted = True
+                except PermissionError as exc:
+                    print(
+                        f"[xlvp.checkpoint] Warning: could not remove {resolved} during rollback ({exc}).",
+                        file=sys.stderr,
+                    )
             return {
                 "target_path": str(resolved),
                 "restored": True,
@@ -230,21 +246,15 @@ class CheckpointManager:
             )
 
         popped = entries[-steps:]
-        del entries[-steps:]
         target_entry = popped[0]
-
-        # Remove intermediate snapshots that are no longer needed
-        for later_entry in popped[1:]:
-            snap = later_entry.get("snapshot_file")
-            if snap:
-                (bucket / snap).unlink(missing_ok=True)
-
         existed_before = bool(target_entry.get("existed_before"))
         snap_name = target_entry.get("snapshot_file")
         expected_sha = target_entry.get("sha256_before")
 
+        # Validate & restore BEFORE deleting intermediate snapshots or mutating manifest
         deleted = False
         restored_sha: Optional[str] = None
+        snap_path: Optional[Path] = None
         if not existed_before:
             if resolved.exists():
                 resolved.unlink()
@@ -262,7 +272,15 @@ class CheckpointManager:
                 raise IOError(
                     f"Restored checksum mismatch for {resolved}: expected {expected_sha}, got {restored_sha}"
                 )
+
+        # Only prune manifest & snapshots after restore + checksum verification succeed
+        del entries[-steps:]
+        if snap_path is not None:
             snap_path.unlink(missing_ok=True)
+        for later_entry in popped[1:]:
+            later_snap = later_entry.get("snapshot_file")
+            if later_snap:
+                (bucket / later_snap).unlink(missing_ok=True)
 
         self._save_manifest(bucket, manifest)
         return {

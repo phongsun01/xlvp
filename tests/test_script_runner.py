@@ -107,6 +107,24 @@ print("Done:", total)
         self.assertEqual(res["errorType"], "ScriptValidationError")
         self.assertIn("os", res["message"])
 
+    def test_sandbox_blocks_module_private_and_codecs_escapes(self) -> None:
+        xlsx_path = self._make_xlsx(self.tmp_path / "escape.xlsx")
+        res1 = run_excel_script(
+            xlsx_path,
+            "import collections\nprint(collections._sys.modules['os'].getcwd())\n",
+            read_only=True,
+        )
+        self.assertFalse(res1["ok"])
+        self.assertEqual(res1["errorType"], "ScriptValidationError")
+
+        res2 = run_excel_script(
+            xlsx_path,
+            "import json\nprint(json.codecs)\n",
+            read_only=True,
+        )
+        self.assertFalse(res2["ok"])
+        self.assertEqual(res2["errorType"], "AttributeError")
+
     def test_cli_run_script(self) -> None:
         xlsx_path = self._make_xlsx(self.tmp_path / "cli_script.xlsx")
         buf = io.StringIO()

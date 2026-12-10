@@ -2,20 +2,33 @@
 
 Toàn bộ lịch sử nâng cấp, sửa lỗi và cải tiến của dự án.
 
+## [2.4.1] - 2026-12-10
+
+### 🛡️ Bảo mật & Vá lỗi (Security & Bug Fixes)
+* **Siết sandbox `xlvp/script_runner.py`**: Thay thế việc trả về module Python thật bằng `SimpleNamespace` allowlist cho từng module (`math`, `re`, `datetime`, `json`, `statistics`, `collections`, `itertools`, `decimal` — không còn `_sys`/`codecs`), chặn thuộc tính `_` trong AST, và tự động truyền `PYTHONPATH` cho worker subprocess.
+* **Sửa lệch chỉ số `word_apply_patch` (`xlvp/patch.py`)**: Resolve toàn bộ tham chiếu `Paragraph` trên tài liệu gốc trước khi chèn/xóa để `insert_after`/`delete` không làm lệch `paragraphIndex` của các patch sau.
+* **An toàn Excel & log fallback (`xlvp/patch.py`)**: Hỗ trợ `keep_vba=True` cho `.xlsm`, cảnh báo khi file có PivotTable lúc fallback `openpyxl`, và ghi log ra `stderr` khi `officecli` lỗi thay vì nuốt lỗi.
+* **Sửa `xlvp/structure.py`, `xlvp/checkpoint.py`, `xlvp/live_com.py`, `xlvp/cli.py`**:
+  * `structure.py`: Nhận diện tiêu đề NĐ 30 (`QUYẾT ĐỊNH`, `NGHỊ QUYẾT`...), bỏ qua `w:delText` (Track Changes), và parse `xl/styles.xml` để trả ngày Excel dạng ISO `YYYY-MM-DD`.
+  * `checkpoint.py`: Chuẩn hóa `normcase` trên Windows, chịu lỗi khi `manifest.json` hỏng, và chỉ xóa snapshot trung gian sau khi khôi phục + kiểm tra SHA-256 thành công.
+  * `live_com.py`: Thêm `timeout_sec=15.0` cho `thread.join()` để tránh treo khi Office hiện hộp thoại.
+  * `cli.py`: Xóa khối `run-script`/`live-status` bị lặp và bổ sung lệnh `xlvp patch-word`, `xlvp patch-excel`.
+* **Sửa `pyproject.toml`, `xlvp/client.py`, `tests/test_client.py`**: Khai báo `python-docx>=1.0.0` và `openpyxl>=3.1.0` trong `dependencies`, truyền twips số cho `/body/sectPr` của `officecli`, skip `test_client.py` khi thiếu `officecli` trên Linux, và dùng `TemporaryDirectory`.
+
 ## [2.4.0] - 2026-12-10
 
 ### 📌 Tính năng Mới (Features)
 * **Structure Map, Outline & Dual-Backend Patch (`xlvp/structure.py`, `xlvp/patch.py`)**:
   * Đọc mục lục/cấu trúc NĐ 30 (`get_document_outline`, `get_structure_map`, `read_paragraphs`, `read_tables`, `get_workbook_overview`, `read_range`) hoàn toàn bằng Python stdlib (`zipfile` + `ElementTree`), thống nhất 1 định nghĩa `paragraphIndex` (0-based `<w:p>` cấp 1 trong `<w:body>`) khớp 1-1 với `python-docx`.
-  * `word_apply_patch` và `excel_apply_patch` tự động tạo checkpoint trước khi sửa; ưu tiên `officecli` khi có sẵn trên Windows và tự động fallback sang `python-docx` / `openpyxl` trên Linux.
+  * `word_apply_patch` dùng `python-docx` trên cả Windows & Linux; `excel_apply_patch` ưu tiên `officecli` khi có sẵn trên Windows và tự động fallback sang `openpyxl` trên Linux. Cả hai tự động tạo checkpoint trước khi sửa.
 * **Script Runner Sandbox cho Excel (`xlvp/script_runner.py`)**:
   * Chạy script biến đổi bảng tính trong subprocess cô lập với Workbook Bridge API (`list_sheets`, `get_used_range`, `read_range`, `write_range`, `create_sheet`, `from_serial_date`, `to_serial_date`), chế độ `read_only=True` (preview), lọc AST sơ bộ, giới hạn `resource.setrlimit` + `killpg` trên Linux và `taskkill /F /T` trên Windows.
 * **Chế độ Live COM tùy chọn trên Windows (`xlvp/live_com.py`)**:
   * Bổ sung extra `windows-com` (`pywin32>=306`) trong `pyproject.toml`, dùng lazy import theo `sys.platform == "win32"` và luồng STA riêng để đọc `Selection`, tạo Chart/PivotTable và xuất PDF từ Excel/Word đang mở; trả trạng thái fallback sạch trên Linux.
-* **CLI mở rộng (`xlvp/cli.py`)**: Bổ sung các lệnh `xlvp outline`, `xlvp map`, `xlvp read`, `xlvp run-script`, `xlvp live-status`.
+* **CLI mở rộng (`xlvp/cli.py`)**: Bổ sung các lệnh `xlvp outline`, `xlvp map`, `xlvp read`, `xlvp run-script`, `xlvp live-status`, `xlvp patch-word`, `xlvp patch-excel`.
 
 ### 🛠️ Kiểm thử & Tài liệu
-* Bổ sung `tests/test_structure_patch.py`, `tests/test_script_runner.py`, `tests/test_live_com_fallback.py`, `tests/test_live_com_windows.py` (**25/25 unit test pass** trên Windows có MS Office).
+* Bổ sung `tests/test_structure_patch.py`, `tests/test_script_runner.py`, `tests/test_live_com_fallback.py`, `tests/test_live_com_windows.py` (**33/33 unit test pass** trên Windows có MS Office).
 * Cập nhật `SKILL.md`, `nd30-sualoi/SKILL.md`, `clean-data-xls/SKILL.md`, `README.md` và chốt hướng Tauri cho Mục 5 trong `docs/ke-hoach-nang-cap-tu-rainyai.md`.
 
 ## [2.3.0] - 2026-12-10

@@ -31,8 +31,8 @@ def _import_com_modules():
     return pythoncom, win32com.client
 
 
-def _run_in_sta(fn: Callable[[], T]) -> T:
-    """Execute a COM callback on a dedicated STA-initialized thread."""
+def _run_in_sta(fn: Callable[[], T], timeout_sec: float = 15.0) -> T:
+    """Execute a COM callback on a dedicated STA-initialized thread with timeout."""
     pythoncom, _ = _import_com_modules()
     result_box: Dict[str, Any] = {}
     error_box: Dict[str, BaseException] = {}
@@ -48,8 +48,13 @@ def _run_in_sta(fn: Callable[[], T]) -> T:
 
     thread = threading.Thread(target=_runner, name="XLVP-COM-STA", daemon=True)
     thread.start()
-    thread.join()
+    thread.join(timeout=timeout_sec)
 
+    if thread.is_alive():
+        raise TimeoutError(
+            f"Office COM call timed out after {timeout_sec}s "
+            "(Office may be waiting on a modal dialog)."
+        )
     if "error" in error_box:
         raise error_box["error"]
     return result_box["value"]

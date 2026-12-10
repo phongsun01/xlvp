@@ -3,8 +3,10 @@ from __future__ import annotations
 import copy
 import os
 import shutil
+import sys
+import zipfile
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from typing import Any, Dict, List, Optional, Tuple, Union
 
 from .checkpoint import CheckpointManager
 from .utils import resolve_binary_path
@@ -95,17 +97,22 @@ def word_apply_patch(
         doc = Document(str(path))
         applied_details: List[Dict[str, Any]] = []
 
+        # Resolve all target Paragraph references against the original document
+        # BEFORE mutating, so insert/delete operations never shift later indices.
+        resolved_ops: List[Tuple[Dict[str, Any], str, int, Any]] = []
+        total_orig = len(doc.paragraphs)
         for patch in patches:
             action = patch.get("action", "replace_text")
             if "paragraphIndex" not in patch:
                 raise ValueError(f"Patch missing paragraphIndex: {patch}")
             idx = int(patch["paragraphIndex"])
-            if idx < 0 or idx >= len(doc.paragraphs):
+            if idx < 0 or idx >= total_orig:
                 raise IndexError(
-                    f"paragraphIndex {idx} out of range (total {len(doc.paragraphs)})"
+                    f"paragraphIndex {idx} out of range (total {total_orig})"
                 )
-            p = doc.paragraphs[idx]
+            resolved_ops.append((patch, action, idx, doc.paragraphs[idx]))
 
+        for patch, action, idx, p in resolved_ops:
             if action == "replace_text":
                 _set_paragraph_text_preserving_format(p, str(patch.get("text", "")))
             elif action == "replace_substring":
@@ -172,6 +179,20 @@ def excel_apply_patch(
         _officecli_available(client) if use_officecli is None else bool(use_officecli)
     )
 
+    def _inspect_xlsx_features() -> Tuple[bool, bool]:
+        has_vba = path.suffix.lower() == ".xlsm"
+        has_pivot = False
+        try:
+            with zipfile.ZipFile(path, "r") as zf:
+                names = zf.namelist()
+                if any(n.endswith("vbaProject.bin") for n in names):
+                    has_vba = True
+                if any(n.startswith("xl/pivotTables/") for n in names):
+                    has_pivot = True
+        except zipfile.BadZipFile:
+            pass
+        return has_vba, has_pivot
+
     def _apply_openpyxl() -> Dict[str, Any]:
         try:
             import openpyxl
@@ -181,7 +202,15 @@ def excel_apply_patch(
                 "Install via pip install openpyxl or scripts/install_linux.sh."
             ) from exc
 
-        wb = openpyxl.load_workbook(str(path))
+        has_vba, has_pivot = _inspect_xlsx_features()
+        if has_pivot:
+            print(
+                f"[xlvp.patch] Warning: {path.name} contains PivotTable(s); "
+                "openpyxl does not preserve PivotTables on save. Use officecli on Windows if needed.",
+                file=sys.stderr,
+            )
+
+        wb = openpyxl.load_workbook(str(path), keep_vba=has_vba)
         ws = wb[sheet] if sheet is not None else wb.active
         target_sheet = ws.title
         for patch in patches:
@@ -231,8 +260,11 @@ def excel_apply_patch(
                     "backend": "officecli",
                     "applied": len(patches),
                 }
-            except Exception:
-                pass
+            except Exception as exc:
+                print(
+                    f"[xlvp.patch] officecli failed ({exc}); falling back to openpyxl.",
+                    file=sys.stderr,
+                )
         return _apply_openpyxl()
 
     if checkpoint:
