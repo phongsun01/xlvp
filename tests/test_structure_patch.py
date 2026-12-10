@@ -249,6 +249,28 @@ class TestStructureAndPatch(unittest.TestCase):
         rng = read_range(xlsx_path, range_addr="A1:A1")
         self.assertEqual(rng["rows"][0][0], "2026-12-10")
 
+    def test_read_tables_includes_nested_tables_and_rejects_unknown_patch_keys(self) -> None:
+        docx_path = self.tmp_path / "nested.docx"
+        doc = Document()
+        outer = doc.add_table(rows=1, cols=1)
+        cell = outer.cell(0, 0)
+        cell.text = "Outer"
+        nested = cell.add_table(rows=1, cols=2)
+        nested.cell(0, 0).text = "N1"
+        nested.cell(0, 1).text = "N2"
+        doc.save(str(docx_path))
+
+        tbl = read_tables(docx_path, table_index=0)
+        self.assertIn("Outer", tbl["rows"][0][0])
+        self.assertIn("N1 | N2", tbl["rows"][0][0])
+
+        with self.assertRaises(ValueError):
+            word_apply_patch(
+                docx_path,
+                [{"op": "replace_text", "paragraphIndex": 0, "text": "x"}],
+                checkpoint=False,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

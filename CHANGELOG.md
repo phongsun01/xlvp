@@ -8,12 +8,14 @@ Toàn bộ lịch sử nâng cấp, sửa lỗi và cải tiến của dự án.
 * **Siết sandbox `xlvp/script_runner.py`**: Thay thế việc trả về module Python thật bằng `SimpleNamespace` allowlist cho từng module (`math`, `re`, `datetime`, `json`, `statistics`, `collections`, `itertools`, `decimal` — không còn `_sys`/`codecs`), chặn thuộc tính `_` trong AST, và tự động truyền `PYTHONPATH` cho worker subprocess.
 * **Sửa lệch chỉ số `word_apply_patch` (`xlvp/patch.py`)**: Resolve toàn bộ tham chiếu `Paragraph` trên tài liệu gốc trước khi chèn/xóa để `insert_after`/`delete` không làm lệch `paragraphIndex` của các patch sau.
 * **An toàn Excel & log fallback (`xlvp/patch.py`)**: Hỗ trợ `keep_vba=True` cho `.xlsm`, cảnh báo khi file có PivotTable lúc fallback `openpyxl`, và ghi log ra `stderr` khi `officecli` lỗi thay vì nuốt lỗi.
-* **Sửa `xlvp/structure.py`, `xlvp/checkpoint.py`, `xlvp/live_com.py`, `xlvp/cli.py`**:
-  * `structure.py`: Nhận diện tiêu đề NĐ 30 (`QUYẾT ĐỊNH`, `NGHỊ QUYẾT`...), bỏ qua `w:delText` (Track Changes), và parse `xl/styles.xml` để trả ngày Excel dạng ISO `YYYY-MM-DD`.
-  * `checkpoint.py`: Chuẩn hóa `normcase` trên Windows, chịu lỗi khi `manifest.json` hỏng, và chỉ xóa snapshot trung gian sau khi khôi phục + kiểm tra SHA-256 thành công.
+* **Sửa `xlvp/structure.py`, `xlvp/checkpoint.py`, `xlvp/patch.py`, `xlvp/live_com.py`, `xlvp/cli.py`**:
+  * `structure.py`: Nhận diện tiêu đề NĐ 30 (`QUYẾT ĐỊNH`, `NGHỊ QUYẾT`...), bỏ qua `w:delText` (Track Changes), đọc cả bảng lồng nhau trong `read_tables()`, và parse `xl/styles.xml` để trả ngày Excel dạng ISO `YYYY-MM-DD`.
+  * `checkpoint.py`: Chuẩn hóa `normcase` trên Windows, chịu lỗi khi `manifest.json` hỏng, bỏ qua không ghi checkpoint rỗng khi file không đổi, và chỉ xóa snapshot trung gian sau khi khôi phục + kiểm tra SHA-256 thành công.
+  * `patch.py`: Kiểm tra và báo lỗi khi dict patch chứa key lạ (như `"op"`), nhánh `officecli` tự lấy tên sheet đầu tiên trong workbook thay vì mặc định cứng `"Sheet1"`.
   * `live_com.py`: Thêm `timeout_sec=15.0` cho `thread.join()` để tránh treo khi Office hiện hộp thoại.
   * `cli.py`: Xóa khối `run-script`/`live-status` bị lặp và bổ sung lệnh `xlvp patch-word`, `xlvp patch-excel`.
 * **Sửa `pyproject.toml`, `xlvp/client.py`, `tests/test_client.py`**: Khai báo `python-docx>=1.0.0` và `openpyxl>=3.1.0` trong `dependencies`, truyền twips số cho `/body/sectPr` của `officecli`, skip `test_client.py` khi thiếu `officecli` trên Linux, và dùng `TemporaryDirectory`.
+* **Kiểm thử**: **35/35 unit test pass** trên Windows có MS Office & OfficeCLI (**31 pass + 4 skip** trên Linux không có OfficeCLI/COM).
 
 ## [2.4.0] - 2026-12-10
 
@@ -28,7 +30,7 @@ Toàn bộ lịch sử nâng cấp, sửa lỗi và cải tiến của dự án.
 * **CLI mở rộng (`xlvp/cli.py`)**: Bổ sung các lệnh `xlvp outline`, `xlvp map`, `xlvp read`, `xlvp run-script`, `xlvp live-status`, `xlvp patch-word`, `xlvp patch-excel`.
 
 ### 🛠️ Kiểm thử & Tài liệu
-* Bổ sung `tests/test_structure_patch.py`, `tests/test_script_runner.py`, `tests/test_live_com_fallback.py`, `tests/test_live_com_windows.py` (**33/33 unit test pass** trên Windows có MS Office).
+* Bổ sung `tests/test_structure_patch.py`, `tests/test_script_runner.py`, `tests/test_live_com_fallback.py`, `tests/test_live_com_windows.py` (27/27 unit test tại thời điểm phát hành `v2.4.0`).
 * Cập nhật `SKILL.md`, `nd30-sualoi/SKILL.md`, `clean-data-xls/SKILL.md`, `README.md` và chốt hướng Tauri cho Mục 5 trong `docs/ke-hoach-nang-cap-tu-rainyai.md`.
 
 ## [2.3.0] - 2026-12-10

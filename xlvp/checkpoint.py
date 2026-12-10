@@ -117,14 +117,35 @@ class CheckpointManager:
         }
 
     def commit_checkpoint(self, handle: Dict[str, Any]) -> Dict[str, Any]:
-        """Finalize a checkpoint after mutation and append it to history."""
+        """Finalize a checkpoint after mutation and append it to history.
+
+        If the target file was not modified (identical SHA-256 or still absent),
+        the temporary snapshot is discarded and no empty entry is recorded.
+        """
         resolved = Path(handle["target_path"])
         bucket = Path(handle["bucket"])
-        manifest = self._load_manifest(bucket, resolved)
 
         sha_after: Optional[str] = None
-        if resolved.exists() and resolved.is_file():
+        exists_after = resolved.exists() and resolved.is_file()
+        if exists_after:
             sha_after = _sha256_file(resolved)
+
+        existed_before = bool(handle.get("existed_before"))
+        no_change = (
+            (existed_before and exists_after and sha_after == handle.get("sha256_before"))
+            or (not existed_before and not exists_after)
+        )
+        if no_change:
+            snap_name = handle.get("snapshot_file")
+            if snap_name:
+                (bucket / snap_name).unlink(missing_ok=True)
+            return {
+                "checkpoint_id": handle["checkpoint_id"],
+                "skipped": True,
+                "reason": "no_change",
+            }
+
+        manifest = self._load_manifest(bucket, resolved)
 
         entry = {
             "checkpoint_id": handle["checkpoint_id"],

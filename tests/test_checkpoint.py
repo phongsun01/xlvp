@@ -158,6 +158,13 @@ class TestCheckpointManager(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             self.mgr.undo(doc)
 
+    def test_noop_checkpoint_is_not_recorded(self) -> None:
+        doc = self.tmp_path / "noop.docx"
+        doc.write_bytes(b"same-bytes")
+        with self.mgr.checkpoint(doc, label="noop"):
+            pass
+        self.assertEqual(self.mgr.history(doc), [])
+
 
 if __name__ == "__main__":
     unittest.main()

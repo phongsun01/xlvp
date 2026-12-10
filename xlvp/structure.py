@@ -272,6 +272,19 @@ def read_paragraphs(
     }
 
 
+def _extract_tc_text(tc: ET.Element) -> str:
+    """Extract text from a table cell, including any nested tables."""
+    lines: List[str] = []
+    for child in tc:
+        if child.tag == f"{W}p":
+            lines.append(_w_text(child))
+        elif child.tag == f"{W}tbl":
+            for n_tr in child.findall(f"{W}tr"):
+                n_cells = [_extract_tc_text(n_tc) for n_tc in n_tr.findall(f"{W}tc")]
+                lines.append(" | ".join(c for c in n_cells if c))
+    return "\n".join(lines).strip()
+
+
 def read_tables(
     docx_path: PathLike,
     table_index: int = 0,
@@ -292,8 +305,7 @@ def read_tables(
     for tr in tr_list[:max_rows]:
         row_cells: List[str] = []
         for tc in tr.findall(f"{W}tc"):
-            cell_txt = "\n".join(_w_text(p) for p in tc.findall(f"{W}p")).strip()
-            row_cells.append(cell_txt)
+            row_cells.append(_extract_tc_text(tc))
         max_cols = max(max_cols, len(row_cells))
         rows_out.append(row_cells)
 

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from .checkpoint import CheckpointManager
+from .structure import get_workbook_overview
 from .utils import resolve_binary_path
 
 
@@ -101,7 +102,13 @@ def word_apply_patch(
         # BEFORE mutating, so insert/delete operations never shift later indices.
         resolved_ops: List[Tuple[Dict[str, Any], str, int, Any]] = []
         total_orig = len(doc.paragraphs)
+        _ALLOWED_WORD_KEYS = frozenset(
+            {"action", "paragraphIndex", "text", "old", "new", "style"}
+        )
         for patch in patches:
+            unknown = set(patch.keys()) - _ALLOWED_WORD_KEYS
+            if unknown:
+                raise ValueError(f"Unknown word patch key(s): {sorted(unknown)} in {patch}")
             action = patch.get("action", "replace_text")
             if "paragraphIndex" not in patch:
                 raise ValueError(f"Patch missing paragraphIndex: {patch}")
@@ -175,6 +182,12 @@ def excel_apply_patch(
     if not path.exists():
         raise FileNotFoundError(f"XLSX file not found: {path}")
 
+    _ALLOWED_EXCEL_KEYS = frozenset({"address", "value", "formula"})
+    for patch in patches:
+        unknown = set(patch.keys()) - _ALLOWED_EXCEL_KEYS
+        if unknown:
+            raise ValueError(f"Unknown excel patch key(s): {sorted(unknown)} in {patch}")
+
     should_try_officecli = (
         _officecli_available(client) if use_officecli is None else bool(use_officecli)
     )
@@ -232,10 +245,21 @@ def excel_apply_patch(
             "applied": len(patches),
         }
 
+    def _resolve_default_sheet() -> str:
+        if sheet:
+            return sheet
+        try:
+            ov = get_workbook_overview(path)
+            if ov.get("sheets"):
+                return str(ov["sheets"][0]["name"])
+        except Exception:
+            pass
+        return "Sheet1"
+
     def _apply() -> Dict[str, Any]:
         if should_try_officecli and client is not None:
             try:
-                target_sheet = sheet or "Sheet1"
+                target_sheet = _resolve_default_sheet()
                 cmds = []
                 for patch in patches:
                     addr = patch.get("address")
