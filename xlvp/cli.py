@@ -11,6 +11,7 @@ from .checkpoint import CheckpointManager
 from .live_com import detect_live_office
 from .patch import excel_apply_patch, word_apply_patch
 from .script_runner import run_excel_script
+from .spellcheck import SpellDictionary, audit_paragraphs
 from .structure import (
     get_document_outline,
     get_structure_map,
@@ -75,6 +76,15 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_live = sub.add_parser("live-status", help="Kiểm tra trạng thái Live COM (Windows) hoặc Direct OOXML")
     p_live.add_argument("--json", action="store_true", help="Xuất kết quả dạng JSON")
+
+    p_spell = sub.add_parser("spellcheck", help="Kiểm tra chính tả hành chính hoặc quản lý từ điển tự học")
+    p_spell.add_argument("file", nargs="?", default=None, help="Đường dẫn file .docx cần soát chính tả")
+    p_spell.add_argument("--learn-typo", nargs=2, metavar=("WRONG", "CORRECT"), help="Dạy thêm cặp lỗi -> sửa đúng")
+    p_spell.add_argument("--ignore", metavar="TERM", help="Thêm ngoại lệ hợp lệ vào từ điển tự học")
+    p_spell.add_argument("--clear-learned", action="store_true", help="Xóa toàn bộ mục tự học")
+    p_spell.add_argument("--stats", action="store_true", help="Xem thống kê từ điển")
+    p_spell.add_argument("--store", default=None, help="Đường dẫn file JSON lưu từ điển tự học")
+    p_spell.add_argument("--json", action="store_true", help="Xuất kết quả dạng JSON")
 
     p_pw = sub.add_parser("patch-word", help="Áp dụng patch cục bộ lên file DOCX theo paragraphIndex")
     p_pw.add_argument("file", help="Đường dẫn file .docx")
@@ -177,6 +187,31 @@ def main(argv: Optional[List[str]] = None) -> int:
         if args.command == "live-status":
             status = detect_live_office()
             print(json.dumps(status, ensure_ascii=False, indent=2))
+            return 0
+
+        if args.command == "spellcheck":
+            dic = SpellDictionary(learned_store_path=args.store)
+            if args.learn_typo:
+                dic.learned.learn_typo(args.learn_typo[0], args.learn_typo[1])
+            if args.ignore:
+                dic.learned.learn_exception(args.ignore)
+            if args.clear_learned:
+                dic.learned.clear()
+            if args.file:
+                data = read_paragraphs(args.file, start=0, count=10000)
+                texts = [p.get("text", "") for p in data.get("paragraphs", [])]
+                findings = [
+                    {"paragraphIndex": idx, **issue.to_dict()}
+                    for idx, issue in audit_paragraphs(texts, dic)
+                ]
+                if args.json:
+                    print(json.dumps({"file": args.file, "issues": findings, "stats": dic.stats()}, ensure_ascii=False, indent=2))
+                else:
+                    print(f"Tìm thấy {len(findings)} gợi ý chính tả trong {args.file}:")
+                    for f in findings:
+                        print(f"  [p:{f['paragraphIndex']}] '{f['token']}' -> '{f['suggestion']}' ({f['source']})")
+                return 0
+            print(json.dumps(dic.stats(), ensure_ascii=False, indent=2))
             return 0
 
         if args.command == "patch-word":

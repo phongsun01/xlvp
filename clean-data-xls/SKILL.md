@@ -91,9 +91,11 @@ Kết thúc bằng bảng tóm tắt: số ô đã sửa theo từng loại lỗ
 ## Lưu Ý Dữ Liệu Việt Nam
 
 - **Encoding:** Kiểm tra UTF-8, tránh lẫn lộn với ANSI/Windows-1252 khi mở file cũ.
-- **Định dạng ngày:** Chuẩn VN là `DD/MM/YYYY`, không phải `MM/DD/YYYY` như mặc định Excel tiếng Anh.
-- **Số tiền VND:** Dấu phân cách hàng nghìn dùng dấu chấm (`.`), thập phân dùng dấu phẩy (`,`).
-- **Tên người:** Không dùng `=PROPER()` cho tiếng Việt (sẽ sai dấu). Dùng script Python tại `scripts/clean_vietnamese_names.py`.
+- **Định dạng ngày:** Chuẩn VN là `DD/MM/YYYY`, không phải `MM/DD/YYYY` như mặc định Excel tiếng Anh (hỗ trợ chuẩn hóa qua `--normalize-date`).
+- **Số tiền VND & Ép kiểu số thực:** Dấu phân cách hàng nghìn dùng dấu chấm (`.`), thập phân dùng dấu phẩy (`,`); dùng `parse_float_vn()` / `--cast-float` để chuyển đúng cả `1.500.000,25` và `1,500,000.25`.
+- **CCCD 12 số & SĐT 10 số:** Excel thường làm mất số `0` đầu khi lưu dạng số. Dùng `--normalize-cccd` và `--normalize-phone` (đặt `number_format = "@"` dạng text) để khôi phục đủ 12 số CCCD và 10 số SĐT.
+- **Tên người (Chuẩn hóa / Tách / Gộp):** Không dùng `=PROPER()` cho tiếng Việt. Dùng `scripts/clean_vietnamese_names.py` (hỗ trợ `--split-to HO TEN` để tách Họ đệm/Tên và `--merge-from HO TEN` để gộp).
+- **Dọn rác bảng tính (`--clean-junk`):** Hỗ trợ xóa Defined Name ẩn hoặc lỗi (`#REF!`, `#NAME?`), Style tùy biến dư thừa, Hyperlink gắn trong ô, Shape/Image rác (`--remove-shapes`) và thu gọn vùng in (`print_area`).
 
 ## Tài Nguyên
 

@@ -13,8 +13,15 @@ Yêu cầu: pip install openpyxl
 
 import argparse
 import os
+import sys
 from openpyxl import load_workbook
-from openpyxl.utils import get_column_letter, column_index_from_string
+from openpyxl.utils import column_index_from_string
+
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from xlvp.excel_clean import merge_vietnamese_name, split_vietnamese_name  # noqa: E402
 
 
 def title_case_vietnamese(name: str) -> str:
@@ -43,11 +50,13 @@ def normalize_whitespace(name: str) -> str:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Chuẩn hóa tên người Việt trong Excel")
+    parser = argparse.ArgumentParser(description="Chuẩn hóa, tách hoặc gộp tên người Việt trong Excel")
     parser.add_argument("--input", required=True, help="Đường dẫn file .xlsx")
-    parser.add_argument("--col", required=True, help="Cột chứa tên, ví dụ: A")
+    parser.add_argument("--col", required=True, help="Cột Họ và tên (nguồn khi chuẩn hóa/tách, hoặc đích khi --merge)")
     parser.add_argument("--sheet", default=None, help="Tên sheet (mặc định: sheet đầu tiên)")
     parser.add_argument("--output", default=None, help="File output")
+    parser.add_argument("--split-to", nargs=2, metavar=("HO_COL", "TEN_COL"), default=None, help="Tách Họ đệm và Tên sang 2 cột")
+    parser.add_argument("--merge-from", nargs=2, metavar=("HO_COL", "TEN_COL"), default=None, help="Gộp 2 cột Họ đệm và Tên vào --col")
     parser.add_argument("--preview", action="store_true", help="Xem trước không ghi file")
     parser.add_argument("--yes", action="store_true", help="Bỏ qua xác nhận (dùng cho bot)")
     args = parser.parse_args()
@@ -60,6 +69,44 @@ def main():
     sheet_name = args.sheet or wb.sheetnames[0]
     ws = wb[sheet_name]
     col_idx = column_index_from_string(args.col.upper())
+
+    if args.merge_from:
+        ho_idx = column_index_from_string(args.merge_from[0].upper())
+        ten_idx = column_index_from_string(args.merge_from[1].upper())
+        merged_count = 0
+        for r in range(2, ws.max_row + 1):
+            merged = title_case_vietnamese(merge_vietnamese_name(ws.cell(r, ho_idx).value, ws.cell(r, ten_idx).value))
+            if merged:
+                ws.cell(r, col_idx).value = merged
+                merged_count += 1
+        print(f"[INFO] Đã gộp {merged_count} dòng vào cột {args.col.upper()}")
+        if args.preview:
+            print("[PREVIEW MODE] Không có thay đổi nào được ghi.")
+            return
+        output_path = args.output or args.input.replace(".xlsx", "_names_cleaned.xlsx")
+        wb.save(output_path)
+        print(f"[DONE] Đã lưu tại: {output_path}")
+        return
+
+    if args.split_to:
+        ho_idx = column_index_from_string(args.split_to[0].upper())
+        ten_idx = column_index_from_string(args.split_to[1].upper())
+        split_count = 0
+        for r in range(2, ws.max_row + 1):
+            raw = ws.cell(r, col_idx).value
+            if isinstance(raw, str) and raw.strip():
+                ho, ten = split_vietnamese_name(title_case_vietnamese(normalize_whitespace(raw)))
+                ws.cell(r, ho_idx).value = ho
+                ws.cell(r, ten_idx).value = ten
+                split_count += 1
+        print(f"[INFO] Đã tách {split_count} dòng sang {args.split_to[0].upper()} & {args.split_to[1].upper()}")
+        if args.preview:
+            print("[PREVIEW MODE] Không có thay đổi nào được ghi.")
+            return
+        output_path = args.output or args.input.replace(".xlsx", "_names_cleaned.xlsx")
+        wb.save(output_path)
+        print(f"[DONE] Đã lưu tại: {output_path}")
+        return
 
     print(f"\n{'='*60}")
     print(f"XEM TRƯỚC THAY ĐỔI - Cột {args.col.upper()}, Sheet: {sheet_name}")

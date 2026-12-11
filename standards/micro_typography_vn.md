@@ -127,3 +127,13 @@ Trước khi gửi file cho người dùng, **BẮT BUỘC** chạy kiểm tra:
    - Exit code 1: Có lỗi BLOCKER (Title Case, lề in, table overflow) $\rightarrow$ Sửa ngay lập tức.
 2. **Đối với Excel (.xlsx):**
    - Kiểm tra công thức bằng `openpyxl` (hoặc `python scripts/qa_linux.py <file.xlsx>`) để phát hiện `#REF!`, `#VALUE!`, `#NAME?`, `#DIV/0!`, hoặc dùng `officecli validate <file.xlsx>` nếu có OfficeCLI.
+
+---
+
+## 7. Từ điển chính tả hành chính 4 lớp & Ngoại lệ (`xlvp/spellcheck.py`)
+
+Hệ thống linter (`scripts/vietnamese_office_linter.py`) và CLI (`xlvp spellcheck`) tích hợp bộ kiểm tra chính tả 4 lớp thuần Python stdlib:
+1. **Lỗi hay gặp / dính chữ / Telex (`common_typos.json`)**: Tự động bắt các lỗi thường gặp trong văn bản hành chính (`baocao` → `báo cáo`, `bàn dao` → `bàn giao`, `qui định` → `quy định`, `sử lý` → `xử lý`, `nghị quyêt` → `nghị quyết`, `bik` → `biết`...) và lỗi lặp từ liên tiếp.
+2. **Ngoại lệ hành chính (`exceptions.json`)**: Bỏ qua các ký hiệu trông giống lỗi nhưng hợp lệ như `05-hd/vptw`, `30/2020/nđ-cp`, `bch`, `bhxh`, `bhyt`, `ubnd`, `cccd`, cùng các số hiệu văn bản dạng `<số>/<ký-hiệu>`.
+3. **Thuật ngữ hành chính chuẩn (`office_terms.txt`)**: Danh mục thuật ngữ nền phục vụ đối chiếu.
+4. **Cơ chế tự học (`~/.xlvp/spellcheck_learned.json`)**: Cho phép dạy thêm cặp sửa lỗi (`xlvp spellcheck --learn-typo <sai> <đúng>`) hoặc thêm ngoại lệ (`xlvp spellcheck --ignore <từ>`) qua các lần soát văn bản.

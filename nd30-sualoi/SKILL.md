@@ -41,6 +41,7 @@ Trước khi soạn dữ liệu, tự động nhận diện loại văn bản t�
 
 ### Bước 1: Tiếp nhận và Trích xuất
 - Yêu cầu User cung cấp đường dẫn file Word (.docx).
+- Có thể chạy nhanh `xlvp spellcheck <input.docx>` (hoặc `python scripts/vietnamese_office_linter.py <input.docx> --mode nd30`) để phát hiện trước các lỗi dính chữ/chính tả hành chính và ngoại lệ (`30/2020/NĐ-CP`, `05-HD/VPTW`, `BHXH`, `BCH`...); khi có từ mới cần bỏ qua hoặc sửa cố định, dùng `xlvp spellcheck --ignore <từ>` hoặc `--learn-typo <sai> <đúng>`.
 - Với văn bản dài hoặc có bảng/nhiều section, chạy `xlvp map <input.docx>` và `xlvp outline <input.docx>` trước để nắm `paragraphIndex` / `tableIndex` (tiết kiệm token, chạy được trên cả Windows & Linux bằng Python stdlib), sau đó mới sửa cục bộ bằng `word_apply_patch` hoặc `python-docx`.
 - Với văn bản thuần đơn giản, chạy script trích xuất:
   `node ./scripts/extract_docx.js <path_to_input_docx> ./temp_input.json`

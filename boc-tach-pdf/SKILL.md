@@ -92,6 +92,7 @@ python <skill_dir>/scripts/preprocess_images.py <thư_mục_processing>
 ```
 
 Tầng 1 (Pillow) chạy mặc định: autocontrast + sharpen nhẹ. An toàn, không làm hỏng ảnh tốt.
+Đồng thời bước tiền xử lý tự động chạy `detect_tables.py` (OpenCV morphological grid detector, không cần model nặng) để nhận diện trước vùng bảng có kẻ khung và số hàng/cột, lưu vào `02.process/tables_summary.json` và `02.process/page_NNN_tables.json`. Khi OCR các trang có bảng ở Bước 2, Agent đọc thêm file `page_NNN_tables.json` tương ứng để dựng đúng số cột/hàng ngay từ đầu.
 
 ### Bước 2: AI Vision OCR Song Song
 

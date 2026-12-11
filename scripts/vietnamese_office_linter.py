@@ -16,6 +16,12 @@ from docx import Document
 from docx.shared import Inches, Pt, Mm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if _REPO_ROOT not in sys.path:
+    sys.path.insert(0, _REPO_ROOT)
+
+from xlvp.spellcheck import SpellDictionary, check_text
+
 # ANSI Color Codes for terminal
 RESET = "\033[0m"
 BOLD = "\033[1m"
@@ -27,10 +33,12 @@ CYAN = "\033[96m"
 W_NS = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 class VietnameseOfficeAuditor:
-    def __init__(self, file_path, mode="nd30", strict=False):
+    def __init__(self, file_path, mode="nd30", strict=False, spell_store=None, enable_spellcheck=True):
         self.file_path = file_path
         self.mode = mode.lower()  # 'nd30' hoặc 'corporate'
         self.strict = strict
+        self.enable_spellcheck = enable_spellcheck
+        self.spell_dict = SpellDictionary(learned_store_path=spell_store) if enable_spellcheck else None
         self.blockers = []
         self.advisories = []
         self.stats = {
@@ -160,6 +168,22 @@ class VietnameseOfficeAuditor:
                 if len(last_word) <= 4:
                     self.add_advisory("MICRO_TYPOGRAPHY", f"Nguy cơ từ mồ côi (orphan word) ở cuối đoạn văn: '{last_word}'. Khuyến nghị chèn '\\u00A0' trước từ cuối.", loc)
 
+            # 8. Kiểm tra chính tả hành chính & ngoại lệ (4 lớp từ điển + tự học)
+            if self.enable_spellcheck and self.spell_dict is not None:
+                for issue in check_text(text, self.spell_dict):
+                    if issue.kind == "duplicate_word":
+                        self.add_advisory(
+                            "SPELLCHECK",
+                            f"Lặp từ liên tiếp: '{issue.token}' -> '{issue.suggestion}'",
+                            loc,
+                        )
+                    else:
+                        self.add_advisory(
+                            "SPELLCHECK",
+                            f"Nghi lỗi chính tả ({issue.source}): '{issue.token}' -> '{issue.suggestion}'",
+                            loc,
+                        )
+
     def _audit_docx_tables(self, doc):
         """Tier 3: Cấu trúc Table AutoFit & An toàn khi In"""
         tables = doc.tables
@@ -237,6 +261,8 @@ def main():
     parser.add_argument("file", help="Đường dẫn file cần audit (.docx)")
     parser.add_argument("--mode", choices=["nd30", "corporate"], default="nd30", help="Chế độ kiểm tra: nd30 (hành chính) hoặc corporate (doanh nghiệp)")
     parser.add_argument("--strict", action="store_true", help="Bật chế độ nghiêm ngặt (chặn cả cảnh báo)")
+    parser.add_argument("--no-spellcheck", action="store_true", help="Tắt kiểm tra chính tả từ điển")
+    parser.add_argument("--spell-store", default=None, help="Đường dẫn file JSON từ điển tự học tùy chỉnh")
 
     args = parser.parse_args()
 
@@ -244,7 +270,13 @@ def main():
         print(f"{RED}File không tồn tại: {args.file}{RESET}")
         sys.exit(2)
 
-    auditor = VietnameseOfficeAuditor(args.file, mode=args.mode, strict=args.strict)
+    auditor = VietnameseOfficeAuditor(
+        args.file,
+        mode=args.mode,
+        strict=args.strict,
+        spell_store=args.spell_store,
+        enable_spellcheck=not args.no_spellcheck,
+    )
     auditor.audit_docx()
     sys.exit(auditor.print_report())
 

@@ -100,7 +100,7 @@ def preprocess_tier2(image_path):
         return False
 
 
-def process_all(processing_dir, enhance=False):
+def process_all(processing_dir, enhance=False, detect_tables=True):
     input_dir = Path(processing_dir) / "01.input"
 
     if not input_dir.exists():
@@ -138,6 +138,20 @@ def process_all(processing_dir, enhance=False):
 
     print(f"\n[OK] Preprocessing xong {total} ảnh.")
 
+    if detect_tables:
+        try:
+            script_dir = Path(__file__).resolve().parent
+            if str(script_dir) not in sys.path:
+                sys.path.insert(0, str(script_dir))
+            from detect_tables import process_tables_for_dir
+            tbl_summary = process_tables_for_dir(processing_dir)
+            print(
+                f"[Bảng biểu] Phát hiện cấu trúc bảng ở {len(tbl_summary['pages_with_tables'])}/{total} trang "
+                f"(xem 02.process/tables_summary.json)."
+            )
+        except Exception as e:
+            print(f"  [WARN] Bỏ qua nhận diện bảng biểu: {e}")
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -146,9 +160,11 @@ def main():
     parser.add_argument("processing_dir", help="Thư mục *_processing")
     parser.add_argument("--enhance", action="store_true",
                         help="Kích hoạt Tầng 2 (OpenCV: deskew + denoise)")
+    parser.add_argument("--no-detect-tables", action="store_true",
+                        help="Tắt bước nhận diện cấu trúc bảng biểu trước OCR")
     args = parser.parse_args()
 
-    process_all(args.processing_dir, enhance=args.enhance)
+    process_all(args.processing_dir, enhance=args.enhance, detect_tables=not args.no_detect_tables)
 
 
 if __name__ == "__main__":

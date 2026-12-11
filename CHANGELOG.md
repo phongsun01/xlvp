@@ -2,6 +2,21 @@
 
 Toàn bộ lịch sử nâng cấp, sửa lỗi và cải tiến của dự án.
 
+## [2.5.0] - 2026-12-11
+
+### 📌 Tính năng Mới (Features)
+* **Từ điển chính tả hành chính 4 lớp & tự học (`xlvp/spellcheck.py`, A.1)**:
+  * Xây dựng bộ kiểm tra chính tả thuần Python stdlib gồm lỗi hay gặp/dính chữ/Telex (`xlvp/spellcheck_data/common_typos.json`), ngoại lệ hành chính (`exceptions.json`: `30/2020/nđ-cp`, `05-hd/vptw`, `bch`, `bhxh`, `ubnd`, `cccd`...), thuật ngữ hành chính (`office_terms.txt`) và cơ chế tự học bền vững (`LearnedSpellStore` tại `~/.xlvp/spellcheck_learned.json`).
+  * Tích hợp vào `scripts/vietnamese_office_linter.py` (Tier 2 `SPELLCHECK`), lệnh CLI `xlvp spellcheck` (`--learn-typo`, `--ignore`, `--clear-learned`, `--stats`, `--json`), cập nhật `standards/micro_typography_vn.md` và `nd30-sualoi/SKILL.md`.
+* **Mở rộng làm sạch & chuẩn hóa dữ liệu Excel (`xlvp/excel_clean.py`, A.4)**:
+  * Bổ sung chuẩn hóa CCCD 12 số (khôi phục số `0` đầu), SĐT 10 số (`+84`/`84`/thiếu `0`), ngày sinh `DD/MM/YYYY`, ép kiểu số thực hỗ trợ cả định dạng VN/EN (`parse_float_vn`), tách/gộp họ tên tiếng Việt, và dọn rác bảng tính (`clean_workbook_junk`: xóa Defined Name ẩn/lỗi, Style tùy biến dư thừa, Hyperlink, Shape/Image và thu gọn `print_area`).
+  * Tích hợp vào `clean-data-xls/scripts/clean_xlsx.py`, `clean_vietnamese_names.py` (`--split-to`, `--merge-from`) và `clean-data-xls/SKILL.md`.
+* **Nhận diện cấu trúc bảng trước khi OCR (`boc-tach-pdf/scripts/detect_tables.py`, A.7)**:
+  * Triển khai bộ phát hiện lưới bảng có kẻ khung bằng OpenCV (`morphology` ngang/dọc, **0 MB** cài thêm) tích hợp vào `preprocess_images.py`, xuất `02.process/tables_summary.json` và `page_NNN_tables.json` cho tầng `faithful` của `boc-tach-pdf` (chừa sẵn hook `backend` cho `tsr.onnx` sau này).
+
+### 🛠️ Kiểm thử
+* Bổ sung `tests/test_spellcheck.py`, `tests/test_excel_clean.py`, `tests/test_table_detect.py`: **46 passed, 2 deselected** (bằng `-k "not windows"` trên Windows).
+
 ## [2.4.1] - 2026-12-10
 
 ### 🛡️ Bảo mật & Vá lỗi (Security & Bug Fixes)
